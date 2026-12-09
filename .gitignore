@@ -7,7 +7,8 @@ out/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
-backups/
+# Root-level backup store only (anchored so src/app/api/admin/backups/ is NOT ignored)
+/backups/
 .elevn-rate-limit.json*
 .elevn-auth-secret*
 .env
