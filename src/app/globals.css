@@ -3,11 +3,12 @@
    Personal Athlete Performance Intelligence Platform
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/* Inter v4.1 (variable, self-hosted for the strict CSP) — SIL OFL 1.1, see public/fonts/Inter-OFL.txt */
 @font-face {
-  font-family: 'Host Grotesk';
-  src: url('../components/fieldbook/HostGrotesk.ttf') format('truetype');
+  font-family: 'Inter';
+  src: url('./fonts/InterVariable.woff2') format('woff2');
   font-style: normal;
-  font-weight: 300 800;
+  font-weight: 100 900;
   font-display: swap;
 }
 
@@ -79,7 +80,7 @@
   --space-12: 80px;
 
   /* Typography */
-  --font-sans: 'Host Grotesk', Arial, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
   --font-mono: var(--font-sans);
 
   --text-xs: 0.75rem;      /* 12px */

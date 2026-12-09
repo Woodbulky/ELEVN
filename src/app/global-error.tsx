@@ -26,7 +26,7 @@ export default function RootGlobalError({
           padding: '24px',
           background: '#f8f7ef',
           color: '#193e32',
-          fontFamily: "'Host Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
         }}
       >
         <div
