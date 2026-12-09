@@ -1,0 +1,178 @@
+name: ELEVN CI & Release Verification
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*.*.*']
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      release_check:
+        description: 'Package non-secret production build artifact for manual release'
+        type: boolean
+        default: false
+
+concurrency:
+  group: elevn-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality_and_unit:
+    name: Static Checks, Env Hygiene & Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies cleanly from lockfile
+        run: npm ci
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run full ESLint (src + tests)
+        run: npm run lint
+
+      - name: Run secret & gitignore hygiene scan
+        run: npm run ci:secrets
+
+      - name: Validate production env contract (disposable CI config)
+        env:
+          NODE_ENV: production
+          ELEVN_AUTH_SECRET: ci_validation_placeholder_secret_minimum_32_characters_long
+          ELEVN_DB_PATH: /tmp/elevn-ci-check.db
+          ELEVN_BACKUP_DIR: /tmp/elevn-ci-backups
+          ELEVN_FORCE_HTTPS_COOKIES: "true"
+        run: npm run env:check -- --strict
+
+      - name: Run unit test suites
+        run: npm run test:unit
+
+      - name: Publish job summary
+        if: always()
+        run: |
+          {
+            echo "### Static Checks & Unit Tests: ${{ job.status }}"
+            echo "- Trigger: \`${{ github.event_name }}\` (\`${{ github.ref_name }}\`)"
+            echo "- Node: \`22\` | Typecheck + Full ESLint + Secret Scan + Strict Env Check + Unit Suites"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  integration_and_migrations:
+    name: Disposable Migrations, Integration & E2E Tests
+    runs-on: ubuntu-latest
+    needs: quality_and_unit
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies cleanly from lockfile
+        run: npm ci
+
+      - name: Verify SQLite migrations on disposable temp database
+        run: npm run db:migrate:test
+
+      - name: Run integration & security test suites
+        run: npm run test:integration
+
+      - name: Run end-to-end athlete workflow tests
+        run: npm run test:e2e
+
+      - name: Publish job summary
+        if: always()
+        run: |
+          {
+            echo "### Migrations, Integration & E2E: ${{ job.status }}"
+            echo "- Verified disposable DB migration (`VACUUM INTO` + `integrity_check` + `foreign_key_check`), 16 integration suites, and E2E workflows."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  production_build:
+    name: Production Build & Release Artifact Prep
+    runs-on: ubuntu-latest
+    needs: [quality_and_unit, integration_and_migrations]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies cleanly from lockfile
+        run: npm ci
+
+      - name: Restore Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'next.config.ts') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
+
+      - name: Build Next.js production bundle
+        run: npm run build
+
+      - name: Run disposable production smoke server verification
+        env:
+          NODE_ENV: production
+          ELEVN_AUTH_SECRET: ci_smoke_placeholder_secret_minimum_32_characters_long
+          ELEVN_DB_PATH: /tmp/elevn-ci-smoke.db
+          ELEVN_BACKUP_DIR: /tmp/elevn-ci-smoke-backups
+          ELEVN_RATE_LIMIT_STORE: /tmp/elevn-ci-rate-limit.json
+        run: |
+          node ./node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3019 > /tmp/elevn-ci-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true; rm -f /tmp/elevn-ci-smoke.db*' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3019/api/health >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          npm run deploy:verify -- --url=http://127.0.0.1:3019
+
+      - name: Upload deployable release package (tags or manual release check only)
+        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.release_check == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: elevn-release-${{ github.ref_name }}-${{ github.sha }}
+          retention-days: 14
+          path: |
+            .next
+            public
+            src
+            package.json
+            package-lock.json
+            next.config.ts
+            tsconfig.json
+            .env.example
+            !.next/cache/**
+
+      - name: Publish release & build summary (manual deploy gate)
+        if: always()
+        run: |
+          {
+            echo "### Production Build & Verification: ${{ job.status }}"
+            echo "- Release Ref: \`${{ github.ref_name }}\` (\`${{ github.sha }}\`)"
+            echo "- Public auto-deployment is intentionally disabled; deploy manually after running \`npm run backup:create -- --category=pre-migration\`."
+          } >> "$GITHUB_STEP_SUMMARY"
