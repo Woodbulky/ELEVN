@@ -1,3 +1,4 @@
+import { humanizeCodes } from '@/lib/display-labels';
 import type { DataQualityReport, DomainCompleteness } from '@/lib/data-quality/service';
 
 function getStatusBadge(status: DomainCompleteness['status']): { label: string; className: string } {
@@ -136,7 +137,7 @@ export function DataCompletenessPanel({
               </div>
               {report.incompleteSessions.slice(0, 6).map((item, idx) => (
                 <div key={`${item.recordId}-${idx}`} style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
-                  • [{item.domain}] {item.date}: {item.reason}
+                  • [{item.domain}] {item.date}: {humanizeCodes(item.reason)}
                 </div>
               ))}
             </div>

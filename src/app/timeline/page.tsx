@@ -1,3 +1,4 @@
+import { labelForCode } from '@/lib/display-labels';
 import { getTimelineData } from '@/actions/analysis';
 import { TimelineClient, type TimelineItemView } from '@/components/timeline/TimelineClient';
 import { getActiveScope } from '@/lib/environment';
@@ -88,8 +89,8 @@ function toTimelineItemView(
         type: 'match',
         categoryLabel: 'Match',
         title: m.ownTeamName ? `${m.ownTeamName} vs ${m.opponent || 'Opponent'}` : `Match vs ${m.opponent || 'Unknown'}`,
-        summary: `${m.format} match`,
-        primaryStat: bat ? `${bat.runs} (${bat.balls})` : m.format,
+        summary: `${labelForCode(m.format)} match`,
+        primaryStat: bat ? `${bat.runs} (${bat.balls})` : labelForCode(m.format),
         secondaryStat: bat ? `SR ${sr ?? '—'}${bat.dismissal ? ` · ${bat.dismissal}` : ''}` : undefined,
         link: typeof m.id === 'string' && m.id ? `/matches/${m.id}` : undefined,
         entryClassName: 'timeline-entry-match',

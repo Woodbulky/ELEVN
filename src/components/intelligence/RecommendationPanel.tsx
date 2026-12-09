@@ -1,5 +1,6 @@
 'use client';
 
+import { humanizeCodes } from '@/lib/display-labels';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import {
@@ -174,11 +175,11 @@ export function RecommendationPanel({ analysis, insight }: RecommendationPanelPr
             </div>
             {recommendation.observation && (
               <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-primary)', lineHeight: 1.6, marginBottom: 'var(--space-2)' }}>
-                <strong>Observation: </strong>{recommendation.observation}
+                <strong>Observation: </strong>{humanizeCodes(recommendation.observation)}
               </div>
             )}
             <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-              <strong>Reasoning: </strong>{recommendation.summary}
+              <strong>Reasoning: </strong>{humanizeCodes(recommendation.summary)}
             </div>
           </div>
 

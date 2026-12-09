@@ -1,3 +1,4 @@
+import { labelForCode } from '@/lib/display-labels';
 import {
   ballsToOvers,
   calculateAggregatedBatting,
@@ -281,7 +282,7 @@ export function buildCricketContextIdentity(record: {
 
   const pitchLabel = pitchType ? getPitchTypeLabel(pitchType) || pitchType : 'Unspecified Pitch';
   const oversLabel = matchOvers != null ? ` (${matchOvers} ov)` : '';
-  const contextLabel = `${ballLabel} · ${envLabel} · ${format} · ${pitchLabel}${oversLabel}`;
+  const contextLabel = `${ballLabel} · ${envLabel} · ${labelForCode(format)} · ${pitchLabel}${oversLabel}`;
 
   return {
     contextSignature,

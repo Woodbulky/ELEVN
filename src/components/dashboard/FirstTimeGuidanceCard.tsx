@@ -93,7 +93,7 @@ export function FirstTimeGuidanceCard({
         ? 'View cross-domain timeline, load trends, and weekly readiness breakdown.'
         : 'Unlocks automatically as soon as your first training session or match is saved.',
       done: hasAnalyticsReady && (counts.matches > 0 || counts.sessions >= 2),
-      href: hasMatch ? '/matches' : '/report',
+      href: hasMatch ? '/matches' : '/performance?view=reports&range=7',
       cta: hasMatch ? 'View Matches' : 'Weekly Report',
     },
     {

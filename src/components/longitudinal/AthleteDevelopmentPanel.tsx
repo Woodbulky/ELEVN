@@ -1,5 +1,6 @@
 'use client';
 
+import { humanizeCodes, labelForUnit } from '@/lib/display-labels';
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import type {
@@ -451,8 +452,8 @@ export function AthleteDevelopmentPanel({
                             {m.contextLabel} · n={m.observationCount}
                           </small>
                         </td>
-                        <td>{m.currentValue != null ? `${m.currentValue} ${m.unit}` : '—'}</td>
-                        <td>{m.baselineValue != null ? `${m.baselineValue} ${m.unit}` : '—'}</td>
+                        <td>{m.currentValue != null ? `${m.currentValue} ${labelForUnit(m.unit)}` : '—'}</td>
+                        <td>{m.baselineValue != null ? `${m.baselineValue} ${labelForUnit(m.unit)}` : '—'}</td>
                         <td>
                           {m.absoluteChange != null
                             ? `${m.absoluteChange > 0 ? '+' : ''}${m.absoluteChange} (${
@@ -514,7 +515,7 @@ export function AthleteDevelopmentPanel({
                         >
                           <div style={{ fontWeight: 700 }}>{p.periodLabel} (n={p.sampleSize})</div>
                           <div>
-                            Mean {p.mean ?? '—'} · Median {p.median ?? '—'} · EWMA {p.ewma ?? '—'} {evo.unit}
+                            Mean {p.mean ?? '—'} · Median {p.median ?? '—'} · EWMA {p.ewma ?? '—'} {labelForUnit(evo.unit)}
                           </div>
                         </div>
                       ))}
@@ -547,9 +548,9 @@ export function AthleteDevelopmentPanel({
                         <strong style={{ fontSize: 'var(--text-sm)' }}>{s.title}</strong>
                         <span className={`badge badge-confidence-${s.confidence}`}>{s.confidence}</span>
                       </div>
-                      <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginTop: 4 }}>{s.observation}</p>
+                      <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginTop: 4 }}>{humanizeCodes(s.observation)}</p>
                       <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginTop: 2 }}>
-                        {s.supportingEvidence} · {s.contextLabel} (n={s.sampleSize})
+                        {humanizeCodes(s.supportingEvidence)} · {s.contextLabel} (n={s.sampleSize})
                       </p>
                     </div>
                   ))}
@@ -573,9 +574,9 @@ export function AthleteDevelopmentPanel({
                         <strong style={{ fontSize: 'var(--text-sm)' }}>{o.title}</strong>
                         <span className={`badge badge-confidence-${o.confidence}`}>{o.confidence}</span>
                       </div>
-                      <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginTop: 4 }}>{o.observation}</p>
+                      <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginTop: 4 }}>{humanizeCodes(o.observation)}</p>
                       <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginTop: 2 }}>
-                        {o.supportingEvidence} · {o.contextLabel} (n={o.sampleSize})
+                        {humanizeCodes(o.supportingEvidence)} · {o.contextLabel} (n={o.sampleSize})
                       </p>
                     </div>
                   ))}
@@ -607,7 +608,7 @@ export function AthleteDevelopmentPanel({
                           {g.title}
                         </Link>
                         <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
-                          {g.categoryLabel} · Current {g.currentValue ?? '—'} vs Target {g.targetValue ?? '—'} {g.unit || ''}
+                          {g.categoryLabel} · Current {g.currentValue ?? '—'} vs Target {g.targetValue ?? '—'} {labelForUnit(g.unit)}
                         </div>
                       </div>
                       <span
@@ -713,7 +714,7 @@ export function AthleteDevelopmentPanel({
                     </div>
                     <span className="badge badge-blue">{phase.phaseType.replaceAll('_', ' ')}</span>
                   </div>
-                  <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginTop: 4 }}>{phase.summary}</p>
+                  <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginTop: 4 }}>{humanizeCodes(phase.summary)}</p>
                   <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginTop: 2 }}>
                     Evidence basis: {phase.evidenceBasis}
                   </p>

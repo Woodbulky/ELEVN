@@ -1,5 +1,6 @@
 'use client';
 
+import { humanizeCodes, labelForCode } from '@/lib/display-labels';
 import { useState, useTransition } from 'react';
 import type {
   ActionImplementationStatus,
@@ -581,7 +582,7 @@ export function OutcomeIntelligencePanel(props: {
               <div><strong>Acceptance:</strong> {selectedEval.independentDimensions.dimensionB_acceptance}</div>
               <div><strong>Implementation:</strong> {selectedEval.independentDimensions.dimensionC_implementation}</div>
               <div><strong>Outcome Status:</strong> {selectedEval.outcomeClassification}</div>
-              <div><strong>Evidence Eligibility:</strong> {selectedEval.eligibilityStatus}</div>
+              <div><strong>Evidence Eligibility:</strong> {labelForCode(selectedEval.eligibilityStatus)}</div>
               <div><strong>Perceived Usefulness:</strong> {selectedEval.independentDimensions.dimensionF_perceivedUsefulness}</div>
               <div><strong>Context Comparability:</strong> {selectedEval.contextMetricsSummary.comparability}</div>
               <div><strong>Causal Proof:</strong> Unestablished (Observational)</div>
@@ -747,7 +748,7 @@ export function OutcomeIntelligencePanel(props: {
                 </div>
                 <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{item.recommendationTitle}</div>
                 <div style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>
-                  Evaluated {item.evaluatedAt.slice(0, 10)} · Watermark {item.datasetWatermark} · Review: {(item.confirmedReviewDecision ?? item.suggestedReviewDecision).replace(/_/g, ' ')}
+                  Evaluated {item.evaluatedAt.slice(0, 10)} · Review: {(item.confirmedReviewDecision ?? item.suggestedReviewDecision).replace(/_/g, ' ')}
                 </div>
               </div>
             ))
@@ -785,7 +786,7 @@ export function OutcomeIntelligencePanel(props: {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {learning.categorySignals.map(sig => (
                   <div key={sig.categoryCode} style={{ padding: '8px', borderRadius: '4px', background: 'var(--surface-card)', border: '1px solid var(--border-subtle)' }}>
-                    <strong>{sig.rationale}</strong> · Advisory Weight: {sig.relevanceAdjustment > 0 ? `+${sig.relevanceAdjustment}` : sig.relevanceAdjustment} (capped in [-10, +10])
+                    <strong>{humanizeCodes(sig.rationale)}</strong> · Advisory Weight: {sig.relevanceAdjustment > 0 ? `+${sig.relevanceAdjustment}` : sig.relevanceAdjustment} (capped in [-10, +10])
                   </div>
                 ))}
               </div>

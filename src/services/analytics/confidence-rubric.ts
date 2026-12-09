@@ -1,3 +1,4 @@
+import { labelForUnit } from '@/lib/display-labels';
 import type { DeviationClass } from '@/engines/personal-baseline';
 import {
   type BaselineSufficiency,
@@ -492,7 +493,7 @@ export function buildInsightCommunication(
   // 1. What happened?
   const whatHappened = sanitizeAssociativeLanguage(
     m.value !== null
-      ? `${evidence.observation.summary} (${m.label}: ${m.value}${m.unit && m.unit !== 'count' ? ` ${m.unit}` : ''}).`
+      ? `${evidence.observation.summary} (${m.label}: ${m.value}${m.unit && m.unit !== 'count' ? ` ${labelForUnit(m.unit)}` : ''}).`
       : `${evidence.observation.summary} However, ${m.label} could not be computed due to unrecorded primary measurement.`
   );
 

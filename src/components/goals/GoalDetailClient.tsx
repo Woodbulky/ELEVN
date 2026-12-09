@@ -1,5 +1,6 @@
 'use client';
 
+import { humanizeCodes, labelForCode, labelForUnit } from '@/lib/display-labels';
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import {
@@ -295,12 +296,12 @@ export function GoalDetailClient({
             <span className={`badge ${PRIORITY_CLS[gPriority]}`}>{gPriority.toUpperCase()} PRIORITY</span>
             <span className="badge badge-purple">{g.categoryLabel}</span>
             <span className="badge badge-gray">{gIsNumeric ? 'Numeric Target' : 'Qualitative Milestone'}</span>
-            {g.cricketContext.format && <span className="badge badge-gray">{g.cricketContext.format}</span>}
+            {g.cricketContext.format && <span className="badge badge-gray">{labelForCode(g.cricketContext.format)}</span>}
             {g.cricketContext.ballType && <span className="badge badge-gray">{g.cricketContext.ballType}</span>}
           </div>
           <h1 className="page-title" style={{ marginBottom: '6px' }}>{g.title}</h1>
           {g.description && (
-            <p className="page-subtitle" style={{ marginBottom: '6px' }}>{g.description}</p>
+            <p className="page-subtitle" style={{ marginBottom: '6px' }}>{humanizeCodes(g.description)}</p>
           )}
           <div className="text-xs text-tertiary">
             Data Source: <strong>{g.dataSourceLabel || 'Athlete performance logs'}</strong> · Start: {g.startDate} · Target Date: {g.targetDate || 'Open horizon'}
@@ -506,7 +507,7 @@ export function GoalDetailClient({
             {gIsNumeric ? (g.baselineValue != null ? String(g.baselineValue) : '—') : 'Qualitative'}
           </div>
           <div className="text-xs text-tertiary">
-            {gIsNumeric ? (g.baselineValue != null ? g.unit || 'baseline' : 'Not recorded') : 'Milestone-based'}
+            {gIsNumeric ? (g.baselineValue != null ? labelForUnit(g.unit) || 'baseline' : 'Not recorded') : 'Milestone-based'}
           </div>
         </div>
         <div className="card" style={{ padding: 'var(--space-4)' }}>
@@ -521,7 +522,7 @@ export function GoalDetailClient({
           <div className="text-xs text-tertiary">
             {gIsNumeric
               ? g.currentValue != null
-                ? `${g.unit || ''} (n=${g.verifiedSampleCount})`
+                ? `${labelForUnit(g.unit)} (n=${g.verifiedSampleCount})`
                 : 'Awaiting measurements'
               : 'milestone check-in(s)'}
           </div>
@@ -532,7 +533,7 @@ export function GoalDetailClient({
             {gIsNumeric && g.targetValue != null ? String(g.targetValue) : 'Milestone'}
           </div>
           <div className="text-xs text-tertiary">
-            {gIsNumeric && g.targetValue != null ? g.unit || g.targetMetric || 'target' : 'Qualitative checkpoint'}
+            {gIsNumeric && g.targetValue != null ? labelForUnit(g.unit) || labelForCode(g.targetMetric) || 'target' : 'Qualitative checkpoint'}
           </div>
         </div>
         <div className="card" style={{ padding: 'var(--space-4)' }}>
@@ -542,7 +543,7 @@ export function GoalDetailClient({
           </div>
           <div className="text-xs text-tertiary">
             {g.remainingDifference != null
-              ? `Remaining diff: ${g.remainingDifference >= 0 ? `+${g.remainingDifference}` : g.remainingDifference} ${g.unit || ''}`
+              ? `Remaining diff: ${g.remainingDifference >= 0 ? `+${g.remainingDifference}` : g.remainingDifference} ${labelForUnit(g.unit)}`
               : g.performanceChanges.directionLabel}
           </div>
         </div>
@@ -566,7 +567,7 @@ export function GoalDetailClient({
                   data={g.progressOverTime.map(p => ({ value: p.value, label: p.label }))}
                   baseline={g.targetValue ?? g.baselineValue ?? undefined}
                   height={92}
-                  valuePrefix={`${g.targetMetric}: `}
+                  valuePrefix={`${labelForCode(g.targetMetric)}: `}
                   decimals={1}
                   ariaLabel={`${g.title} progress trend`}
                 />
@@ -608,7 +609,7 @@ export function GoalDetailClient({
               </div>
               {g.isNumeric && logType === 'manual' && (
                 <div className="form-group">
-                  <label htmlFor="log-val" className="form-label">Measured Value ({g.unit || 'unit'})</label>
+                  <label htmlFor="log-val" className="form-label">Measured Value ({labelForUnit(g.unit) || 'unit'})</label>
                   <input
                     id="log-val"
                     type="number"
@@ -681,7 +682,7 @@ export function GoalDetailClient({
                     <div style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', flexShrink: 0 }}>
                       {entry.value != null && (
                         <div style={{ fontWeight: 700, fontSize: '14px' }}>
-                          {entry.value} {entry.unit || ''}
+                          {entry.value} {labelForUnit(entry.unit)}
                         </div>
                       )}
                       {entry.progressPercent != null && (
@@ -715,7 +716,7 @@ export function GoalDetailClient({
                     }}
                   >
                     <div style={{ fontWeight: 700, fontSize: '12px', marginBottom: '2px' }}>{diag.label}</div>
-                    <div className="text-xs text-secondary">{diag.summary}</div>
+                    <div className="text-xs text-secondary">{humanizeCodes(diag.summary)}</div>
                   </div>
                 ))}
               </div>
@@ -740,7 +741,7 @@ export function GoalDetailClient({
               <h2 className="card-title">Goal Completion &amp; Lifecycle</h2>
             </div>
             <p className="text-xs text-secondary" style={{ marginBottom: '12px' }}>
-              {g.achievementCheck.reason}
+              {humanizeCodes(g.achievementCheck.reason)}
             </p>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               {g.goalStatus !== 'achieved' && (
@@ -886,7 +887,7 @@ export function GoalDetailClient({
                   <option value="">Attach an existing match...</option>
                   {unlinkedMatches.map(m => (
                     <option key={m.id} value={m.id}>
-                      {m.date} · vs {m.opponent || 'Opponent'} ({m.format || 'Match'})
+                      {m.date} · vs {m.opponent || 'Opponent'} ({labelForCode(m.format) || 'Match'})
                     </option>
                   ))}
                 </select>
@@ -927,7 +928,7 @@ export function GoalDetailClient({
                         {m.date} · vs {m.opponent || 'Opponent'}
                       </Link>
                       <div className="text-xs text-tertiary">
-                        {m.format || 'Match'}{m.result ? ` · ${m.result}` : ''} · {m.explicitlyLinked ? 'Explicit link' : 'Context match'}
+                        {labelForCode(m.format) || 'Match'}{m.result ? ` · ${m.result}` : ''} · {m.explicitlyLinked ? 'Explicit link' : 'Context match'}
                       </div>
                     </div>
                     {m.explicitlyLinked && (

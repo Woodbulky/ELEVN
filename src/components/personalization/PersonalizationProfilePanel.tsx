@@ -1,5 +1,6 @@
 'use client';
 
+import { humanizeCodes, labelForCode } from '@/lib/display-labels';
 import { useState, useTransition } from 'react';
 import type {
   AthleteIntelligenceProfile,
@@ -251,7 +252,7 @@ export function PersonalizationProfilePanel(props: {
       </div>
 
       <p className="text-xs text-secondary" style={{ marginBottom: '12px', lineHeight: 1.5 }}>
-        {profile.maturity.rationale} Personalization adjusts relevance and formatting only — core calculations, confidence levels, and safety boundaries never change.
+        {humanizeCodes(profile.maturity.rationale)} Personalization adjusts relevance and formatting only — core calculations, confidence levels, and safety boundaries never change.
       </p>
 
       {/* Tabs */}
@@ -308,7 +309,7 @@ export function PersonalizationProfilePanel(props: {
               <div style={{ fontWeight: 700, marginBottom: '6px' }}>Measurable Performance Characteristics</div>
               {profile.performanceCharacteristics.map(ch => (
                 <div key={ch.id} style={{ marginBottom: '4px' }}>
-                  <strong>{ch.metric} [{ch.context}]:</strong> {ch.observation}
+                  <strong>{labelForCode(ch.metric)} [{humanizeCodes(ch.context)}]:</strong> {humanizeCodes(ch.observation)}
                 </div>
               ))}
             </div>
@@ -446,7 +447,7 @@ export function PersonalizationProfilePanel(props: {
                 <div key={inf.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', padding: '6px 0', borderTop: '1px solid var(--border-subtle)' }}>
                   <div>
                     <strong>{inf.label}:</strong> {inf.proposedValue} <span className="badge badge-yellow">{inf.status}</span>
-                    <div className="text-xs text-tertiary">{inf.rationale}</div>
+                    <div className="text-xs text-tertiary">{humanizeCodes(inf.rationale)}</div>
                   </div>
                   <div style={{ display: 'flex', gap: '6px' }}>
                     <button type="button" className="btn btn-secondary btn-sm" disabled={isPending} onClick={() => handleInferredReview(inf.preferenceKey, 'confirm')}>Confirm</button>

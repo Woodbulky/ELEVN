@@ -96,9 +96,9 @@ export default async function IntelligencePage({
           <h1 className="page-title">Insights, Recommendations, Evidence &amp; Conversation</h1>
           <p className="page-subtitle" style={{ lineHeight: 1.6 }}>
             {context.currentState.matchCount > 0 || context.currentState.sessionCount > 0
-              ? `Grounded in ${context.currentState.matchCount} match(es) and ${context.currentState.sessionCount} training session(s) strictly within your ${context.environment.mode.toUpperCase()} dataset.`
+              ? `Grounded in ${context.currentState.matchCount} match(es) and ${context.currentState.sessionCount} training session(s) strictly within your ${context.environment.mode === 'demo' ? 'demo' : 'own'} data.`
               : 'Start logging matches, training, and recovery to build validated evidence and personal recommendations.'}{' '}
-            <a href="/profile#intelligence-profile" style={{ color: 'var(--color-primary)', fontWeight: 600, textDecoration: 'underline' }}>
+            <a href="/profile?tab=intelligence" style={{ color: 'var(--color-primary)', fontWeight: 600, textDecoration: 'underline' }}>
               Manage Athlete Intelligence Profile &amp; Memory →
             </a>
           </p>
@@ -158,10 +158,6 @@ export default async function IntelligencePage({
         </div>
       )}
 
-      {qualityResult.success && <DataCompletenessPanel report={qualityResult.data} compact />}
-
-      {mlBundle && <MLFoundationPanel initialBundle={mlBundle} initialHistory={mlHistory} />}
-
       <IntelligenceWorkspace
         context={context}
         initialInsights={workspace.insights}
@@ -181,12 +177,22 @@ export default async function IntelligencePage({
         }}
       />
 
-      {outcomeBundle && (
-        <OutcomeIntelligencePanel
-          initialBundle={outcomeBundle}
-          initialHistory={outcomeHistory}
-        />
-      )}
+      <details className="card-glass insights-diagnostics" style={{ marginTop: 'var(--space-6)' }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 600, padding: 'var(--space-2) 0' }}>
+          Diagnostics — data completeness, prediction models &amp; recommendation outcomes
+        </summary>
+        <p className="text-xs text-secondary" style={{ margin: 'var(--space-2) 0 var(--space-4)' }}>
+          Technical detail behind the insights above. You do not need this for day-to-day use.
+        </p>
+        {qualityResult.success && <DataCompletenessPanel report={qualityResult.data} compact />}
+        {mlBundle && <MLFoundationPanel initialBundle={mlBundle} initialHistory={mlHistory} />}
+        {outcomeBundle && (
+          <OutcomeIntelligencePanel
+            initialBundle={outcomeBundle}
+            initialHistory={outcomeHistory}
+          />
+        )}
+      </details>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { humanizeCodes, labelForCode } from '@/lib/display-labels';
 import { eq } from 'drizzle-orm';
 import { getActiveScope } from '@/lib/environment';
 import type { DataClass, EnvironmentMode } from '@/types';
@@ -553,7 +554,7 @@ export async function loadWorkspace(
           `${item.numberOfRecords} / ${item.minRequiredSampleSize}`,
           pStat ? `${fmt(pStat.r)} (p=${pStat.pValue != null ? fmt(pStat.pValue) : '—'})` : 'Insufficient / flat',
           sStat ? fmt(sStat.r) : '—',
-          item.adequateSample && pStat ? `${pStat.strength} ${pStat.direction} (exploratory)` : 'Insufficient paired sample',
+          item.adequateSample && pStat ? `${humanizeCodes(pStat.strength)} ${pStat.direction} (exploratory)` : 'Insufficient paired sample',
         ],
         badge: item.adequateSample && pStat ? 'Evaluated' : 'Need data',
         tone: (item.adequateSample && pStat ? 'good' : 'muted') as 'good' | 'muted',
@@ -713,7 +714,7 @@ export async function loadWorkspace(
       diagnostics: [
         ...topDecisions.slice(0, 2).map(
           d =>
-            `[${d.metadata.categoryCode} · ${d.metadata.priorityTier.toUpperCase()} · ${d.metadata.eligibilityStatus}] ${d.opportunity.title}: ${d.opportunity.suggestedAction} | Monitor (Process): ${d.metadata.monitoringPlan.processMetrics.join(', ')} | (Outcome): ${d.metadata.monitoringPlan.outcomeMetrics.join(', ')}.`
+            `[${d.metadata.categoryCode} · ${d.metadata.priorityTier.toUpperCase()} · ${labelForCode(d.metadata.eligibilityStatus)}] ${d.opportunity.title}: ${humanizeCodes(d.opportunity.suggestedAction)} | Monitor (Process): ${d.metadata.monitoringPlan.processMetrics.map(labelForCode).join(', ')} | (Outcome): ${d.metadata.monitoringPlan.outcomeMetrics.map(labelForCode).join(', ')}.`
         ),
         ...dataCollectionGaps.map(
           g => `[H · Data Collection] ${g.opportunity.title}: ${g.opportunity.observation} (${g.opportunity.suggestedAction})`
@@ -987,7 +988,7 @@ export async function loadWorkspace(
         ],
         plots: [],
         links: [
-          { label: 'Configure Athlete Intelligence Profile & Preferences', href: '/profile#intelligence-profile' },
+          { label: 'Configure Athlete Intelligence Profile & Preferences', href: '/profile?tab=intelligence' },
         ],
       });
     }

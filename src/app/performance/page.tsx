@@ -1,3 +1,4 @@
+import { humanizeCodes, labelForCode, labelForUnit } from '@/lib/display-labels';
 import Link from 'next/link';
 import { difference, evaluateDeltaTone, fmt, one, views, type Query } from '@/services/reporting/model';
 import { loadWorkspace } from '@/services/reporting/workspace';
@@ -104,7 +105,6 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
           <Link href={href({ view: 'reports', range: '12m', end: data.today })}>Annual report (12m)</Link>
           <Link href={href({ view: 'reports', range: 'month', end: data.today })}>Month to date</Link>
           <Link href="/goals#athlete-development">Athlete Development Hub</Link>
-          <Link href="/report">Legacy weekly summary</Link>
         </div>
       )}
 
@@ -184,7 +184,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
             <div key={String(label)}>
               <small>{label}</small>
               <strong>
-                {fmt(m?.value)} <span>{m?.unit}</span>
+                {fmt(m?.value)} <span>{labelForUnit(m?.unit)}</span>
               </strong>
               <p className="report-note">{m ? `${m.n} contributing records` : 'No data in window'}</p>
             </div>
@@ -212,7 +212,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
                 <div className="report-links">
                   {section.links.map((l) => (
                     <Link key={l.href + l.label} href={l.href}>
-                      {l.label} →
+                      {humanizeCodes(l.label)} →
                     </Link>
                   ))}
                 </div>
@@ -224,7 +224,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
             {section.diagnostics && section.diagnostics.length > 0 && (
               <div className="report-diagnostics">
                 {section.diagnostics.map((d) => (
-                  <p key={d}>{d}</p>
+                  <p key={d}>{humanizeCodes(d)}</p>
                 ))}
               </div>
             )}
@@ -255,7 +255,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
                         <tr key={m.name}>
                           <td>
                             {m.name}
-                            <small>{m.unit}</small>
+                            <small>{labelForUnit(m.unit)}</small>
                           </td>
                           <td>{fmt(m.value)}</td>
                           {data.window.previous && <td>{fmt(prior?.value)}</td>}
@@ -295,10 +295,10 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
                           <td>
                             {row.href ? (
                               <Link href={row.href} className="report-inspect-link">
-                                {row.label}
+                                {humanizeCodes(row.label)}
                               </Link>
                             ) : (
-                              row.label
+                              humanizeCodes(row.label)
                             )}
                             {row.badge && (
                               <div style={{ marginTop: '4px' }}>
@@ -311,13 +311,13 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
                                         : ''
                                   }`}
                                 >
-                                  {row.badge}
+                                  {typeof row.badge === 'string' ? labelForCode(row.badge) : row.badge}
                                 </span>
                               </div>
                             )}
                           </td>
                           {row.cells.map((cell, cIdx) => (
-                            <td key={cIdx}>{cell}</td>
+                            <td key={cIdx}>{typeof cell === 'string' ? humanizeCodes(cell) : cell}</td>
                           ))}
                         </tr>
                       ))}
@@ -331,7 +331,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
               <div className="report-links">
                 {section.links.map((l) => (
                   <Link key={l.href + l.label} href={l.href}>
-                    {l.label} →
+                    {humanizeCodes(l.label)} →
                   </Link>
                 ))}
               </div>

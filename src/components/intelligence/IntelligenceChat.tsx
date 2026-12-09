@@ -1,5 +1,6 @@
 'use client';
 
+import { humanizeCodes } from '@/lib/display-labels';
 import { useState, useRef, useEffect } from 'react';
 import { chatWithElevn } from '@/actions/intelligence';
 import type { IntelligenceContext } from '@/actions/intelligence';
@@ -168,7 +169,7 @@ export function IntelligenceChat({ context }: { context: IntelligenceContext }) 
                 </div>
                 {insight.explanation && (
                   <div style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                    {insight.explanation}
+                    {humanizeCodes(insight.explanation)}
                   </div>
                 )}
                 <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
@@ -209,7 +210,7 @@ export function IntelligenceChat({ context }: { context: IntelligenceContext }) 
                   borderLeft: msg.role === 'assistant' ? '2px solid var(--border-default)' : 'none',
                   whiteSpace: 'pre-wrap',
                 }}>
-                  {msg.content}
+                  {humanizeCodes(msg.content)}
                 </div>
               </div>
             ))}

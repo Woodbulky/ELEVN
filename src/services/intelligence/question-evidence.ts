@@ -1,3 +1,4 @@
+import { labelForCode } from '@/lib/display-labels';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import type Database from 'better-sqlite3';
 import { getDb, getSqlite, schema } from '@/lib/db';
@@ -724,7 +725,7 @@ export async function retrieveFreshQuestionEvidence(input: {
       type: 'goal',
       id: focusedGoalEval.id,
       title: focusedGoalEval.title,
-      summary: `Goal "${focusedGoalEval.title}" (${focusedGoalEval.categoryLabel}, status: ${focusedGoalEval.progressStatus}). Current: ${focusedGoalEval.currentValue ?? '—'} vs target ${focusedGoalEval.targetValue ?? '—'} ${focusedGoalEval.unit || ''}. ${focusedGoalEval.suggestedAdjustment}`,
+      summary: `Goal "${focusedGoalEval.title}" (${focusedGoalEval.categoryLabel}, status: ${labelForCode(focusedGoalEval.progressStatus).toLowerCase()}). Current: ${focusedGoalEval.currentValue ?? '—'} vs target ${focusedGoalEval.targetValue ?? '—'} ${focusedGoalEval.unit || ''}. ${focusedGoalEval.suggestedAdjustment}`,
       monitoringMetric: focusedGoalEval.targetMetric,
       confidence: focusedGoalEval.verifiedSampleCount >= 3 ? 'moderate' : 'low',
     };
@@ -824,7 +825,7 @@ export async function retrieveFreshQuestionEvidence(input: {
       const econ = balls > 0 ? roundTo(sp.b.runsConceded / (balls / 6), 2) : null;
       comparisons.push({
         label: `${sp.m.date} vs ${sp.m.opponent || 'Unknown'}`,
-        context: `${sp.m.ballType || 'Unspecified'} · ${sp.m.matchEnvironment || 'Unspecified'} · ${sp.m.format}`,
+        context: `${labelForCode(sp.m.ballType) || 'Unspecified'} · ${labelForCode(sp.m.matchEnvironment) || 'Unspecified'} · ${labelForCode(sp.m.format)}`,
         metrics: `${sp.b.wickets ?? 0}/${sp.b.runsConceded} (${sp.b.overs} ov, Econ ${econ ?? '—'})`,
         summary: `Bowling spell recorded under ${sp.m.pitchType || 'unspecified'} pitch context`,
       });
@@ -981,7 +982,7 @@ export async function retrieveFreshQuestionEvidence(input: {
     .map(d => `${d.domain}: ${d.completenessPercent}% complete`);
   if (lowCompletenessDomains.length > 0) {
     limitations.push(
-      `Incomplete fields detected (${lowCompletenessDomains.join(', ')}); missing measurements are excluded rather than replaced with zero.`
+      `Incomplete fields detected (${lowCompletenessDomains.map((d) => labelForCode(d).toLowerCase()).join(', ')}); missing measurements are excluded rather than replaced with zero.`
     );
   }
 
@@ -1014,7 +1015,7 @@ export async function retrieveFreshQuestionEvidence(input: {
   const recLines = recs
     .filter(r => r.status !== 'dismissed')
     .slice(0, 3)
-    .map(r => `- **[${r.recommendationType.toUpperCase()} · ${r.confidence}] ${r.title}**: ${r.suggestedAction} (Monitor: ${r.monitoringMetric || '—'})`);
+    .map(r => `- **[${r.recommendationType.toUpperCase()} · ${r.confidence}] ${r.title}**: ${r.suggestedAction} (Monitor: ${labelForCode(r.monitoringMetric).toLowerCase() || '—'})`);
 
   const goalLines = goalEvaluations
     .slice(0, 5)
@@ -1030,7 +1031,7 @@ export async function retrieveFreshQuestionEvidence(input: {
             g.progressPercent != null ? `${g.progressPercent}% progress` : g.progressBasisReason
           })`
         : `Qualitative milestones logged: ${(g.progressHistory ?? []).length} check-in(s)`;
-      return `- **${g.title}** [${g.categoryLabel} · Priority: ${g.priority ?? 'medium'} · ${g.progressStatusLabel ?? g.progressStatus} (${g.progressStatus})]: ${targetStr}. Source: ${g.dataSourceLabel || 'Athlete performance logs'}. Training completed: ${g.trainingCompleted.sessionsCount} session(s) (${g.trainingCompleted.totalMinutes} min); Related matches: ${g.relatedMatches?.totalCount ?? 0}.${diagSummary} Suggested adjustment: ${g.suggestedAdjustment}`;
+      return `- **${g.title}** [${g.categoryLabel} · Priority: ${g.priority ?? 'medium'} · ${g.progressStatusLabel ?? labelForCode(g.progressStatus)}]: ${targetStr}. Source: ${g.dataSourceLabel || 'Athlete performance logs'}. Training completed: ${g.trainingCompleted.sessionsCount} session(s) (${g.trainingCompleted.totalMinutes} min); Related matches: ${g.relatedMatches?.totalCount ?? 0}.${diagSummary} Suggested adjustment: ${g.suggestedAdjustment}`;
     });
 
   const deterministicParts: string[] = [
@@ -1209,7 +1210,7 @@ export async function retrieveFreshQuestionEvidence(input: {
         .map(a => `${a.label} (${a.tradeOffs})`)
         .join(' | ');
       decisionLines.push(
-        `- **[${dec.metadata.categoryCode} · ${dec.metadata.priorityTier.toUpperCase()} · ${dec.metadata.eligibilityStatus} · score ${dec.metadata.priorityBreakdown.totalScore}/100] ${dec.opportunity.title}**: ${dec.opportunity.suggestedAction}${
+        `- **[${dec.metadata.categoryCode} · ${dec.metadata.priorityTier.toUpperCase()} · ${labelForCode(dec.metadata.eligibilityStatus)} · score ${dec.metadata.priorityBreakdown.totalScore}/100] ${dec.opportunity.title}**: ${dec.opportunity.suggestedAction}${
           altStr ? ` Alternatives: ${altStr}.` : ''
         } Monitoring: ${dec.metadata.monitoringPlan.processMetrics.join(', ')} -> ${dec.metadata.monitoringPlan.outcomeMetrics.join(', ')} (review by ${dec.metadata.monitoringPlan.targetReviewDate}). Goal relevance: ${dec.metadata.goalRelevance}.`
       );
@@ -1241,7 +1242,7 @@ export async function retrieveFreshQuestionEvidence(input: {
     if (activeFindings.length > 0) {
       const ctxLines = activeFindings.map(
         (f) =>
-          `- **${f.name}** [${f.eligibilityStatus} · n=${f.observationCount}]: ${f.plainLanguageConclusion}${
+          `- **${f.name}** [${labelForCode(f.eligibilityStatus)} · n=${f.observationCount}]: ${f.plainLanguageConclusion}${
             f.confoundingAudit.directionReversedOrCollapsedWhenStratified
               ? ' (Confounder alert: pooled trend reversed/collapsed across match contexts.)'
               : ''

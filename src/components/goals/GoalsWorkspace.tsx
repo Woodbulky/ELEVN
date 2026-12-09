@@ -1,5 +1,6 @@
 'use client';
 
+import { humanizeCodes, labelForCode, labelForUnit } from '@/lib/display-labels';
 import { useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import {
@@ -310,7 +311,7 @@ export function GoalsWorkspace({
         if (refreshed) {
           setBanner({
             kind: 'ok',
-            text: `Goal "${res.data.title}" saved.${res.data.baselineValue != null ? ` Baseline: ${res.data.baselineValue} ${res.data.unit || ''}.` : ''}`,
+            text: `Goal "${res.data.title}" saved.${res.data.baselineValue != null ? ` Baseline: ${res.data.baselineValue} ${labelForUnit(res.data.unit)}.` : ''}`,
           });
         }
       } catch (err) {
@@ -426,7 +427,7 @@ export function GoalsWorkspace({
               <span className="badge badge-purple">{g.categoryLabel}</span>
               <span className="badge badge-gray">{isNumericGoal ? 'Metric Target' : 'Qualitative Milestone'}</span>
               {g.cricketContext.format && (
-                <span className="badge badge-gray">{g.cricketContext.format}</span>
+                <span className="badge badge-gray">{labelForCode(g.cricketContext.format)}</span>
               )}
               {g.cricketContext.ballType && (
                 <span className="badge badge-gray">{g.cricketContext.ballType}</span>
@@ -439,7 +440,7 @@ export function GoalsWorkspace({
             </h4>
             {g.description && (
               <p className="text-sm text-secondary" style={{ margin: '4px 0 0 0' }}>
-                {g.description}
+                {humanizeCodes(g.description)}
               </p>
             )}
             <div style={{ marginTop: '6px', fontSize: '11px', color: 'var(--text-tertiary)' }}>
@@ -468,7 +469,7 @@ export function GoalsWorkspace({
             <div style={{ fontSize: '16px', fontWeight: 800, fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
               {isNumericGoal
                 ? g.baselineValue != null
-                  ? `${g.baselineValue} ${g.unit || ''}`
+                  ? `${g.baselineValue} ${labelForUnit(g.unit)}`
                   : 'Not available'
                 : 'Milestone-based'}
             </div>
@@ -481,7 +482,7 @@ export function GoalsWorkspace({
             <div style={{ fontSize: '16px', fontWeight: 800, fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
               {isNumericGoal
                 ? g.currentValue != null
-                  ? `${g.currentValue} ${g.unit || ''}`
+                  ? `${g.currentValue} ${labelForUnit(g.unit)}`
                   : 'Awaiting logs'
                 : `${historyItems.length} check-in(s)`}
             </div>
@@ -492,14 +493,14 @@ export function GoalsWorkspace({
 
           <div style={{ background: 'var(--surface-overlay)', padding: '10px 12px', borderRadius: '6px' }}>
             <div style={{ fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-tertiary)' }}>
-              Target ({g.targetMetric})
+              Target ({labelForCode(g.targetMetric)})
             </div>
             <div style={{ fontSize: '16px', fontWeight: 800, fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
-              {isNumericGoal && g.targetValue != null ? `${g.targetValue} ${g.unit || ''}` : 'Qualitative goal'}
+              {isNumericGoal && g.targetValue != null ? `${g.targetValue} ${labelForUnit(g.unit)}` : 'Qualitative goal'}
             </div>
             {g.remainingDifference != null && (
               <div style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>
-                Remaining delta: {g.remainingDifference >= 0 ? `+${g.remainingDifference}` : g.remainingDifference} {g.unit || ''}
+                Remaining delta: {g.remainingDifference >= 0 ? `+${g.remainingDifference}` : g.remainingDifference} {labelForUnit(g.unit)}
               </div>
             )}
           </div>
@@ -559,7 +560,7 @@ export function GoalsWorkspace({
                       ? 'badge-yellow'
                       : 'badge-gray'
                 }`}
-                title={diag.summary}
+                title={humanizeCodes(diag.summary)}
               >
                 {diag.label}
               </span>
@@ -617,7 +618,7 @@ export function GoalsWorkspace({
           }}
         >
           <div style={{ fontSize: '11px', color: g.achievementCheck.eligible ? 'var(--color-success)' : 'var(--text-tertiary)' }}>
-            {g.achievementCheck.reason}
+            {humanizeCodes(g.achievementCheck.reason)}
           </div>
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             <Link href={detailHref} className="btn btn-ghost btn-sm">

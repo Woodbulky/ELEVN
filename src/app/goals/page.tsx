@@ -1,3 +1,4 @@
+import { labelForCode } from '@/lib/display-labels';
 import { getGoalsWithProgress } from '@/actions/goals';
 import { getEnvironmentState } from '@/actions/environment';
 import { GoalsWorkspace } from '@/components/goals/GoalsWorkspace';
@@ -165,7 +166,7 @@ export default async function GoalsPage({
               >
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
                   <span className="badge badge-blue">{item.priorityTier.toUpperCase()}</span>
-                  <span className="badge badge-white">{item.eligibility}</span>
+                  <span className="badge badge-white">{labelForCode(item.eligibility)}</span>
                   {item.goalTitle && <span className="badge badge-green">Goal: {item.goalTitle}</span>}
                 </div>
                 <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>{item.title}</div>

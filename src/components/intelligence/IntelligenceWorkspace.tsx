@@ -1,5 +1,6 @@
 'use client';
 
+import { humanizeCodes, labelForCode, labelForUnit } from '@/lib/display-labels';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import {
@@ -910,20 +911,37 @@ export function IntelligenceWorkspace({
                 >
                   Run Decision Audit
                 </button>
+              </div>
+            </div>
+
+            {/* Background analysis (job queue) — collapsed by default; it is diagnostics, not the main workflow */}
+            <details className="iw-background-details" style={{ marginBottom: '12px', fontSize: '12px' }}>
+              <summary style={{ cursor: 'pointer', color: 'var(--text-secondary)', padding: '4px 0' }}>
+                Background analysis
+                {' · '}
+                {activeBgJobs.length > 0
+                  ? `${activeBgJobs.length} running`
+                  : attentionBgJobs.length > 0
+                    ? 'needs attention'
+                    : bgJobs.length > 0
+                      ? 'up to date'
+                      : 'idle'}
+              </summary>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', margin: '6px 0 8px' }}>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   disabled={bgBusyAction === 'queue'}
                   aria-busy={bgBusyAction === 'queue'}
                   onClick={() => handleQueueAiBrief()}
-                  title="Queue asynchronous background AI performance brief"
+                  title="Prepare an AI performance brief in the background"
                 >
                   {bgBusyAction === 'queue' ? 'Queuing…' : '+ Queue AI Brief'}
                 </button>
+                {bgJobs.length === 0 && (
+                  <span style={{ color: 'var(--text-tertiary)' }}>No background jobs yet.</span>
+                )}
               </div>
-            </div>
-
-            {/* Restrained Background Analysis Status Strip */}
             {bgJobs.length > 0 && (
               <div
                 role="status"
@@ -1041,7 +1059,7 @@ export function IntelligenceWorkspace({
                         }}
                       >
                         <span style={{ fontFamily: 'var(--font-mono)' }}>
-                          {job.lifecycleStatus} · P{job.priority} · {job.eventName} ({job.periodKey})
+                          {job.lifecycleStatus.charAt(0) + job.lifecycleStatus.slice(1).toLowerCase()} · {job.eventName} ({job.periodKey})
                         </span>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                           {typeof job.durationMs === 'number' && (
@@ -1074,6 +1092,7 @@ export function IntelligenceWorkspace({
                 )}
               </div>
             )}
+            </details>
 
             {/* Decision Support Sub-View Selector */}
             {decisionBundle && (
@@ -1145,7 +1164,7 @@ export function IntelligenceWorkspace({
                 {decisionBundle.conflicts.map(c => (
                   <div key={c.conflictId}>
                     <strong style={{ color: 'var(--color-warning)' }}>Conflict Resolved ({c.titleSummary}):</strong>{' '}
-                    {c.explanation}
+                    {humanizeCodes(c.explanation)}
                   </div>
                 ))}
               </div>
@@ -1199,7 +1218,7 @@ export function IntelligenceWorkspace({
                   border: '1px solid var(--border-subtle)',
                 }}
               >
-                {recBanner.text}
+                {humanizeCodes(recBanner.text)}
               </div>
             )}
 
@@ -1216,13 +1235,13 @@ export function IntelligenceWorkspace({
                       <div key={dec.opportunity.id} style={{ padding: '10px 12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)', fontSize: '12px' }}>
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '4px' }}>
                           <span className="badge badge-blue">Cat {dec.metadata.categoryCode} · {dec.metadata.priorityTier.toUpperCase()} ({dec.metadata.priorityBreakdown.totalScore}/100)</span>
-                          <span className="badge badge-white">{dec.metadata.eligibilityStatus}</span>
+                          <span className="badge badge-white">{labelForCode(dec.metadata.eligibilityStatus)}</span>
                           <span className="badge badge-green">{dec.metadata.goalRelevance.replace(/_/g, ' ')}</span>
                         </div>
                         <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '2px' }}>{dec.opportunity.title}</div>
-                        <div style={{ color: 'var(--text-secondary)', marginBottom: '4px' }}>{dec.opportunity.suggestedAction}</div>
+                        <div style={{ color: 'var(--text-secondary)', marginBottom: '4px' }}>{humanizeCodes(dec.opportunity.suggestedAction)}</div>
                         <div style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>
-                          Monitor: {dec.metadata.monitoringPlan.processMetrics[0] ?? '—'} → {dec.metadata.monitoringPlan.outcomeMetrics[0] ?? '—'} (Review by {dec.metadata.monitoringPlan.targetReviewDate})
+                          Monitor: {labelForCode(dec.metadata.monitoringPlan.processMetrics[0]) || '—'} → {labelForCode(dec.metadata.monitoringPlan.outcomeMetrics[0]) || '—'} (Review by {dec.metadata.monitoringPlan.targetReviewDate})
                         </div>
                       </div>
                     ))
@@ -1236,12 +1255,12 @@ export function IntelligenceWorkspace({
                     decisionBundle.dataCollectionDecisions.map(dec => (
                       <div key={dec.opportunity.id} style={{ padding: '10px 12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)', fontSize: '12px' }}>
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '4px' }}>
-                          <span className="badge badge-yellow">Category {dec.metadata.categoryCode} · {dec.metadata.eligibilityStatus}</span>
+                          <span className="badge badge-yellow">Category {dec.metadata.categoryCode} · {labelForCode(dec.metadata.eligibilityStatus)}</span>
                         </div>
                         <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '2px' }}>{dec.opportunity.title}</div>
-                        <div style={{ color: 'var(--text-secondary)' }}>{dec.opportunity.observation}</div>
+                        <div style={{ color: 'var(--text-secondary)' }}>{humanizeCodes(dec.opportunity.observation)}</div>
                         <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '4px' }}>
-                          Next step: {dec.opportunity.suggestedAction}
+                          Next step: {humanizeCodes(dec.opportunity.suggestedAction)}
                         </div>
                       </div>
                     ))
@@ -1251,7 +1270,7 @@ export function IntelligenceWorkspace({
                     {decisionBundle.suppressedOrExperimentalDecisions.map(dec => (
                       <div key={dec.opportunity.id} style={{ padding: '10px 12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)', fontSize: '12px' }}>
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '4px' }}>
-                          <span className="badge badge-gray">{dec.metadata.eligibilityStatus}</span>
+                          <span className="badge badge-gray">{labelForCode(dec.metadata.eligibilityStatus)}</span>
                         </div>
                         <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{dec.opportunity.title}</div>
                         <div style={{ color: 'var(--text-secondary)', fontSize: '11px' }}>
@@ -1273,10 +1292,10 @@ export function IntelligenceWorkspace({
                     {decisionBundle.context.blockedExperimentalModels.map(m => (
                       <div key={m.targetId} style={{ padding: '10px 12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)', fontSize: '12px' }}>
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '4px' }}>
-                          <span className="badge badge-gray">ML Guard: {m.eligibilityStatus}</span>
+                          <span className="badge badge-gray">ML Guard: {labelForCode(m.eligibilityStatus)}</span>
                         </div>
                         <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{m.targetId}</div>
-                        <div style={{ color: 'var(--text-secondary)', fontSize: '11px' }}>{m.reason}</div>
+                        <div style={{ color: 'var(--text-secondary)', fontSize: '11px' }}>{humanizeCodes(m.reason)}</div>
                       </div>
                     ))}
                   </>
@@ -1328,7 +1347,7 @@ export function IntelligenceWorkspace({
                         {rec.title}
                       </div>
                       <div style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-                        {rec.observation}
+                        {humanizeCodes(rec.observation)}
                       </div>
                     </button>
                   );
@@ -1362,7 +1381,7 @@ export function IntelligenceWorkspace({
                           Cat {openRec.decisionSupport.categoryCode} · {openRec.decisionSupport.priorityTier.toUpperCase()} ({openRec.decisionSupport.priorityBreakdown.totalScore}/100)
                         </span>
                         <span className="badge badge-white">
-                          {openRec.decisionSupport.eligibilityStatus}
+                          {labelForCode(openRec.decisionSupport.eligibilityStatus)}
                         </span>
                         {openRec.decisionSupport.validityStatus !== 'current' && (
                           <span className="badge badge-yellow">
@@ -1401,7 +1420,7 @@ export function IntelligenceWorkspace({
                   <strong style={{ color: 'var(--text-tertiary)', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.08em', marginRight: '6px' }}>
                     Observation:
                   </strong>
-                  {openRec.observation}
+                  {humanizeCodes(openRec.observation)}
                 </div>
                 <div style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                   <strong style={{ color: 'var(--text-tertiary)', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.08em', marginRight: '6px' }}>
@@ -1415,7 +1434,7 @@ export function IntelligenceWorkspace({
                 <div className="evidence-section-title">Supporting Evidence</div>
                 <ul style={{ paddingLeft: '16px', margin: 0, fontSize: '12px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '5px' }}>
                   {openRec.supportingEvidence.map((pt, i) => (
-                    <li key={i}>{pt}</li>
+                    <li key={i}>{humanizeCodes(pt)}</li>
                   ))}
                 </ul>
               </div>
@@ -1423,7 +1442,7 @@ export function IntelligenceWorkspace({
               <div className="evidence-section">
                 <div className="evidence-section-title">Action & Tracking Metadata</div>
                 <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '10px', lineHeight: 1.5 }}>
-                  {openRec.suggestedAction}
+                  {humanizeCodes(openRec.suggestedAction)}
                 </div>
                 <div className="grid-3" style={{ gap: '10px', fontSize: '11px' }}>
                   <div>
@@ -1431,7 +1450,7 @@ export function IntelligenceWorkspace({
                       Monitoring Metric
                     </div>
                     <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                      {openRec.monitoringMetric || '—'}
+                      {labelForCode(openRec.monitoringMetric) || '—'}
                     </div>
                   </div>
                   <div>
@@ -1677,7 +1696,7 @@ export function IntelligenceWorkspace({
                       </div>
                       {ins.explanation && (
                         <div style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                          {ins.explanation}
+                          {humanizeCodes(ins.explanation)}
                         </div>
                       )}
                     </div>
@@ -1693,15 +1712,15 @@ export function IntelligenceWorkspace({
               <h2 id="iw-goals-heading" className="card-title">
                 Athlete Development Goals ({initialGoals.length})
               </h2>
-              <Link href="/profile#goals-section" className="btn btn-ghost btn-sm" style={{ fontSize: '11px' }}>
+              <Link href="/goals" className="btn btn-ghost btn-sm" style={{ fontSize: '11px' }}>
                 Manage Goals
               </Link>
             </div>
             {initialGoals.length === 0 ? (
               <div style={{ fontSize: '12px', color: 'var(--text-tertiary)' }}>
                 No development goals configured yet. Create structured goals with targets and baselines in{' '}
-                <Link href="/profile#goals-section" style={{ textDecoration: 'underline', color: 'var(--text-secondary)' }}>
-                  Athlete Profile
+                <Link href="/goals" style={{ textDecoration: 'underline', color: 'var(--text-secondary)' }}>
+                  Goals
                 </Link>.
               </div>
             ) : (
@@ -1750,7 +1769,7 @@ export function IntelligenceWorkspace({
                       {goal.title}
                     </div>
                     <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)', marginBottom: '4px' }}>
-                      Baseline: {goal.baselineValue ?? '—'} → Current: {goal.currentValue ?? '—'} / Target: {goal.targetValue ?? '—'} {goal.unit ?? ''}
+                      Baseline: {goal.baselineValue ?? '—'} → Current: {goal.currentValue ?? '—'} / Target: {goal.targetValue ?? '—'} {labelForUnit(goal.unit)}
                       {' · '}n={goal.verifiedSampleCount} · {goal.trainingCompleted.sessionsCount} sessions
                       {goal.consistency.weeklyConsistencyPct != null ? ` · ${goal.consistency.weeklyConsistencyPct}% weekly` : ''}
                     </div>
@@ -1894,7 +1913,7 @@ export function IntelligenceWorkspace({
                       whiteSpace: 'pre-wrap',
                     }}
                   >
-                    {msg.content}
+                    {humanizeCodes(msg.content)}
                   </div>
                   {msg.role === 'assistant' && msg.evidenceBundle && (
                     <div style={{ paddingLeft: '12px', marginTop: '4px' }}>
@@ -2012,9 +2031,9 @@ export function IntelligenceWorkspace({
                     <div key={idx} className="evidence-factor">
                       <span className="evidence-factor-name">{m.label}</span>
                       <span className="evidence-factor-values">
-                        <span className="evidence-factor-current">{m.value}</span>
-                        {m.baseline && <span className="evidence-factor-baseline">{m.baseline}</span>}
-                        {m.delta && <span className="badge badge-gray">{m.delta}</span>}
+                        <span className="evidence-factor-current">{humanizeCodes(m.value)}</span>
+                        {m.baseline && <span className="evidence-factor-baseline">{humanizeCodes(m.baseline)}</span>}
+                        {m.delta && <span className="badge badge-gray">{humanizeCodes(m.delta)}</span>}
                       </span>
                     </div>
                   ))}
@@ -2028,13 +2047,13 @@ export function IntelligenceWorkspace({
                     {activeEvidence.comparisons.slice(0, 6).map((c, idx) => (
                       <div key={idx} style={{ fontSize: '12px', padding: '8px 10px', background: 'var(--surface-overlay)', borderRadius: '4px' }}>
                         <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-                          {c.label} <span style={{ color: 'var(--text-tertiary)', fontWeight: 500 }}>[{c.context}]</span>
+                          {humanizeCodes(c.label)} <span style={{ color: 'var(--text-tertiary)', fontWeight: 500 }}>[{humanizeCodes(c.context)}]</span>
                         </div>
                         <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                          {c.metrics}
+                          {humanizeCodes(c.metrics)}
                         </div>
                         <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '2px' }}>
-                          {c.summary}
+                          {humanizeCodes(c.summary)}
                         </div>
                       </div>
                     ))}
@@ -2050,7 +2069,7 @@ export function IntelligenceWorkspace({
                       <div key={r.id}>
                         <strong style={{ color: 'var(--text-primary)' }}>{r.title}</strong> (n={r.sampleSize}
                         {r.adequateSample && r.r != null ? `, r=${r.r}, p=${r.pValue ?? '—'}` : ', preliminary sample'}
-                        ): {r.conclusion}
+                        ): {humanizeCodes(r.conclusion)}
                       </div>
                     ))}
                   </div>
@@ -2073,10 +2092,10 @@ export function IntelligenceWorkspace({
                           </span>
                         </div>
                         <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                          Baseline: {g.baselineValue ?? '—'} · Current: {g.currentValue ?? '—'} · Target: {g.targetValue ?? '—'} {g.unit ?? ''} · n={g.verifiedSampleCount} · {g.trainingCompleted.sessionsCount} training sessions
+                          Baseline: {g.baselineValue ?? '—'} · Current: {g.currentValue ?? '—'} · Target: {g.targetValue ?? '—'} {labelForUnit(g.unit)} · n={g.verifiedSampleCount} · {g.trainingCompleted.sessionsCount} training sessions
                         </div>
                         <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '2px' }}>
-                          Adjustment: {g.suggestedAdjustment}
+                          Adjustment: {humanizeCodes(g.suggestedAdjustment)}
                         </div>
                       </div>
                     ))}
@@ -2088,7 +2107,7 @@ export function IntelligenceWorkspace({
                 <div className="evidence-section-title">Analytical Boundaries & Limitations</div>
                 <ul style={{ paddingLeft: '16px', margin: 0, fontSize: '11px', color: 'var(--text-tertiary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   {activeEvidence.limitations.map((lim, i) => (
-                    <li key={i}>{lim}</li>
+                    <li key={i}>{humanizeCodes(lim)}</li>
                   ))}
                 </ul>
               </div>

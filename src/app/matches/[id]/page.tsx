@@ -1,3 +1,4 @@
+import { labelForCode } from '@/lib/display-labels';
 import { notFound } from 'next/navigation';
 import { getMatch } from '@/actions/matches';
 import { getMatchAnalysis, getInsightForMatch } from '@/actions/analysis';
@@ -87,7 +88,7 @@ export default async function MatchDetailPage({
             ]}
           />
           <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', marginBottom: 'var(--space-3)' }}>
-            <span className="badge badge-purple">{match.format}</span>
+            <span className="badge badge-purple">{labelForCode(match.format)}</span>
             {match.matchType && <span className="badge badge-gray">{match.matchType}</span>}
             {match.result && (() => {
               const canonicalResult = match.result.toUpperCase() as MatchResult;

@@ -1,5 +1,6 @@
 'use client';
 
+import { labelForUnit } from '@/lib/display-labels';
 import { useState } from 'react';
 import { fmt, type Plot, type Point } from '@/services/reporting/model';
 import { TrainingCalendar } from './TrainingCalendar';
@@ -72,7 +73,7 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
         <div>
           <h3>{plot.title}</h3>
           <p className="report-plot-meta">
-            Unit: {plot.unit}
+            Unit: {labelForUnit(plot.unit)}
             {plot.xLabel ? ` · X-axis: ${plot.xLabel}` : ''}
             {plot.baseline != null ? ` · ${plot.baselineLabel || 'Baseline'}: ${fmt(plot.baseline)}` : ''}
             {plot.target != null ? ` · ${plot.targetLabel || 'Target'}: ${fmt(plot.target)}` : ''}
@@ -91,7 +92,7 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
           <svg
             viewBox={`0 0 ${width} ${height}`}
             role="img"
-            aria-label={`${plot.title} (${plot.unit})`}
+            aria-label={`${plot.title} (${labelForUnit(plot.unit)})`}
             className="report-chart-svg"
           >
             {yTicks.map((v, i) => {
@@ -144,7 +145,7 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
                     onPointerDown={() => setActive(i)}
                     onClick={() => setActive(i)}
                   >
-                    <title>{`${pt.label}: X=${fmt(pt.x)}, Y=${fmt(pt.value)} ${plot.unit}`}</title>
+                    <title>{`${pt.label}: X=${fmt(pt.x)}, Y=${fmt(pt.value)} ${labelForUnit(plot.unit)}`}</title>
                   </circle>
                 );
               })}
@@ -179,7 +180,7 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
                         onPointerDown={() => setActive(i)}
                         onClick={() => setActive(i)}
                       >
-                        <title>{`${pt.label}: ${fmt(pt.value)} ${plot.unit}`}</title>
+                        <title>{`${pt.label}: ${fmt(pt.value)} ${labelForUnit(plot.unit)}`}</title>
                       </circle>
                     </g>
                   );
@@ -216,7 +217,7 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
                           fill={seg.colorVar || 'var(--chart-series-1)'}
                           opacity={i === active ? 1 : 0.86}
                         >
-                          <title>{`${pt.label} · ${seg.name}: ${fmt(seg.value)} ${plot.unit}`}</title>
+                          <title>{`${pt.label} · ${seg.name}: ${fmt(seg.value)} ${labelForUnit(plot.unit)}`}</title>
                         </rect>
                       );
                     })}
@@ -242,7 +243,7 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
                     onPointerDown={() => setActive(i)}
                     onClick={() => setActive(i)}
                   >
-                    <title>{`${pt.label}: ${fmt(pt.value)} ${plot.unit}`}</title>
+                    <title>{`${pt.label}: ${fmt(pt.value)} ${labelForUnit(plot.unit)}`}</title>
                   </rect>
                 );
               })}
@@ -314,7 +315,7 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
                 <strong>{inspected.label}</strong>
                 <span>
                   {' '}
-                  · {fmt(inspected.value)} {plot.unit}
+                  · {fmt(inspected.value)} {labelForUnit(plot.unit)}
                   {inspected.x != null ? ` (X: ${fmt(inspected.x)})` : ''}
                 </span>
                 {inspected.stack && (

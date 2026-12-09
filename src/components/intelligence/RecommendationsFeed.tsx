@@ -1,5 +1,6 @@
 'use client';
 
+import { humanizeCodes, labelForCode } from '@/lib/display-labels';
 import { useRef, useState, useTransition } from 'react';
 import {
   generateRecommendationsByTypeAction,
@@ -354,7 +355,7 @@ export function RecommendationsFeed({
                     <strong style={{ color: 'var(--text-tertiary)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.06em', marginRight: '6px' }}>
                       Observation:
                     </strong>
-                    {rec.observation}
+                    {humanizeCodes(rec.observation)}
                   </div>
                   <div style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                     <strong style={{ color: 'var(--text-tertiary)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.06em', marginRight: '6px' }}>
@@ -397,7 +398,7 @@ export function RecommendationsFeed({
                       }}
                     >
                       {rec.supportingEvidence.map((pt, idx) => (
-                        <li key={idx}>{pt}</li>
+                        <li key={idx}>{humanizeCodes(pt)}</li>
                       ))}
                     </ul>
                   </div>
@@ -426,7 +427,7 @@ export function RecommendationsFeed({
                         Suggested Action
                       </div>
                       <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.5 }}>
-                        {rec.suggestedAction}
+                        {humanizeCodes(rec.suggestedAction)}
                       </div>
                     </div>
 
@@ -436,7 +437,7 @@ export function RecommendationsFeed({
                           Monitoring Metric
                         </div>
                         <div style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
-                          {rec.monitoringMetric || '—'}
+                          {labelForCode(rec.monitoringMetric) || '—'}
                         </div>
                       </div>
                       <div>

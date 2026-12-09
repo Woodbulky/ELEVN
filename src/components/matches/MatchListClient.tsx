@@ -1,4 +1,5 @@
 'use client';
+import { labelForCode } from '@/lib/display-labels';
 import { RecordBars } from '@/components/charts/RecordBars';
 
 import { useState, useMemo } from 'react';
@@ -247,7 +248,7 @@ export function MatchListClient({ matches, initialFilters }: Props) {
                     {/* Title row */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-1)', flexWrap: 'wrap' }}>
                       <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>vs {match.opponent || 'Unknown'}</span>
-                      <span className="badge badge-purple">{match.format}</span>
+                      <span className="badge badge-purple">{labelForCode(match.format)}</span>
                       {match.result && (() => {
                         const canonicalResult = match.result.toUpperCase() as MatchResult;
                         const config = RESULT_STATUS_CONFIG[canonicalResult];

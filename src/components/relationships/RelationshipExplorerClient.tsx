@@ -1,5 +1,6 @@
 'use client';
 
+import { humanizeCodes, labelForCode } from '@/lib/display-labels';
 import { useMemo, useState, useTransition } from 'react';
 import type {
   ContextualRelationshipBundle,
@@ -338,7 +339,7 @@ export function RelationshipExplorerClient({
         <div className="card-header" style={{ alignItems: 'flex-start', gap: 'var(--space-3)' }}>
           <div style={{ minWidth: 0, flex: '1 1 260px' }}>
             <div className="page-header-eyebrow">
-              Contextual Relationship Engine · {bundle.dataClass} · {bundle.calculationVersion} · Watermark {bundle.datasetWatermark}
+              Contextual Relationship Engine · {bundle.dataClass === 'DEMO' ? 'Demo data' : 'Your data'}
             </div>
             <h2 id="relationship-explorer-heading" style={{ fontSize: 'var(--text-xl)', fontWeight: 700, color: 'var(--text-primary)' }}>
               Contextual Performance Relationship Explorer
@@ -651,7 +652,7 @@ export function RelationshipExplorerClient({
                 >
                   {filteredEvaluations.map((ev) => (
                     <option key={ev.id} value={ev.hypothesisId}>
-                      [{ev.eligibilityStatus}] {ev.name} (n={ev.observationCount})
+                      [{labelForCode(ev.eligibilityStatus)}] {ev.name} (n={ev.observationCount})
                     </option>
                   ))}
                 </select>
@@ -732,7 +733,7 @@ export function RelationshipExplorerClient({
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--space-3)', fontSize: 'var(--text-xs)' }}>
               <div style={{ padding: 'var(--space-2)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)' }}>
                 <strong>Confounding Audit</strong>
-                <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{activeEvidence.confoundingAudit.summary}</p>
+                <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{humanizeCodes(activeEvidence.confoundingAudit.summary)}</p>
                 {activeEvidence.confoundingAudit.identifiedConfounders.length > 0 && (
                   <p style={{ color: 'var(--text-tertiary)', marginTop: 4 }}>
                     Confounders tracked: {activeEvidence.confoundingAudit.identifiedConfounders.join(', ')}
@@ -742,7 +743,7 @@ export function RelationshipExplorerClient({
 
               <div style={{ padding: 'var(--space-2)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)' }}>
                 <strong>Outlier LOO Robustness</strong>
-                <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{activeEvidence.robustnessResults.summary}</p>
+                <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{humanizeCodes(activeEvidence.robustnessResults.summary)}</p>
                 {activeEvidence.robustnessResults.mostInfluentialDate && (
                   <p style={{ color: 'var(--text-tertiary)', marginTop: 4 }}>
                     Most influential: {activeEvidence.robustnessResults.mostInfluentialDate} (Δr max {formatNum(activeEvidence.robustnessResults.maxAbsDeltaR, 3)})
@@ -752,7 +753,7 @@ export function RelationshipExplorerClient({
 
               <div style={{ padding: 'var(--space-2)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)' }}>
                 <strong>Temporal Stability</strong>
-                <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{activeEvidence.stabilityResults.summary}</p>
+                <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{humanizeCodes(activeEvidence.stabilityResults.summary)}</p>
                 {activeEvidence.stabilityResults.earlyPeriod && activeEvidence.stabilityResults.recentPeriod && (
                   <p style={{ color: 'var(--text-tertiary)', marginTop: 4 }}>
                     Early ({activeEvidence.stabilityResults.earlyPeriod.sampleSize}): r={formatNum(activeEvidence.stabilityResults.earlyPeriod.pearsonR, 2)} · Recent ({activeEvidence.stabilityResults.recentPeriod.sampleSize}): r={formatNum(activeEvidence.stabilityResults.recentPeriod.pearsonR, 2)}
@@ -939,7 +940,7 @@ export function RelationshipExplorerClient({
                       {mv.method.replaceAll('_', ' ')} (n={mv.sampleSize}, p={mv.predictorCount})
                     </span>
                   </div>
-                  <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{mv.summary}</p>
+                  <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{humanizeCodes(mv.summary)}</p>
                   {mv.blockReason && (
                     <p style={{ color: 'var(--text-tertiary)', marginTop: 4 }}>Suppression rationale: {mv.blockReason}</p>
                   )}
@@ -987,7 +988,7 @@ export function RelationshipExplorerClient({
                     <tr>
                       <th>Effective Date</th>
                       <th>Evaluated At</th>
-                      <th>Watermark</th>
+                      <th>Data version</th>
                       <th>Supported</th>
                       <th>Exploratory</th>
                       <th>Insufficient</th>
@@ -999,7 +1000,7 @@ export function RelationshipExplorerClient({
                       <tr key={h.jobId}>
                         <td>{h.effectiveAt}</td>
                         <td>{h.evaluatedAt.slice(0, 19).replace('T', ' ')}</td>
-                        <td>{h.watermark}</td>
+                        <td>{String(h.watermark).slice(0, 8)}</td>
                         <td>{h.supportedCount}</td>
                         <td>{h.exploratoryCount}</td>
                         <td>{h.insufficientCount}</td>

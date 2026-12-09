@@ -1,3 +1,4 @@
+import { labelForUnit } from '@/lib/display-labels';
 import { and, desc, eq } from 'drizzle-orm';
 import type Database from 'better-sqlite3';
 import { getDb, resolveSqliteClient, runWriteTransaction, schema } from '@/lib/db';
@@ -887,7 +888,7 @@ export function buildCandidateFromFinding(params: {
     communication.whatHappened,
     `Baseline (${evidence.personalBaseline.window}, n=${evidence.sampleSize.baselineSampleSize}): ${
       evidence.personalBaseline.mean ?? '—'
-    } ${evidence.currentMetric.unit} (${evidence.deviation.directionLabel}).`,
+    } ${labelForUnit(evidence.currentMetric.unit)} (${evidence.deviation.directionLabel}).`,
     `Data completeness: ${evidence.dataCompleteness.completenessPercent}% (${evidence.historicalComparisons.compatibleContextLabel}).`,
     ...(params.extraEvidence ?? []),
     communication.confidenceAssessment,

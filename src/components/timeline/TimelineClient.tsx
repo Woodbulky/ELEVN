@@ -1,5 +1,6 @@
 'use client';
 
+import { humanizeCodes } from '@/lib/display-labels';
 import { useMemo, useState } from 'react';
 import { ReturnActionLink } from '@/components/navigation/ReturnActionLink';
 import { ArrowRightIcon, TimelineIcon } from '@/components/ui/Icons';
@@ -163,7 +164,7 @@ export function TimelineClient({
                         <span className="timeline-title">{item.title}</span>
                       </div>
                       <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginTop: '3px' }}>
-                        {item.summary}
+                        {humanizeCodes(item.summary)}
                       </div>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexShrink: 0 }}>

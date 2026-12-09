@@ -44,6 +44,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["better-sqlite3"],
   ...(publicHost ? { experimental: { serverActions: { allowedOrigins: [publicHost] } } } : {}),
+  async redirects() {
+    // Legacy weekly report now lives in the Performance Hub (real HTTP redirect; the page-level
+    // redirect() would only stream a client-side redirect because of the root loading.tsx).
+    return [{ source: "/report", destination: "/performance?view=reports&range=7", permanent: false }];
+  },
   async headers() {
     const forceHttps = process.env.ELEVN_FORCE_HTTPS_COOKIES?.trim().toLowerCase() === "true";
     const baseSecurityHeaders = [

@@ -1,3 +1,4 @@
+import { labelForCode } from '@/lib/display-labels';
 import { getDashboardData } from '@/actions/analysis';
 import { Pavilion } from '@/components/fieldbook/Pavilion';
 import { getMatches } from '@/actions/matches';
@@ -59,7 +60,7 @@ function buildRoleTailoredShortcuts(params: {
     { href: '/matches', label: 'Matches' },
     { href: '/training', label: 'Training' },
     { href: '/wellness', label: 'Wellness' },
-    { href: '/report', label: 'Weekly Report' },
+    { href: '/performance?view=reports&range=7', label: 'Weekly Report' },
     { href: '/performance', label: 'Performance Analytics' },
     { href: '/insights', label: 'Intelligence' },
   ].filter((item, idx, arr) => arr.findIndex((x) => x.href === item.href) === idx);
@@ -133,7 +134,7 @@ export default async function Dashboard() {
           <h2>{latest?.match.opponent ? `vs. ${latest.match.opponent}` : latest ? 'Match scorecard' : 'Your scorebook'}</h2>
           {latest ? (
             <>
-              <p>{[latest.match.date, latest.match.venue, latest.match.format].filter(Boolean).join(' · ')}</p>
+              <p>{[latest.match.date, latest.match.venue, labelForCode(latest.match.format)].filter(Boolean).join(' · ')}</p>
               <div className="cover-score">
                 {latest.batting && <span><b>{latest.batting.runs}</b> off {latest.batting.balls} balls</span>}
                 <Link href={`/matches/${latest.match.id}`}>Open scorecard ↗</Link>
@@ -240,11 +241,11 @@ export default async function Dashboard() {
               </div>
 
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', flexShrink: 0 }}>
-                <Link href="/profile#intelligence-profile" className="btn btn-ghost btn-sm">
+                <Link href="/profile?tab=intelligence" className="btn btn-ghost btn-sm">
                   Intelligence Profile →
                 </Link>
-                <Link href="/profile#goals-section" className="btn btn-ghost btn-sm">
-                  Profile &amp; Goals →
+                <Link href="/goals" className="btn btn-ghost btn-sm">
+                  Goals →
                 </Link>
               </div>
             </div>
@@ -502,7 +503,7 @@ export default async function Dashboard() {
                   {data.topPriorityRecommendation.priorityTier.toUpperCase()} priority
                 </span>
                 <span className="badge badge-white">
-                  {data.topPriorityRecommendation.eligibilityStatus}
+                  {labelForCode(data.topPriorityRecommendation.eligibilityStatus)}
                 </span>
                 {data.topPriorityRecommendation.goalTitle && (
                   <span className="badge badge-green">Goal: {data.topPriorityRecommendation.goalTitle}</span>
@@ -513,7 +514,7 @@ export default async function Dashboard() {
               </p>
               {data.topPriorityRecommendation.monitoringMetric && (
                 <div className="text-xs text-tertiary" style={{ marginTop: '6px' }}>
-                  Monitor: <strong>{data.topPriorityRecommendation.monitoringMetric}</strong>
+                  Monitor: <strong>{labelForCode(data.topPriorityRecommendation.monitoringMetric)}</strong>
                 </div>
               )}
             </section>

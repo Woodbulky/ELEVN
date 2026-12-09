@@ -1,5 +1,6 @@
 'use client';
 
+import { humanizeCodes, labelForUnit } from '@/lib/display-labels';
 import { useState } from 'react';
 import type {
   MLFoundationBundle,
@@ -181,7 +182,7 @@ export function MLFoundationPanel({
 
               <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)', wordBreak: 'break-word' }}>
                 {entry.contextLabel} · n={entry.sampleSize}
-                {entry.bestBaselineMae != null ? ` · Base MAE ${entry.bestBaselineMae} ${entry.unit}` : ''}
+                {entry.bestBaselineMae != null ? ` · Base MAE ${entry.bestBaselineMae} ${labelForUnit(entry.unit)}` : ''}
                 {entry.selectedModelMae != null && entry.selectedAlgorithm !== entry.bestBaselineId
                   ? ` · ML MAE ${entry.selectedModelMae}`
                   : ''}
@@ -192,19 +193,19 @@ export function MLFoundationPanel({
                   <strong>
                     Estimated Next Range:{' '}
                     {pred.estimatedRangeLow != null && pred.estimatedRangeHigh != null
-                      ? `${pred.estimatedRangeLow}–${pred.estimatedRangeHigh} ${pred.unit}`
-                      : `${pred.estimatedValue} ${pred.unit}`}
+                      ? `${pred.estimatedRangeLow}–${pred.estimatedRangeHigh} ${labelForUnit(pred.unit)}`
+                      : `${pred.estimatedValue} ${labelForUnit(pred.unit)}`}
                   </strong>
                   <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '2px' }}>
-                    {pred.selectedAlgorithmLabel} · {pred.rangeNote}
+                    {pred.selectedAlgorithmLabel} · {humanizeCodes(pred.rangeNote)}
                   </div>
                 </div>
               ) : (
                 <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', lineHeight: 1.45 }}>
                   <div>
-                    {pred?.suppressionReason || readiness?.explanation}
+                    {humanizeCodes(pred?.suppressionReason || readiness?.explanation)}
                     {pred?.baselineReferenceValue != null
-                      ? ` (Historical reference: ${pred.baselineReferenceValue} ${entry.unit}.)`
+                      ? ` (Historical reference: ${pred.baselineReferenceValue} ${labelForUnit(entry.unit)}.)`
                       : ''}
                   </div>
                   {readiness?.usefulNextRecords && (
@@ -244,14 +245,14 @@ export function MLFoundationPanel({
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                   <strong style={{ color: 'var(--text-primary)' }}>
-                    {anom.metricLabel} ({anom.date}): {anom.observedValue} {anom.unit}
+                    {anom.metricLabel} ({anom.date}): {anom.observedValue} {labelForUnit(anom.unit)}
                   </strong>
                   <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-tertiary)' }}>
                     Prior median {anom.historicalMedian} · Normal band {anom.normalRangeLow ?? '—'}–{anom.normalRangeHigh ?? '—'} (n={anom.comparisonSampleSize})
                   </span>
                 </div>
                 <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '3px' }}>
-                  {anom.interpretationNote}
+                  {humanizeCodes(anom.interpretationNote)}
                 </div>
               </div>
             ))}
@@ -331,7 +332,7 @@ export function MLFoundationPanel({
                     <div>
                       <strong>Nearest Historical Analogues:</strong>{' '}
                       {neighbors
-                        .map((nb) => `${nb.date}: ${nb.observedTarget} ${entry.unit} (${nb.similarityPct}% match)`)
+                        .map((nb) => `${nb.date}: ${nb.observedTarget} ${labelForUnit(entry.unit)} (${nb.similarityPct}% match)`)
                         .join(' · ')}
                     </div>
                   )}

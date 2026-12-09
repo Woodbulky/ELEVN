@@ -1115,6 +1115,11 @@ select.form-input {
   background: var(--surface-overlay);
   border-color: var(--border-default);
 }
+.section-jump-link[aria-current='page'] {
+  color: var(--text-primary);
+  background: var(--surface-overlay);
+  border-color: var(--color-primary);
+}
 
 .btn-danger {
   background: var(--color-danger);
