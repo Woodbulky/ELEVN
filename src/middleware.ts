@@ -101,6 +101,14 @@ export async function middleware(request: NextRequest) {
   const hasValidToken = await verifyCookieInMiddleware(rawCookie);
 
   if (isPublicPage) {
+    // A signed cookie can outlive its server-side session (expired, revoked, or the database was
+    // reset, e.g. a Render Free restart). Pages detect that and send the user to /login?expired=1:
+    // clear the dead cookie and show the login form instead of bouncing back to "/" in a loop.
+    if (pathname === '/login' && request.nextUrl.searchParams.get('expired') === '1') {
+      const res = nextWithCorrelation();
+      if (rawCookie) res.cookies.delete(SESSION_COOKIE_NAME);
+      return res;
+    }
     if (hasValidToken && (pathname === '/login' || pathname === '/register')) {
       const redir = NextResponse.redirect(new URL('/', redirectBase));
       redir.headers.set('X-Correlation-Id', correlationId);

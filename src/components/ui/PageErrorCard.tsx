@@ -6,6 +6,12 @@ import { useEffect, useRef, useState } from 'react';
 import { getSafeUiErrorMessage } from '@/lib/errors/client-fetch';
 import type { ErrorCategory } from '@/lib/errors/categories';
 
+function buildExpiredLoginHref(): string {
+  const here = `${window.location.pathname}${window.location.search}`;
+  const next = here && here !== '/' && !here.startsWith('/login') ? `&next=${encodeURIComponent(here)}` : '';
+  return `/login?expired=1${next}`;
+}
+
 export function PageErrorCard({
   title,
   message,
@@ -35,6 +41,13 @@ export function PageErrorCard({
   );
   const isAuthError = category === 'AUTHENTICATION_ERROR';
 
+  // The session behind the cookie is gone (expired/revoked/database reset): go straight to a
+  // clean login. A full navigation is required so middleware can clear the stale cookie.
+  useEffect(() => {
+    if (!isAuthError) return;
+    window.location.replace(buildExpiredLoginHref());
+  }, [isAuthError]);
+
   return (
     <div className="animate-fade-in" role="alert">
       <div className="page-header">
@@ -61,9 +74,9 @@ export function PageErrorCard({
             {retrying ? 'Retrying...' : 'Retry'}
           </button>
           {isAuthError && (
-            <Link href="/login" className="btn btn-secondary">
+            <a href="/login?expired=1" className="btn btn-secondary">
               Sign In Again
-            </Link>
+            </a>
           )}
           <Link href={backHref} className="btn btn-secondary">
             {backLabel}

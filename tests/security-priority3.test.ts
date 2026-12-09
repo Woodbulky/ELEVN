@@ -280,6 +280,20 @@ describe('Priority 3 Authentication, Session Lifecycle & Multi-Tenant Isolation'
       );
       assert.equal(afterLogoutGoals.status, 401);
       assert.equal(resolveAuthenticatedSession(auth.cookieValue, { db: auth.db as unknown as AuthServiceDeps['db'] }), null);
+
+      // The signed cookie still passes the edge signature check even though its session is gone
+      // (same as after a database reset). Plain /login bounces to "/", but /login?expired=1 must
+      // render the login form and clear the dead cookie so the user can sign in again.
+      const mwLoginWithDeadCookie = await middleware(
+        new NextRequest('http://127.0.0.1:3000/login', { headers: { cookie: auth.cookieHeader } })
+      );
+      assert.equal(mwLoginWithDeadCookie.status, 307);
+      const mwExpiredLogin = await middleware(
+        new NextRequest('http://127.0.0.1:3000/login?expired=1', { headers: { cookie: auth.cookieHeader } })
+      );
+      assert.equal(mwExpiredLogin.status, 200);
+      const cleared = mwExpiredLogin.headers.get('set-cookie') ?? '';
+      assert.ok(cleared.includes(`${SESSION_COOKIE_NAME}=;`) || /Max-Age=0|Expires=Thu, 01 Jan 1970/i.test(cleared), cleared);
     } finally {
       auth.cleanup();
       if (prevRl === undefined) delete process.env.ELEVN_RATE_LIMIT_STORE;
