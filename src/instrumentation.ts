@@ -41,6 +41,28 @@ export async function register() {
       });
     }
 
+    // Claim the configured admin account (ELEVN_ADMIN_EMAIL) before any visitor can register that address.
+    if (process.env.ELEVN_ADMIN_EMAIL?.trim()) {
+      try {
+        const { ensureBootstrapAdminAccount } = await import('@/lib/auth/service');
+        const result = ensureBootstrapAdminAccount();
+        if (result.status === 'invalid') {
+          logger.error('startup.admin.invalid', `Admin bootstrap skipped: ${result.error}`, {
+            category: 'INTERNAL_SERVER_ERROR',
+          });
+        } else {
+          logger.info('startup.admin.ready', `Admin bootstrap: ${result.status}`, {
+            context: { status: result.status },
+          });
+        }
+      } catch (err) {
+        logger.error('startup.admin.failed', 'Admin bootstrap failed', {
+          category: 'INTERNAL_SERVER_ERROR',
+          error: err,
+        });
+      }
+    }
+
     const {
       startIntelligenceSchedulerDaemon,
       stopIntelligenceSchedulerDaemon,

@@ -244,6 +244,9 @@ ELEVN_ALLOW_DEMO_MODE=true
 ELEVN_STRICT_ENV=false
 ELEVN_LOG_LEVEL=INFO
 # Optional: GROQ_API_KEY=gsk_...
+# Optional admin account, re-created at every start (Free plan wipes data):
+# ELEVN_ADMIN_EMAIL=you@example.com
+# ELEVN_ADMIN_PASSWORD=<strong password: 8+ chars, letters and numbers>
 ```
 
 Do not set `NODE_ENV` (Next sets it; `NODE_ENV=production` at install time would skip the dev

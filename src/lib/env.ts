@@ -297,6 +297,20 @@ export function validateRuntimeEnvironment(options?: {
     errors.push('ELEVN_PUBLIC_URL must be an absolute http(s) URL, e.g. https://elevn.vercel.app');
   }
 
+  const adminEmail = process.env.ELEVN_ADMIN_EMAIL?.trim();
+  const adminPassword = process.env.ELEVN_ADMIN_PASSWORD ?? '';
+  if (adminEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail)) {
+    errors.push('ELEVN_ADMIN_EMAIL must be a valid email address.');
+  }
+  if (adminPassword && (adminPassword.length < 8 || !/[A-Za-z]/.test(adminPassword) || !/[0-9]/.test(adminPassword))) {
+    errors.push('ELEVN_ADMIN_PASSWORD must be at least 8 characters with at least one letter and one number.');
+  }
+  if (adminEmail && !adminPassword) {
+    warnings.push(
+      'ELEVN_ADMIN_EMAIL is set without ELEVN_ADMIN_PASSWORD: an existing account is promoted, but none is created, so anyone could register that address first.'
+    );
+  }
+
   // 6. Groq API optional availability
   const groqKey = process.env.GROQ_API_KEY?.trim();
   const groqConfigured = Boolean(groqKey && groqKey !== 'your_groq_api_key_here');

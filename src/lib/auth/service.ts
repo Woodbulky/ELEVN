@@ -327,6 +327,92 @@ export function registerUserAccount(
   };
 }
 
+export type BootstrapAdminResult =
+  | { status: 'disabled' }
+  | { status: 'created' | 'promoted' | 'unchanged'; userId: string }
+  | { status: 'invalid'; error: string };
+
+/**
+ * Ensures the admin account named by `ELEVN_ADMIN_EMAIL` exists with role `admin`.
+ *
+ * Runs at server startup, so the address is claimed before any visitor could register it
+ * (registration does not verify email ownership). When the account does not exist it is created
+ * with `ELEVN_ADMIN_PASSWORD` through the normal registration path. When it already exists it is
+ * promoted to admin and its password is left untouched. Removing the env vars does not demote anyone.
+ */
+export type AdminBootstrapEnv = Partial<
+  Record<'ELEVN_ADMIN_EMAIL' | 'ELEVN_ADMIN_PASSWORD' | 'ELEVN_ADMIN_NAME', string>
+>;
+
+export function ensureBootstrapAdminAccount(
+  options?: AuthServiceDeps & { env?: AdminBootstrapEnv }
+): BootstrapAdminResult {
+  const env: AdminBootstrapEnv = options?.env ?? {
+    ELEVN_ADMIN_EMAIL: process.env.ELEVN_ADMIN_EMAIL,
+    ELEVN_ADMIN_PASSWORD: process.env.ELEVN_ADMIN_PASSWORD,
+    ELEVN_ADMIN_NAME: process.env.ELEVN_ADMIN_NAME,
+  };
+  const rawEmail = env.ELEVN_ADMIN_EMAIL?.trim();
+  const rawPassword = env.ELEVN_ADMIN_PASSWORD ?? '';
+  if (!rawEmail) return { status: 'disabled' };
+
+  const parsedEmail = emailSchema.safeParse(rawEmail);
+  if (!parsedEmail.success) {
+    return { status: 'invalid', error: 'ELEVN_ADMIN_EMAIL is not a valid email address.' };
+  }
+  const email = parsedEmail.data;
+  const { db, sqlite } = resolvePair(options);
+  if (!sqlite) {
+    throw new DatabaseAppError('Database transaction support unavailable for admin bootstrap.');
+  }
+
+  const existing = db
+    .select({ id: schema.users.id, role: schema.users.role })
+    .from(schema.users)
+    .where(eq(schema.users.email, email))
+    .get();
+
+  if (existing) {
+    if (existing.role === 'admin') return { status: 'unchanged', userId: existing.id };
+    db.update(schema.users)
+      .set({ role: 'admin', updatedAt: new Date().toISOString() })
+      .where(eq(schema.users.id, existing.id))
+      .run();
+    logger.info('auth.admin.bootstrap', 'Existing account promoted to admin from ELEVN_ADMIN_EMAIL', {
+      context: { userId: existing.id, status: 'promoted' },
+    });
+    return { status: 'promoted', userId: existing.id };
+  }
+
+  const parsedPassword = passwordSchema.safeParse(rawPassword);
+  if (!parsedPassword.success) {
+    return {
+      status: 'invalid',
+      error: `ELEVN_ADMIN_PASSWORD is required to create the admin account: ${parsedPassword.error.issues[0]?.message ?? 'invalid password.'}`,
+    };
+  }
+
+  const name = env.ELEVN_ADMIN_NAME?.trim() || email.split('@')[0].slice(0, 100) || 'Admin';
+  const reg = registerUserAccount({ email, name, password: parsedPassword.data }, { db, sqlite });
+  if (!reg.ok) {
+    return { status: 'invalid', error: reg.error };
+  }
+
+  const nowIso = new Date().toISOString();
+  runWriteTransaction(sqlite, () => {
+    db.update(schema.users).set({ role: 'admin', updatedAt: nowIso }).where(eq(schema.users.id, reg.user.id)).run();
+    // Registration issues a session for the browser that registered; none exists here, so revoke it.
+    db.update(schema.userSessions)
+      .set({ revokedAt: nowIso })
+      .where(eq(schema.userSessions.id, reg.user.sessionId))
+      .run();
+  });
+  logger.info('auth.admin.bootstrap', 'Admin account created from ELEVN_ADMIN_EMAIL', {
+    context: { userId: reg.user.id, status: 'created' },
+  });
+  return { status: 'created', userId: reg.user.id };
+}
+
 export function loginUserAccount(
   input: unknown,
   options?: AuthServiceDeps & { userAgent?: string | null }
