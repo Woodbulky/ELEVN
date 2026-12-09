@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "https://elevn.onrender.com/$1"
+      "destination": "https://elevn-bhy1.onrender.com/$1"
     }
   ]
 }
