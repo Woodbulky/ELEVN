@@ -1,25 +1,27 @@
 import { humanizeCodes, labelForCode, labelForUnit } from '@/lib/display-labels';
 import Link from 'next/link';
+import { formatDate } from '@/lib/format';
 import { difference, evaluateDeltaTone, fmt, one, views, type Query } from '@/services/reporting/model';
 import { loadWorkspace } from '@/services/reporting/workspace';
 import { ReportChart } from '@/components/reports/ReportChart';
 import { ExportControls } from '@/components/reports/ExportControls';
 import { PeriodFields } from '@/components/reports/PeriodFields';
+import { AutoSubmitFilters } from '@/components/reports/AutoSubmitFilters';
 import './reporting.css';
 
 export const dynamic = 'force-dynamic';
 import { RelationshipExplorerClient } from '@/components/relationships/RelationshipExplorerClient';
 
 const intros: Record<keyof typeof views, string> = {
-  overview: 'How are your distinct cricket, training, recovery, nutrition, and goal dimensions trending?',
-  cricket: 'How does your game change within comparable playing conditions?',
-  training: 'Where are you spending training time, and how much effort are you recording?',
-  athletic: 'How are your measured runs and strength sessions changing?',
-  recovery: 'How consistent are your sleep and self-reported recovery check-ins?',
-  nutrition: 'What does your recorded food and hydration log cover?',
-  relationships: 'Which measurements move together across your own records (exploratory, non-causal)?',
-  goals: 'How close are your measured outcomes to your targets, separated from training completion?',
-  reports: 'Structured Section A–I athlete report with period comparison and print/CSV export.',
+  overview: 'How each area — cricket, training, recovery, nutrition and goals — is trending. Areas are shown side by side, never combined into one score.',
+  cricket: 'How your batting and bowling change within comparable playing conditions.',
+  training: 'Where your training time goes and how hard it felt.',
+  athletic: 'How your measured runs and strength sessions are changing.',
+  recovery: 'How consistent your sleep and self-reported check-ins are.',
+  nutrition: 'What your food and hydration records cover.',
+  relationships: 'Which measures tend to move together in your own records. These are patterns to explore, not causes.',
+  goals: 'How close your measured results are to your targets, kept separate from training completed.',
+  reports: 'A structured report for the chosen period, compared with the previous period, ready to print or export as CSV.',
 };
 
 export default async function PerformancePage({ searchParams }: { searchParams: Promise<Query> }) {
@@ -54,7 +56,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
     <main className="report-page">
       <header className="report-hero">
         <div>
-          <p className="report-kicker">Fieldbook / Performance</p>
+          <p className="report-kicker">Performance</p>
           <h1>{views[data.view]}</h1>
           <p className="report-subtitle">{intros[data.view]}</p>
         </div>
@@ -104,7 +106,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
           <Link href={href({ view: 'reports', range: '6m', end: data.today })}>Six-month report (6m)</Link>
           <Link href={href({ view: 'reports', range: '12m', end: data.today })}>Annual report (12m)</Link>
           <Link href={href({ view: 'reports', range: 'month', end: data.today })}>Month to date</Link>
-          <Link href="/goals#athlete-development">Athlete Development Hub</Link>
+          <Link href="/goals?view=development">Athlete development</Link>
         </div>
       )}
 
@@ -139,32 +141,33 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
             </select>
           </label>
         ))}
-        <button type="submit" className="report-primary">
+        <button type="submit" className="report-primary report-apply">
           Apply filters
         </button>
         <Link href={`/performance?view=${data.view}`} className="report-ghost">
           Reset filters
         </Link>
+        <AutoSubmitFilters />
       </form>
 
       <section className="report-band" aria-label="Report metadata">
         <div>
           <p className="report-kicker">
-            {data.classification} · {data.source}
+            {data.classification === 'DEMO' ? 'Demo data' : data.classification === 'REAL' ? 'Your data' : data.classification} · {data.source}
           </p>
           <strong>{data.identity}</strong>
           {data.profile && <p>{data.profile}</p>}
         </div>
         <div className="report-band-dates">
           <b>
-            {data.window.start} — {data.window.end}
+            {formatDate(data.window.start)} — {formatDate(data.window.end)}
           </b>
           <span>
             {data.window.days} reporting days · {data.timezone}
           </span>
           {data.window.previous && (
             <div>
-              Compared with {data.window.previous.start} — {data.window.previous.end}
+              Compared with {formatDate(data.window.previous.start)} — {formatDate(data.window.previous.end)}
             </div>
           )}
         </div>
@@ -192,6 +195,22 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
         </section>
       )}
 
+      {data.view === 'reports' && data.sections.length > 2 && (
+        <nav className="report-contents" aria-label="Report contents">
+          <strong>Contents</strong>
+          <ol>
+            {data.sections.map((section) => (
+              <li key={section.key}>
+                <a href={`#section-${section.key}`}>
+                  {section.reportSectionCode ? `${section.reportSectionCode}. ` : ''}
+                  {section.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
       {data.view === 'relationships' && data.contextualRelationships && (
         <RelationshipExplorerClient initialBundle={data.contextualRelationships} />
       )}
@@ -199,7 +218,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
       {data.sections.map((section) => {
         const previous = data.previous.find((p) => p.key === section.key);
         return (
-          <section key={section.key} className="report-section">
+          <section key={section.key} id={`section-${section.key}`} className="report-section">
             <div className="report-section-head">
               <div>
                 {data.view === 'reports' && section.reportSectionCode && (
@@ -278,7 +297,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
             {section.tableHeaders && section.tableRows && section.tableRows.length > 0 && (
               <details open={data.view === 'relationships' || data.view === 'goals' || section.key === 'athlete-context' || data.view === 'reports'}>
                 <summary className="report-note" style={{ cursor: 'pointer', fontWeight: 600 }}>
-                  Underlying evidence &amp; contributing records ({section.tableRows.length})
+                  Records behind these figures ({section.tableRows.length})
                 </summary>
                 <div className="report-table-wrap" style={{ marginTop: '10px' }}>
                   <table className="report-table report-detail-table">

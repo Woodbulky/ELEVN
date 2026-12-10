@@ -809,3 +809,18 @@
     page-break-inside: avoid;
   }
 }
+
+/* Filters apply on change once JavaScript is available */
+.report-controls[data-auto-submit="true"] .report-apply { display: none; }
+.report-auto-note { flex-basis: 100%; font-size: var(--text-xs); color: var(--text-secondary); min-height: 1em; }
+.report-auto-note:empty { display: none; }
+
+/* Report contents */
+.report-contents { border: 1px solid var(--border-default); border-radius: 12px; padding: 16px 20px; margin: 0 0 24px; background: #fff; }
+.report-contents strong { display: block; font-size: var(--text-sm); font-weight: 600; margin-bottom: 8px; }
+.report-contents ol { list-style: none; margin: 0; padding: 0; columns: 2 240px; column-gap: 24px; }
+.report-contents li { break-inside: avoid; padding: 3px 0; font-size: var(--text-sm); }
+.report-contents a { color: var(--brand-primary); text-decoration: none; }
+.report-contents a:hover { text-decoration: underline; }
+.report-section { scroll-margin-top: calc(var(--header-height) + 16px); }
+@media print { .report-contents, .report-auto-note { display: none; } }

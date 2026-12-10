@@ -4,6 +4,13 @@ import { labelForUnit } from '@/lib/display-labels';
 import { useState } from 'react';
 import { fmt, type Plot, type Point } from '@/services/reporting/model';
 import { TrainingCalendar } from './TrainingCalendar';
+import { formatDate } from '@/lib/format';
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** Chart labels that are calendar dates read as "8 Dec 2026"; other labels pass through. */
+function dateLabel(label: string): string {
+  return ISO_DATE.test(label) ? formatDate(label) : label;
+}
 
 function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
   const [page, setPage] = useState(0);
@@ -14,7 +21,6 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
       <div className="report-plot-card">
         <div className="report-plot-head">
           <h3>{plot.title}</h3>
-          <span className="report-plot-kind">Calendar heatmap</span>
         </div>
         {plot.points.length === 0 ? (
           <div className="report-empty-chart">{plot.emptyGuidance || 'No logged sessions inside this date window.'}</div>
@@ -77,10 +83,9 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
             {plot.xLabel ? ` · X-axis: ${plot.xLabel}` : ''}
             {plot.baseline != null ? ` · ${plot.baselineLabel || 'Baseline'}: ${fmt(plot.baseline)}` : ''}
             {plot.target != null ? ` · ${plot.targetLabel || 'Target'}: ${fmt(plot.target)}` : ''}
-            {plot.higherIsBetter === true ? ' · Higher favorable' : plot.higherIsBetter === false ? ' · Lower favorable' : ''}
+            {plot.higherIsBetter === true ? ' · Higher is better' : plot.higherIsBetter === false ? ' · Lower is better' : ''}
           </p>
         </div>
-        <span className="report-plot-kind">{plot.kind || (plot.xLabel ? 'scatter' : 'bar')}</span>
       </div>
 
       {points.length === 0 ? (
@@ -145,7 +150,7 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
                     onPointerDown={() => setActive(i)}
                     onClick={() => setActive(i)}
                   >
-                    <title>{`${pt.label}: X=${fmt(pt.x)}, Y=${fmt(pt.value)} ${labelForUnit(plot.unit)}`}</title>
+                    <title>{`${dateLabel(pt.label)}: X=${fmt(pt.x)}, Y=${fmt(pt.value)} ${labelForUnit(plot.unit)}`}</title>
                   </circle>
                 );
               })}
@@ -180,7 +185,7 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
                         onPointerDown={() => setActive(i)}
                         onClick={() => setActive(i)}
                       >
-                        <title>{`${pt.label}: ${fmt(pt.value)} ${labelForUnit(plot.unit)}`}</title>
+                        <title>{`${dateLabel(pt.label)}: ${fmt(pt.value)} ${labelForUnit(plot.unit)}`}</title>
                       </circle>
                     </g>
                   );
@@ -217,7 +222,7 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
                           fill={seg.colorVar || 'var(--chart-series-1)'}
                           opacity={i === active ? 1 : 0.86}
                         >
-                          <title>{`${pt.label} · ${seg.name}: ${fmt(seg.value)} ${labelForUnit(plot.unit)}`}</title>
+                          <title>{`${dateLabel(pt.label)} · ${seg.name}: ${fmt(seg.value)} ${labelForUnit(plot.unit)}`}</title>
                         </rect>
                       );
                     })}
@@ -243,7 +248,7 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
                     onPointerDown={() => setActive(i)}
                     onClick={() => setActive(i)}
                   >
-                    <title>{`${pt.label}: ${fmt(pt.value)} ${labelForUnit(plot.unit)}`}</title>
+                    <title>{`${dateLabel(pt.label)}: ${fmt(pt.value)} ${labelForUnit(plot.unit)}`}</title>
                   </rect>
                 );
               })}
@@ -267,16 +272,16 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
               points.length > 0 && (
                 <>
                   <text x={padL} y={height - 10} textAnchor="start" className="chart-axis">
-                    {points[0].label}
+                    {dateLabel(points[0].label)}
                   </text>
                   {points.length > 2 && (
                     <text x={padL + innerW / 2} y={height - 10} textAnchor="middle" className="chart-axis">
-                      {points[Math.floor(points.length / 2)].label}
+                      {dateLabel(points[Math.floor(points.length / 2)].label)}
                     </text>
                   )}
                   {points.length > 1 && (
                     <text x={width - padR} y={height - 10} textAnchor="end" className="chart-axis">
-                      {points[points.length - 1].label}
+                      {dateLabel(points[points.length - 1].label)}
                     </text>
                   )}
                 </>
@@ -312,7 +317,7 @@ function SinglePlotCard({ plot, compact }: { plot: Plot; compact?: boolean }) {
           {inspected && (
             <div className="report-inspect-bar">
               <div>
-                <strong>{inspected.label}</strong>
+                <strong>{dateLabel(inspected.label)}</strong>
                 <span>
                   {' '}
                   · {fmt(inspected.value)} {labelForUnit(plot.unit)}
@@ -360,37 +365,33 @@ export function ReportChart({ plots }: { plots: Plot[] }) {
     <div className="report-chart">
       {plots.length > 1 && (
         <div className="report-chart-toolbar">
-          <div className="report-plot-pills" role="tablist" aria-label="Chart measures">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedIndex === -1}
-              className={selectedIndex === -1 ? 'plot-pill active' : 'plot-pill'}
-              onClick={() => setSelectedIndex(-1)}
-            >
-              Key visualizations ({Math.min(plots.length, 3)})
-            </button>
-            {plots.slice(0, 8).map((pl, idx) => (
+          {plots.length <= 6 ? (
+            <div className="report-plot-pills" role="group" aria-label="Choose a chart">
               <button
-                key={pl.title}
                 type="button"
-                role="tab"
-                aria-selected={selectedIndex === idx}
-                className={selectedIndex === idx ? 'plot-pill active' : 'plot-pill'}
-                onClick={() => setSelectedIndex(idx)}
+                aria-pressed={selectedIndex === -1}
+                className={selectedIndex === -1 ? 'plot-pill active' : 'plot-pill'}
+                onClick={() => setSelectedIndex(-1)}
               >
-                {pl.title}
+                Key charts
               </button>
-            ))}
-          </div>
-          {plots.length > 8 && (
+              {plots.map((pl, idx) => (
+                <button
+                  key={pl.title}
+                  type="button"
+                  aria-pressed={selectedIndex === idx}
+                  className={selectedIndex === idx ? 'plot-pill active' : 'plot-pill'}
+                  onClick={() => setSelectedIndex(idx)}
+                >
+                  {pl.title}
+                </button>
+              ))}
+            </div>
+          ) : (
             <label className="report-more-select">
-              All measures
-              <select
-                value={selectedIndex}
-                onChange={(e) => setSelectedIndex(Number(e.target.value))}
-              >
-                <option value={-1}>Key visualizations</option>
+              Chart
+              <select value={selectedIndex} onChange={(e) => setSelectedIndex(Number(e.target.value))}>
+                <option value={-1}>Key charts</option>
                 {plots.map((pl, i) => (
                   <option key={pl.title} value={i}>
                     {pl.title}
