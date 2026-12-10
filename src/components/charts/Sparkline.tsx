@@ -22,32 +22,14 @@ interface PlottedPoint {
   label?: string;
 }
 
-function buildSmoothPath(points: PlottedPoint[]): string {
-  if (points.length === 0) return '';
-  if (points.length === 1) return `M ${points[0].xPct} ${points[0].yPct}`;
-
-  const parts: string[] = [`M ${points[0].xPct.toFixed(2)} ${points[0].yPct.toFixed(2)}`];
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i === 0 ? i : i - 1];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[i + 2 < points.length ? i + 2 : i + 1];
-
-    const c1x = p1.xPct + (p2.xPct - p0.xPct) / 6;
-    const c1y = p1.yPct + (p2.yPct - p0.yPct) / 6;
-    const c2x = p2.xPct - (p3.xPct - p1.xPct) / 6;
-    const c2y = p2.yPct - (p3.yPct - p1.yPct) / 6;
-
-    const minY = Math.min(p1.yPct, p2.yPct);
-    const maxY = Math.max(p1.yPct, p2.yPct);
-    const clampedC1y = Math.max(minY, Math.min(maxY, c1y));
-    const clampedC2y = Math.max(minY, Math.min(maxY, c2y));
-
-    parts.push(
-      `C ${c1x.toFixed(2)} ${clampedC1y.toFixed(2)}, ${c2x.toFixed(2)} ${clampedC2y.toFixed(2)}, ${p2.xPct.toFixed(2)} ${p2.yPct.toFixed(2)}`
-    );
-  }
-  return parts.join(' ');
+/**
+ * Straight segments between observed points. Curves would imply values
+ * between measurements that were never recorded.
+ */
+function buildLinearPath(points: PlottedPoint[]): string {
+  return points
+    .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.xPct.toFixed(2)} ${p.yPct.toFixed(2)}`)
+    .join(' ');
 }
 
 export function Sparkline({
@@ -111,7 +93,7 @@ export function Sparkline({
 
     return {
       points,
-      pathD: buildSmoothPath(points),
+      pathD: buildLinearPath(points),
       baselineYPct: safeBaseline !== undefined ? mapY(safeBaseline) : null,
       direction,
       firstVal,
@@ -151,8 +133,8 @@ export function Sparkline({
               y1={geometry.baselineYPct}
               x2="100"
               y2={geometry.baselineYPct}
-              stroke="var(--text-tertiary)"
-              strokeDasharray="2 2"
+              stroke="var(--accent-gold)"
+              strokeDasharray="3 3"
               strokeWidth={1}
               vectorEffect="non-scaling-stroke"
             />
@@ -189,10 +171,11 @@ export function Sparkline({
                   position: 'absolute',
                   left: '50%',
                   top: `${pt.yPct}%`,
-                  width: isHovered ? '8px' : '6px',
-                  height: isHovered ? '8px' : '6px',
+                  width: isHovered ? '8px' : '5px',
+                  height: isHovered ? '8px' : '5px',
                   borderRadius: '999px',
-                  background: color,
+                  background: idx === geometry.points.length - 1 || isHovered ? color : 'var(--surface)',
+                  border: `1.5px solid ${color}`,
                   transform: 'translate(-50%, -50%)',
                   pointerEvents: 'none',
                 }}
@@ -211,16 +194,18 @@ export function Sparkline({
               background: 'var(--surface-elevated)',
               border: '1px solid var(--border-default)',
               borderRadius: '6px',
-              fontSize: '11px',
+              boxShadow: 'var(--shadow-md)',
+              fontSize: '12px',
+              fontVariantNumeric: 'tabular-nums',
               color: 'var(--text-primary)',
               padding: '3px 7px',
               whiteSpace: 'nowrap',
               pointerEvents: 'none',
               zIndex: 10,
-              fontFamily: 'var(--font-mono)',
             }}
           >
             {`${valuePrefix}${activePoint.value.toFixed(decimals)}`}
+            {activePoint.label ? <span style={{ color: 'var(--text-secondary)' }}>{` · ${activePoint.label}`}</span> : null}
           </div>
         )}
       </div>

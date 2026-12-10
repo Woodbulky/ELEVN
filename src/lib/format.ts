@@ -87,3 +87,38 @@ export function initialsFor(name: string | null | undefined): string {
   if (parts.length === 0) return 'A';
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
+
+/**
+ * Neutral description of the acute:chronic workload ratio. The ratio only
+ * compares recent load with the longer-term average; it is shown as a band,
+ * never as a safety or readiness verdict.
+ */
+export function describeWorkloadRatio(acwr: number | null | undefined): {
+  value: string;
+  band: string;
+  note: string;
+} {
+  const note =
+    'Compares the last 7 days of rated load with your 28-day average. It describes how quickly load is changing — it is not an injury or readiness prediction.';
+  if (acwr === null || acwr === undefined || !Number.isFinite(acwr)) {
+    return { value: '—', band: 'Not enough rated sessions yet', note };
+  }
+  const band =
+    acwr < 0.8
+      ? 'Below 0.8 · lighter than usual'
+      : acwr <= 1.3
+        ? 'Within 0.8–1.3 · similar to usual'
+        : acwr <= 1.5
+          ? '1.3–1.5 · heavier than usual'
+          : 'Above 1.5 · much heavier than usual';
+  return { value: acwr.toFixed(2), band, note };
+}
+
+/** "WON" → "Won", "high" → "High", "batting" → "Batting"; mixed-case strings are left alone. */
+export function toSentenceCase(value: string | null | undefined): string {
+  if (!value) return '';
+  const raw = value.replace(/_+/g, ' ').trim();
+  if (!raw) return '';
+  const lower = raw === raw.toUpperCase() || raw === raw.toLowerCase() ? raw.toLowerCase() : raw;
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}

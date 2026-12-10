@@ -47,64 +47,64 @@ export function FirstTimeGuidanceCard({
       id: 'profile',
       title:
         profile?.onboardingStatus === 'in_progress'
-          ? `Resume Athlete Profile Setup (Step ${profile.onboardingStep} of 6)`
+          ? `Finish setting up your profile (step ${profile.onboardingStep} of 6)`
           : 'Complete your athlete profile',
       detail: profileCompleted
         ? `${profile?.playingRole || 'Cricket'} · ${profile?.experienceLevel || 'Configured'}`
-        : 'Configure your cricket role, formats, level, and primary objective.',
+        : 'Add your playing role, formats, level and main goal.',
       done: profileCompleted,
       href: profileCompleted ? '/profile' : '/onboarding',
-      cta: profileCompleted ? 'Edit Profile' : profile?.onboardingStatus === 'in_progress' ? 'Resume Setup' : 'Start Setup',
+      cta: profileCompleted ? 'Edit profile' : profile?.onboardingStatus === 'in_progress' ? 'Resume setup' : 'Start setup',
     },
     {
       id: 'training',
       title: 'Record your first training session',
       detail: hasTraining
-        ? `${counts.sessions} training session(s) logged cleanly.`
-        : 'Log cricket skill drills or physical conditioning with duration and RPE load.',
+        ? `${counts.sessions} training ${counts.sessions === 1 ? 'session' : 'sessions'} recorded.`
+        : 'Record a skill or physical session with its duration and effort (RPE).',
       done: hasTraining,
       href: '/training/new',
-      cta: 'Log Training',
+      cta: 'Log training',
     },
     {
       id: 'match',
       title: 'Add your first cricket match',
       detail: hasMatch
-        ? `${counts.matches} match(es) recorded cleanly.`
-        : 'Enter batting, bowling, fielding, and ball/pitch context for match baselines.',
+        ? `${counts.matches} ${counts.matches === 1 ? 'match' : 'matches'} recorded.`
+        : 'Add batting, bowling and fielding, plus ball and pitch so matches are compared fairly.',
       done: hasMatch,
       href: '/matches/new',
-      cta: 'Log Match',
+      cta: 'Log match',
     },
     {
       id: 'wellness',
       title: 'Record sleep and recovery information',
       detail: hasWellness
-        ? `${counts.sleep} sleep · ${counts.recovery} recovery log(s) recorded.`
-        : 'Log sleep hours and readiness scores to detect fatigue and workload strain.',
+        ? `${counts.sleep} sleep and ${counts.recovery} recovery entries recorded.`
+        : 'Record sleep and how you feel (energy, fatigue, soreness, stress).',
       done: hasWellness,
       href: '/wellness/new',
-      cta: 'Log Wellness',
+      cta: 'Log wellness',
     },
     {
       id: 'analytics',
       title: 'Explore your performance analytics',
       detail: hasAnalyticsReady
-        ? 'View cross-domain timeline, load trends, and weekly readiness breakdown.'
-        : 'Unlocks automatically as soon as your first training session or match is saved.',
+        ? 'See your trends across matches, training and recovery.'
+        : 'Available as soon as your first training session or match is saved.',
       done: hasAnalyticsReady && (counts.matches > 0 || counts.sessions >= 2),
       href: hasMatch ? '/matches' : '/performance?view=reports&range=7',
-      cta: hasMatch ? 'View Matches' : 'Weekly Report',
+      cta: hasMatch ? 'View matches' : 'Weekly report',
     },
     {
       id: 'intelligence',
-      title: 'Review Intelligence insights when data thresholds are met',
+      title: 'Review your first findings',
       detail: hasSufficientIntelligence
-        ? `${counts.matches} matches · ${counts.sessions} sessions · ${counts.sleep} sleep logs — ready for evidence-backed Q&A.`
-        : `Need at least 3 matches, sessions, or sleep logs before ELEVN generates personal baselines and insights (${counts.matches}/3 matches, ${counts.sessions}/3 sessions, ${counts.sleep}/3 sleep).`,
+        ? `${counts.matches} matches · ${counts.sessions} sessions · ${counts.sleep} nights of sleep — enough for personal baselines.`
+        : `ELEVN needs at least 3 matches, sessions or nights of sleep before it calculates personal baselines (${counts.matches}/3 matches, ${counts.sessions}/3 sessions, ${counts.sleep}/3 sleep).`,
       done: counts.insights > 0,
       href: '/insights',
-      cta: 'Open Intelligence',
+      cta: 'Open intelligence',
     },
   ];
 
@@ -135,9 +135,9 @@ export function FirstTimeGuidanceCard({
     >
       <div className="card-header">
         <div>
-          <div className="telemetry-label" style={{ marginBottom: '2px' }}>Getting Started</div>
+          <div className="eyebrow">Getting started</div>
           <h2 id="ftue-checklist-heading" className="card-title">
-            Recommended Next Actions
+            Recommended next actions
           </h2>
         </div>
         <button
@@ -146,7 +146,7 @@ export function FirstTimeGuidanceCard({
           onClick={() => void handleDismiss()}
           disabled={dismissing}
         >
-          {dismissing ? 'Dismissing...' : 'Dismiss guide'}
+          {dismissing ? 'Hiding…' : 'Hide guide'}
         </button>
       </div>
 

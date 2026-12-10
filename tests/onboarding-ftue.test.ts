@@ -486,9 +486,9 @@ describe('Prompt 35 — Athlete Onboarding & First-Time User Experience', () => 
           isDemoMode: false,
         })
       );
-      assert.ok(guidanceHtml.includes('Recommended Next Actions'));
+      assert.ok(guidanceHtml.includes('Recommended next actions'));
       assert.ok(guidanceHtml.includes('Record your first training session'));
-      assert.ok(guidanceHtml.includes('Need at least 3 matches, sessions, or sleep logs'));
+      assert.ok(guidanceHtml.includes('needs at least 3 matches, sessions or nights of sleep'));
 
       // Verify ProfileForm renders extended profile inputs cleanly with offline guard
       const athleteRow = iso.db

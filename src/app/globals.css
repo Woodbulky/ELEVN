@@ -502,6 +502,7 @@ fieldset.form-group {
 }
 @media (max-width: 480px) {
   .header-actions .log-menu-label { display: none; }
+  .mobile-topbar-section { display: none; }
 }
 
 /* Environment switcher (inside account menu and drawer) */
@@ -1083,6 +1084,7 @@ a.row-item:hover, .row-item-link:hover { background: var(--surface-card-hover); 
 .text-brand { color: var(--text-brand); }
 .text-success { color: var(--success); }
 .text-danger { color: var(--danger); }
+.tabular-nums { font-variant-numeric: tabular-nums; }
 .text-warning { color: var(--warning); }
 .text-info { color: var(--information); }
 .font-mono, .mono-num, .num { font-variant-numeric: tabular-nums; }
