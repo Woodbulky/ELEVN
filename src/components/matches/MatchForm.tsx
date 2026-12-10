@@ -354,7 +354,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
           <p className="page-subtitle mono-num">
             {isEdit
               ? `vs ${m?.opponent ?? 'Unknown'} · ${m?.date ?? ''}`
-              : 'Record match conditions and performance telemetry'}
+              : 'Record the conditions, your scorecard and how the match felt.'}
           </p>
         </div>
       </div>
@@ -795,7 +795,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
       {activeTab === 'experience' && (
         <div id="match-panel-experience" role="tabpanel" aria-labelledby="match-tab-experience" className="form-section animate-fade-in">
           <h2 className="form-section-title">How the match felt</h2>
-          <p className="form-hint" id="exp-ratings-hint">
+          <p className="form-hint" id="exp-ratings-hint" style={{ marginBottom: 'var(--space-5)' }}>
             Optional. Each rating stays &ldquo;Not rated&rdquo; until you move its slider, so ELEVN never records a value you did not choose.
           </p>
           {[

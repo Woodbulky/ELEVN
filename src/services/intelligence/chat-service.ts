@@ -250,8 +250,9 @@ BOWLING (overall, all contexts combined):
 TRAINING LOAD: 7d=${s.load7d} | 28d=${s.load28d} | ACWR=${s.acwr !== null ? s.acwr.toFixed(2) : 'N/A'} (${s.acwrClass}) | Trend: ${s.loadTrend}
 
 RECOVERY:
-- Sleep: ${s.latestSleep !== null ? `${s.latestSleep.toFixed(1)}h` : 'No data'} (baseline: ${s.sleepBaseline !== null ? `${s.sleepBaseline.toFixed(1)}h` : 'need ≥3'})
-- Recovery score: ${s.latestRecoveryScore !== null ? `${Math.round(s.latestRecoveryScore)}%` : 'No data'} (baseline: ${s.recoveryBaseline !== null ? `${s.recoveryBaseline.toFixed(1)}%` : 'need ≥3'})`
+- Sleep: ${s.latestSleep !== null ? `${s.latestSleep.toFixed(1)}h` : 'No data'} (baseline: ${s.sleepBaseline !== null ? `${s.sleepBaseline.toFixed(1)}h` : 'need ≥3'})`
+  /* AUD-01: the equal-weighted composite recovery % is deliberately not sent to
+     the model, so it cannot be narrated back as a synthetic score. */
 }
 
 PERFORMANCE BY MATCH CONTEXT (this is the key data — use this for any contextual performance discussion):

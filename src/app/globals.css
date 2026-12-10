@@ -1440,4 +1440,7 @@ a.row-item:hover, .row-item-link:hover { background: var(--surface-card-hover); 
 }
 
 /* Unrated slider state (AUD-02 / AUD-04): readable "Not rated" label */
-.slider-input input[type="range"][data-unset="true"] ~ .slider-value { min-width: 72px; font-size: var(--text-sm); font-weight: 500; color: var(--text-tertiary); }
+.slider-value { min-width: 72px; }
+.slider-input input[type="range"][data-unset="true"] ~ .slider-value { font-size: var(--text-sm); font-weight: 500; color: var(--text-tertiary); }
+.slider-input > .text-xs:first-child { min-width: 40px; }
+.slider-input > .text-xs:last-child { min-width: 52px; text-align: right; }

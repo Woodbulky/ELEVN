@@ -1,6 +1,7 @@
 'use client';
 
 import { humanizeCodes } from '@/lib/display-labels';
+import { describeWorkloadRatio } from '@/lib/format';
 import { useState, useRef, useEffect } from 'react';
 import { chatWithElevn } from '@/actions/intelligence';
 import type { IntelligenceContext } from '@/actions/intelligence';
@@ -128,12 +129,12 @@ export function IntelligenceChat({ context }: { context: IntelligenceContext }) 
 
           {/* Training Load */}
           <div style={{ background: 'var(--surface-card)', padding: '20px' }}>
-            <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '8px' }}>7-Day Load</div>
+            <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '8px' }}>7-day load</div>
             <div style={{ fontSize: '28px', fontWeight: 600, fontFamily: 'var(--font-mono)', letterSpacing: '-0.03em' }}>
               {s.load7d}
             </div>
             <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)', marginTop: '4px' }}>
-              ACWR: {s.acwr !== null ? s.acwr.toFixed(2) : '—'} · {s.acwrClass}
+              Workload ratio {describeWorkloadRatio(s.acwr).value} · {describeWorkloadRatio(s.acwr).band}
             </div>
           </div>
 

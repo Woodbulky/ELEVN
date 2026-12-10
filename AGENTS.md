@@ -50,7 +50,7 @@ Always verify behavior directly against the codebase before proposing or applyin
 
 ## 5. Design & Analytics Rules
 
-- **Visual Identity:** Honor the Fieldbook paper-and-ink light design system (`src/app/globals.css`: `#f8f7ef` canvas, `#193e32` deep green primary ink, `Host Grotesk` font, semantic tokens, responsive desktop-to-390px layout, zero generic dark glassmorphism or decorative glow).
+- **Visual Identity:** Honor the white, forest-green design system (`src/app/globals.css`: `#ffffff` canvas, `#163f32` forest green primary, restrained `#ad803d` gold for decoration only, self-hosted `Inter`, sentence case, 4px spacing, semantic tokens, responsive 1440-to-360px layout, light theme only, zero dark glassmorphism or decorative glow). See `docs/UI_UX_REDESIGN.md` and `docs/design-system.md`.
 - **Analytics Accuracy:**
   - Never fabricate values when records are empty (`null` renders as `—`, never `0` where denominator is zero).
   - Bowling overs use cricket base-6 notation (`oversToBalls`: `6.5` = `41` deliveries).
@@ -93,4 +93,4 @@ Always verify behavior directly against the codebase before proposing or applyin
 11. [docs/architecture/extensible-architecture-and-extension-guide.md](docs/architecture/extensible-architecture-and-extension-guide.md) & [docs/future/future-expansion-strategy-and-matrix.md](docs/future/future-expansion-strategy-and-matrix.md) — Target boundaries, extension POCs & 20-area expansion readiness matrix
 12. [docs/project/feature-inventory.md](docs/project/feature-inventory.md) & [docs/project/technical-debt-and-known-issues.md](docs/project/technical-debt-and-known-issues.md)
 
-> **Post-Prompt 50 Feature Freeze & Known Audit Remediation Notice:** Do not modify schemas, auth, analytics definitions, or deploy infrastructure without explicit owner approval. Unresolved audit findings (`AUD-01` active `Recovery Score %` leak, `AUD-02` silent `MatchForm` `5/10` sliders, `AUD-03` offline Q&A regex misses & `focusRecommendationId` lock-in, `AUD-04` `TrainingForm` hidden metrics/blocked `rpe: null`, `AUD-11` legacy browser redirect scripts) await owner-approved remediation cleanly under **Option B**.
+> **Post-Prompt 50 Feature Freeze & Known Audit Remediation Notice:** Do not modify schemas, auth, analytics definitions, or deploy infrastructure without explicit owner approval. The owner-approved UI/UX redesign resolved `AUD-01` (composite `Recovery Score %` removed from UI and AI context) and `AUD-02` (match ratings default to `null`), and partially resolved `AUD-04` (`rpe: null` allowed; structured fields still hidden). Remaining findings (`AUD-03` offline Q&A regex misses & `focusRecommendationId` lock-in, `AUD-04` structured fields, `AUD-11` legacy browser redirect scripts) await owner-approved remediation under **Option B**.
