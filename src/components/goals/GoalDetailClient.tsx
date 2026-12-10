@@ -17,32 +17,17 @@ import { formatActionFailure, getSafeUiErrorMessage } from '@/lib/errors/client-
 import { withReturnTo } from '@/lib/navigation/safe-return';
 import { checkBrowserOfflineNow } from '@/components/pwa/PwaProvider';
 import type { GoalDetailBundleDTO } from '@/services/goals';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { GoalProgressBar, goalStatusLabel, goalStatusTone } from '@/components/goals/GoalProgressBar';
+import { formatDate, toSentenceCase } from '@/lib/format';
 import {
   GOAL_CATEGORY_DEFINITIONS,
   GOAL_PRIORITIES,
   type GoalCategory,
   type GoalPriority,
-  type GoalProgressStatus,
   type GoalStatus,
   type ImprovementDirection,
 } from '@/types';
-
-const PROGRESS_BADGE_MAP: Record<GoalProgressStatus, { label: string; cls: string }> = {
-  not_started: { label: 'Not Started', cls: 'badge-gray' },
-  in_progress: { label: 'In Progress', cls: 'badge-blue' },
-  on_track: { label: 'On Track', cls: 'badge-green' },
-  needs_attention: { label: 'At Risk', cls: 'badge-yellow' },
-  insufficient_data: { label: 'Insufficient Data', cls: 'badge-gray' },
-  achieved: { label: 'Completed', cls: 'badge-green' },
-  paused: { label: 'Paused', cls: 'badge-gray' },
-  abandoned: { label: 'Abandoned', cls: 'badge-red' },
-};
-
-const PRIORITY_CLS: Record<GoalPriority, string> = {
-  high: 'goal-priority-high',
-  medium: 'goal-priority-medium',
-  low: 'goal-priority-low',
-};
 
 export function GoalDetailClient({
   initialDetail,
@@ -95,7 +80,6 @@ export function GoalDetailClient({
   const [selectedSessionId, setSelectedSessionId] = useState('');
   const [selectedMatchId, setSelectedMatchId] = useState('');
 
-  const badge = PROGRESS_BADGE_MAP[g.progressStatus] ?? PROGRESS_BADGE_MAP.not_started;
   const gPriority = g.priority ?? 'medium';
   const gIsNumeric = g.isNumeric ?? true;
   const gDiagnostics = g.intelligenceDiagnostics ?? [];
@@ -283,70 +267,56 @@ export function GoalDetailClient({
 
   return (
     <div className="animate-fade-in">
-      <div className="page-header">
-        <div style={{ flex: 1 }}>
-          <Breadcrumbs
-            items={[
-              { label: returnLabel, href: returnTo },
-              { label: g.title },
-            ]}
-          />
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
-            <span className={`badge ${badge.cls}`}>{badge.label}</span>
-            <span className={`badge ${PRIORITY_CLS[gPriority]}`}>{gPriority.toUpperCase()} PRIORITY</span>
-            <span className="badge badge-purple">{g.categoryLabel}</span>
-            <span className="badge badge-gray">{gIsNumeric ? 'Numeric Target' : 'Qualitative Milestone'}</span>
-            {g.cricketContext.format && <span className="badge badge-gray">{labelForCode(g.cricketContext.format)}</span>}
-            {g.cricketContext.ballType && <span className="badge badge-gray">{g.cricketContext.ballType}</span>}
-          </div>
-          <h1 className="page-title" style={{ marginBottom: '6px' }}>{g.title}</h1>
-          {g.description && (
-            <p className="page-subtitle" style={{ marginBottom: '6px' }}>{humanizeCodes(g.description)}</p>
-          )}
-          <div className="text-xs text-tertiary">
-            Data Source: <strong>{g.dataSourceLabel || 'Athlete performance logs'}</strong> · Start: {g.startDate} · Target Date: {g.targetDate || 'Open horizon'}
-            {g.dateRangeStart || g.dateRangeEnd ? ` · Window: ${g.dateRangeStart || g.startDate} → ${g.dateRangeEnd || 'Current'}` : ''}
-          </div>
-        </div>
+      <Breadcrumbs
+        items={[
+          { label: returnLabel, href: returnTo },
+          { label: g.title },
+        ]}
+      />
+      <PageHeader
+        context={[g.categoryLabel, g.cricketContext.format ? labelForCode(g.cricketContext.format) : null, g.cricketContext.ballType ? toSentenceCase(g.cricketContext.ballType) : null].filter(Boolean).join(' · ')}
+        title={g.title}
+        description={
+          <span className="cluster" style={{ gap: 'var(--space-1) var(--space-3)' }}>
+            <span className={`status ${goalStatusTone(g.progressStatus)}`}>{goalStatusLabel(g.progressStatus)}</span>
+            <span>{toSentenceCase(gPriority)} priority</span>
+            <span>{gIsNumeric ? 'Measured target' : 'Milestone goal'}</span>
+            <span>Started {formatDate(g.startDate)}</span>
+            <span>{g.targetDate ? `Target ${formatDate(g.targetDate)}` : 'No target date'}</span>
+          </span>
+        }
+        actions={
+          <>
+            <Link
+              href={withReturnTo(`/insights?focusGoalId=${encodeURIComponent(g.id)}`, selfPath)}
+              className="btn btn-primary"
+            >
+              Ask about this goal
+            </Link>
+            <button type="button" className="btn btn-secondary" disabled={isPending} onClick={() => setShowEdit(v => !v)}>
+              {showEdit ? 'Close editor' : 'Edit goal'}
+            </button>
+            <button type="button" className="btn btn-ghost" disabled={isPending} onClick={handleRefreshTelemetry}>
+              Recalculate
+            </button>
+          </>
+        }
+      />
 
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            disabled={isPending}
-            onClick={() => setShowEdit(v => !v)}
-          >
-            {showEdit ? 'Close Editor' : 'Edit Goal'}
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            disabled={isPending}
-            onClick={handleRefreshTelemetry}
-          >
-            Refresh Telemetry
-          </button>
-          <Link
-            href={withReturnTo(`/insights?focusGoalId=${encodeURIComponent(g.id)}`, selfPath)}
-            className="btn btn-primary btn-sm"
-          >
-            Discuss in Intelligence →
-          </Link>
-        </div>
-      </div>
+      <section className="card stack-3" aria-label="Progress summary" style={{ marginBottom: 'var(--space-6)' }}>
+        {g.description && <p className="text-secondary" style={{ margin: 0 }}>{humanizeCodes(g.description)}</p>}
+        {gIsNumeric ? <GoalProgressBar goal={g} /> : <p className="text-sm text-secondary" style={{ margin: 0 }}>{g.progressBasisReason}</p>}
+        <p className="text-xs text-secondary" style={{ margin: 0 }}>
+          Source: {g.dataSourceLabel || 'Your performance records'}
+          {g.dateRangeStart || g.dateRangeEnd ? ` · Window: ${formatDate(g.dateRangeStart || g.startDate)} → ${g.dateRangeEnd ? formatDate(g.dateRangeEnd) : 'now'}` : ''}
+        </p>
+      </section>
 
       {banner && (
         <div
           role={banner.kind === 'err' ? 'alert' : 'status'}
-          style={{
-            marginBottom: 'var(--space-5)',
-            padding: '10px 14px',
-            borderRadius: 'var(--radius-md)',
-            fontSize: '13px',
-            border: `1px solid ${banner.kind === 'ok' ? 'var(--color-success)' : 'var(--color-danger)'}`,
-            background: banner.kind === 'ok' ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
-            color: banner.kind === 'ok' ? 'var(--color-success)' : 'var(--color-danger)',
-          }}
+          className={`alert ${banner.kind === 'ok' ? 'alert-success' : 'alert-danger'}`}
+          style={{ marginBottom: 'var(--space-5)' }}
         >
           {banner.text}
         </div>
@@ -356,11 +326,11 @@ export function GoalDetailClient({
       {showEdit && (
         <form onSubmit={handleSaveEdit} className="card" style={{ marginBottom: 'var(--space-6)', padding: 'var(--space-5)' }}>
           <div className="card-header">
-            <h2 className="card-title">Edit Goal (Preserves Progress History)</h2>
+            <h2 className="card-title">Edit goal (your progress history is kept)</h2>
           </div>
           <div className="grid-2" style={{ gap: 'var(--space-4)' }}>
             <div className="form-group">
-              <label htmlFor="edit-goal-title" className="form-label form-label-required">Goal Title</label>
+              <label htmlFor="edit-goal-title" className="form-label form-label-required">Goal title</label>
               <input
                 id="edit-goal-title"
                 className="form-input"
@@ -399,14 +369,14 @@ export function GoalDetailClient({
               </select>
             </div>
             <div className="form-group">
-              <label className="form-label">Measurement Mode</label>
+              <label className="form-label">Measurement mode</label>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button
                   type="button"
                   className={`btn btn-sm ${editIsNumeric ? 'btn-primary' : 'btn-ghost'}`}
                   onClick={() => setEditIsNumeric(true)}
                 >
-                  Numeric Target
+                  Numeric target
                 </button>
                 <button
                   type="button"
@@ -416,7 +386,7 @@ export function GoalDetailClient({
                     setEditDirection('qualitative');
                   }}
                 >
-                  Qualitative Milestone
+                  Qualitative milestone
                 </button>
               </div>
             </div>
@@ -436,7 +406,7 @@ export function GoalDetailClient({
           {editIsNumeric && (
             <div className="grid-2" style={{ gap: 'var(--space-4)' }}>
               <div className="form-group">
-                <label htmlFor="edit-goal-metric" className="form-label">Target Metric</label>
+                <label htmlFor="edit-goal-metric" className="form-label">Target metric</label>
                 <input id="edit-goal-metric" className="form-input" value={editMetric} onChange={e => setEditMetric(e.target.value)} />
               </div>
               <div className="form-group">
@@ -444,15 +414,15 @@ export function GoalDetailClient({
                 <input id="edit-goal-unit" className="form-input" value={editUnit} onChange={e => setEditUnit(e.target.value)} />
               </div>
               <div className="form-group">
-                <label htmlFor="edit-goal-baseline" className="form-label">Baseline Value</label>
+                <label htmlFor="edit-goal-baseline" className="form-label">Baseline value</label>
                 <input id="edit-goal-baseline" type="number" step="any" min="0" className="form-input" value={editBaseline} onChange={e => setEditBaseline(e.target.value)} />
               </div>
               <div className="form-group">
-                <label htmlFor="edit-goal-target" className="form-label">Target Value</label>
+                <label htmlFor="edit-goal-target" className="form-label">Target value</label>
                 <input id="edit-goal-target" type="number" step="any" min="0" className="form-input" value={editTarget} onChange={e => setEditTarget(e.target.value)} />
               </div>
               <div className="form-group">
-                <label htmlFor="edit-goal-direction" className="form-label">Improvement Direction</label>
+                <label htmlFor="edit-goal-direction" className="form-label">Improvement direction</label>
                 <select
                   id="edit-goal-direction"
                   className="form-input"
@@ -468,19 +438,19 @@ export function GoalDetailClient({
 
           <div className="grid-2" style={{ gap: 'var(--space-4)' }}>
             <div className="form-group">
-              <label htmlFor="edit-goal-start" className="form-label">Start Date</label>
+              <label htmlFor="edit-goal-start" className="form-label">Start date</label>
               <input id="edit-goal-start" type="date" className="form-input" value={editStartDate} onChange={e => setEditStartDate(e.target.value)} />
             </div>
             <div className="form-group">
-              <label htmlFor="edit-goal-deadline" className="form-label">Target Date</label>
+              <label htmlFor="edit-goal-deadline" className="form-label">Target date</label>
               <input id="edit-goal-deadline" type="date" className="form-input" value={editTargetDate} onChange={e => setEditTargetDate(e.target.value)} />
             </div>
             <div className="form-group">
-              <label htmlFor="edit-goal-rstart" className="form-label">Range Start</label>
+              <label htmlFor="edit-goal-rstart" className="form-label">Range start</label>
               <input id="edit-goal-rstart" type="date" className="form-input" value={editRangeStart} onChange={e => setEditRangeStart(e.target.value)} />
             </div>
             <div className="form-group">
-              <label htmlFor="edit-goal-rend" className="form-label">Range End</label>
+              <label htmlFor="edit-goal-rend" className="form-label">Range end</label>
               <input id="edit-goal-rend" type="date" className="form-input" value={editRangeEnd} onChange={e => setEditRangeEnd(e.target.value)} />
             </div>
           </div>
@@ -502,7 +472,7 @@ export function GoalDetailClient({
       {/* Metrics Summary */}
       <div className="goals-metric-grid">
         <div className="card" style={{ padding: 'var(--space-4)' }}>
-          <div className="metric-label">Starting Value</div>
+          <div className="metric-label">Starting value</div>
           <div className="metric-value mono-num">
             {gIsNumeric ? (g.baselineValue != null ? String(g.baselineValue) : '—') : 'Qualitative'}
           </div>
@@ -511,7 +481,7 @@ export function GoalDetailClient({
           </div>
         </div>
         <div className="card" style={{ padding: 'var(--space-4)' }}>
-          <div className="metric-label">Current Value</div>
+          <div className="metric-label">Current value</div>
           <div className="metric-value mono-num">
             {gIsNumeric
               ? g.currentValue != null
@@ -528,7 +498,7 @@ export function GoalDetailClient({
           </div>
         </div>
         <div className="card" style={{ padding: 'var(--space-4)' }}>
-          <div className="metric-label">Target Value</div>
+          <div className="metric-label">Target value</div>
           <div className="metric-value mono-num">
             {gIsNumeric && g.targetValue != null ? String(g.targetValue) : 'Milestone'}
           </div>
@@ -537,7 +507,7 @@ export function GoalDetailClient({
           </div>
         </div>
         <div className="card" style={{ padding: 'var(--space-4)' }}>
-          <div className="metric-label">Remaining / Progress</div>
+          <div className="metric-label">Remaining / progress</div>
           <div className="metric-value mono-num">
             {g.measurableBasis && g.progressPercent != null ? `${g.progressPercent}%` : 'No % basis'}
           </div>
@@ -556,7 +526,7 @@ export function GoalDetailClient({
           {/* Trend Chart */}
           <div className="card" style={{ padding: 'var(--space-5)' }}>
             <div className="card-header" style={{ marginBottom: 'var(--space-3)' }}>
-              <h2 className="card-title">Progress Trend Over Time</h2>
+              <h2 className="card-title">Progress trend over time</h2>
               <span className="badge badge-gray">
                 {g.progressOverTime.length} verified observation(s)
               </span>
@@ -586,7 +556,7 @@ export function GoalDetailClient({
           {/* Log Manual Progress Entry */}
           <form onSubmit={handleLogProgress} className="card" style={{ padding: 'var(--space-5)' }}>
             <div className="card-header" style={{ marginBottom: 'var(--space-3)' }}>
-              <h2 className="card-title">Log Progress Entry / Check-In</h2>
+              <h2 className="card-title">Log a progress check-in</h2>
               <span className="text-xs text-tertiary">Immutable audit trail</span>
             </div>
             <div className="grid-2" style={{ gap: 'var(--space-3)' }}>
@@ -595,21 +565,21 @@ export function GoalDetailClient({
                 <input id="log-date" type="date" className="form-input" required value={logDate} onChange={e => setLogDate(e.target.value)} />
               </div>
               <div className="form-group">
-                <label htmlFor="log-type" className="form-label">Entry Type</label>
+                <label htmlFor="log-type" className="form-label">Entry type</label>
                 <select
                   id="log-type"
                   className="form-input"
                   value={logType}
                   onChange={e => setLogType(e.target.value as 'manual' | 'milestone' | 'status_note')}
                 >
-                  <option value="manual">Measured Value</option>
-                  <option value="milestone">Qualitative Milestone</option>
-                  <option value="status_note">Coaching / Status Note</option>
+                  <option value="manual">Measured value</option>
+                  <option value="milestone">Qualitative milestone</option>
+                  <option value="status_note">Coaching / status note</option>
                 </select>
               </div>
               {g.isNumeric && logType === 'manual' && (
                 <div className="form-group">
-                  <label htmlFor="log-val" className="form-label">Measured Value ({labelForUnit(g.unit) || 'unit'})</label>
+                  <label htmlFor="log-val" className="form-label">Measured value ({labelForUnit(g.unit) || 'unit'})</label>
                   <input
                     id="log-val"
                     type="number"
@@ -623,7 +593,7 @@ export function GoalDetailClient({
                 </div>
               )}
               <div className="form-group">
-                <label htmlFor="log-source" className="form-label">Data Source Label (optional)</label>
+                <label htmlFor="log-source" className="form-label">Data source label (optional)</label>
                 <input
                   id="log-source"
                   type="text"
@@ -635,7 +605,7 @@ export function GoalDetailClient({
               </div>
             </div>
             <div className="form-group">
-              <label htmlFor="log-note" className="form-label">Progress Note / Observation</label>
+              <label htmlFor="log-note" className="form-label">Progress note / observation</label>
               <textarea
                 id="log-note"
                 className="form-input"
@@ -655,7 +625,7 @@ export function GoalDetailClient({
           {/* Immutable Progress History Timeline */}
           <div className="card" style={{ padding: 'var(--space-5)' }}>
             <div className="card-header" style={{ marginBottom: 'var(--space-3)' }}>
-              <h2 className="card-title">Progress History Timeline ({gHistory.length})</h2>
+              <h2 className="card-title">Progress history timeline ({gHistory.length})</h2>
             </div>
             {gHistory.length === 0 ? (
               <div className="text-sm text-secondary">
@@ -701,7 +671,7 @@ export function GoalDetailClient({
           {/* Intelligence Diagnostics */}
           <div className="card" style={{ padding: 'var(--space-5)' }}>
             <div className="card-header" style={{ marginBottom: 'var(--space-3)' }}>
-              <h2 className="card-title">ELEVN Intelligence Diagnostics</h2>
+              <h2 className="card-title">What ELEVN noticed</h2>
             </div>
             {gDiagnostics.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
@@ -726,7 +696,7 @@ export function GoalDetailClient({
             </div>
             {g.notes && (
               <div style={{ padding: '10px 12px', background: 'var(--surface-overlay)', borderRadius: '6px', fontSize: '12px', marginBottom: '10px' }}>
-                <div className="metric-label" style={{ marginBottom: '4px' }}>Goal Notes</div>
+                <div className="metric-label" style={{ marginBottom: '4px' }}>Goal notes</div>
                 <div>{g.notes}</div>
               </div>
             )}
@@ -738,7 +708,7 @@ export function GoalDetailClient({
           {/* Goal Lifecycle Controls */}
           <div className="card" style={{ padding: 'var(--space-5)' }}>
             <div className="card-header" style={{ marginBottom: 'var(--space-3)' }}>
-              <h2 className="card-title">Goal Completion &amp; Lifecycle</h2>
+              <h2 className="card-title">Goal completion &amp; lifecycle</h2>
             </div>
             <p className="text-xs text-secondary" style={{ marginBottom: '12px' }}>
               {humanizeCodes(g.achievementCheck.reason)}
@@ -751,7 +721,7 @@ export function GoalDetailClient({
                   className="btn btn-primary btn-sm"
                   onClick={() => handleStatusUpdate('achieved')}
                 >
-                  Mark Completed
+                  Mark completed
                 </button>
               )}
               {g.goalStatus !== 'active' && (
@@ -790,7 +760,7 @@ export function GoalDetailClient({
           {/* Linked Training Sessions */}
           <div className="card" style={{ padding: 'var(--space-5)' }}>
             <div className="card-header" style={{ marginBottom: 'var(--space-3)' }}>
-              <h2 className="card-title">Connected Training ({g.trainingCompleted.sessionsCount})</h2>
+              <h2 className="card-title">Connected training ({g.trainingCompleted.sessionsCount})</h2>
               <Link
                 href={withReturnTo(`/training/new?goalId=${encodeURIComponent(g.id)}`, selfPath)}
                 className="btn btn-secondary btn-sm"
@@ -820,7 +790,7 @@ export function GoalDetailClient({
                   className="btn btn-secondary btn-sm"
                   onClick={() => handleToggleLink('session', selectedSessionId, 'link')}
                 >
-                  Link Session
+                  Link session
                 </button>
               </div>
             )}
@@ -873,7 +843,7 @@ export function GoalDetailClient({
           {/* Linked Matches */}
           <div className="card" style={{ padding: 'var(--space-5)' }}>
             <div className="card-header" style={{ marginBottom: 'var(--space-3)' }}>
-              <h2 className="card-title">Connected Matches ({gRelatedMatches.totalCount})</h2>
+              <h2 className="card-title">Connected matches ({gRelatedMatches.totalCount})</h2>
             </div>
             {unlinkedMatches.length > 0 && (
               <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
@@ -897,7 +867,7 @@ export function GoalDetailClient({
                   className="btn btn-secondary btn-sm"
                   onClick={() => handleToggleLink('match', selectedMatchId, 'link')}
                 >
-                  Link Match
+                  Link match
                 </button>
               </div>
             )}
