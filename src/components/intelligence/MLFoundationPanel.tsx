@@ -105,7 +105,7 @@ export function MLFoundationPanel({
             Layer 3 · Machine Learning Foundation &amp; Eligibility
           </div>
           <h2 id="ml-foundation-heading" className="card-title" style={{ margin: 0 }}>
-            Model Readiness, Baselines &amp; Unusual Observations
+            Model readiness, baselines &amp; unusual observations
           </h2>
           <p className="text-xs text-muted" style={{ margin: '4px 0 0', lineHeight: 1.55 }}>
             Separates <strong>historical baselines</strong>, <strong>nearest patterns</strong>, and{' '}
@@ -137,12 +137,12 @@ export function MLFoundationPanel({
       </div>
 
       {notice && (
-        <div role="status" className="alert alert-success" style={{ marginBottom: '12px', fontSize: '12px' }}>
+        <div role="status" className="alert alert-success" style={{ marginBottom: '12px', fontSize: 'var(--text-sm)' }}>
           {notice}
         </div>
       )}
       {error && (
-        <div role="alert" className="alert alert-danger" style={{ marginBottom: '12px', fontSize: '12px' }}>
+        <div role="alert" className="alert alert-danger" style={{ marginBottom: '12px', fontSize: 'var(--text-sm)' }}>
           {error}
         </div>
       )}
@@ -174,13 +174,13 @@ export function MLFoundationPanel({
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>
                   {entry.targetLabel}
                 </span>
                 <span className={`badge ${meta.badgeClass}`}>{meta.label}</span>
               </div>
 
-              <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)', wordBreak: 'break-word' }}>
+              <div style={{ fontSize: 'var(--text-xs)', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)', wordBreak: 'break-word' }}>
                 {entry.contextLabel} · n={entry.sampleSize}
                 {entry.bestBaselineMae != null ? ` · Base MAE ${entry.bestBaselineMae} ${labelForUnit(entry.unit)}` : ''}
                 {entry.selectedModelMae != null && entry.selectedAlgorithm !== entry.bestBaselineId
@@ -189,19 +189,19 @@ export function MLFoundationPanel({
               </div>
 
               {pred && !pred.suppressed && pred.estimatedValue != null ? (
-                <div style={{ fontSize: '12px', color: 'var(--text-primary)' }}>
+                <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-primary)' }}>
                   <strong>
-                    Estimated Next Range:{' '}
+                    Estimated next range:{' '}
                     {pred.estimatedRangeLow != null && pred.estimatedRangeHigh != null
                       ? `${pred.estimatedRangeLow}–${pred.estimatedRangeHigh} ${labelForUnit(pred.unit)}`
                       : `${pred.estimatedValue} ${labelForUnit(pred.unit)}`}
                   </strong>
-                  <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '2px' }}>
+                  <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginTop: '2px' }}>
                     {pred.selectedAlgorithmLabel} · {humanizeCodes(pred.rangeNote)}
                   </div>
                 </div>
               ) : (
-                <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', lineHeight: 1.45 }}>
+                <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', lineHeight: 1.45 }}>
                   <div>
                     {humanizeCodes(pred?.suppressionReason || readiness?.explanation)}
                     {pred?.baselineReferenceValue != null
@@ -228,15 +228,15 @@ export function MLFoundationPanel({
             marginBottom: showDetails ? '14px' : 0,
           }}
         >
-          <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '8px' }}>
-            Unusual Observations Requiring Context (MAD/IQR · Non-Diagnostic)
+          <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px' }}>
+            Unusual observations requiring context (MAD/IQR · Non-Diagnostic)
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {bundle.anomalies.slice(0, 4).map((anom) => (
               <div
                 key={anom.id}
                 style={{
-                  fontSize: '12px',
+                  fontSize: 'var(--text-sm)',
                   padding: '8px 10px',
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid var(--border-subtle)',
@@ -247,11 +247,11 @@ export function MLFoundationPanel({
                   <strong style={{ color: 'var(--text-primary)' }}>
                     {anom.metricLabel} ({anom.date}): {anom.observedValue} {labelForUnit(anom.unit)}
                   </strong>
-                  <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-tertiary)' }}>
+                  <span style={{ fontSize: 'var(--text-xs)', fontFamily: 'var(--font-mono)', color: 'var(--text-tertiary)' }}>
                     Prior median {anom.historicalMedian} · Normal band {anom.normalRangeLow ?? '—'}–{anom.normalRangeHigh ?? '—'} (n={anom.comparisonSampleSize})
                   </span>
                 </div>
-                <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '3px' }}>
+                <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginTop: '3px' }}>
                   {humanizeCodes(anom.interpretationNote)}
                 </div>
               </div>
@@ -270,8 +270,8 @@ export function MLFoundationPanel({
             gap: '12px',
           }}
         >
-          <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
-            Evaluation Diagnostics, Similar Historical Conditions &amp; Monitoring
+          <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-secondary)' }}>
+            Evaluation diagnostics, similar historical conditions &amp; monitoring
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px' }}>
@@ -291,7 +291,7 @@ export function MLFoundationPanel({
                     borderRadius: 'var(--radius-sm)',
                     border: '1px solid var(--border-subtle)',
                     background: 'var(--surface-base)',
-                    fontSize: '11px',
+                    fontSize: 'var(--text-xs)',
                     lineHeight: 1.5,
                     color: 'var(--text-secondary)',
                     display: 'flex',
@@ -300,7 +300,7 @@ export function MLFoundationPanel({
                     minWidth: 0,
                   }}
                 >
-                  <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+                  <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
                     {entry.targetLabel} ({entry.modelVersion})
                   </div>
                   <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-tertiary)' }}>
@@ -321,7 +321,7 @@ export function MLFoundationPanel({
 
                   {topDrivers.length > 0 && (
                     <div>
-                      <strong>Descriptive Ridge Weights (non-causal):</strong>{' '}
+                      <strong>Descriptive ridge weights (non-causal):</strong>{' '}
                       {topDrivers
                         .map((d) => `${d.label} (${d.standardizedWeight >= 0 ? '+' : ''}${d.standardizedWeight})`)
                         .join(', ')}
@@ -330,7 +330,7 @@ export function MLFoundationPanel({
 
                   {neighbors.length > 0 && (
                     <div>
-                      <strong>Nearest Historical Analogues:</strong>{' '}
+                      <strong>Nearest historical analogues:</strong>{' '}
                       {neighbors
                         .map((nb) => `${nb.date}: ${nb.observedTarget} ${labelForUnit(entry.unit)} (${nb.similarityPct}% match)`)
                         .join(' · ')}
@@ -339,7 +339,7 @@ export function MLFoundationPanel({
 
                   {recentChecks.length > 0 && (
                     <div>
-                      <strong>Recent Walk-Forward Checks:</strong>{' '}
+                      <strong>Recent Walk-Forward checks:</strong>{' '}
                       {recentChecks
                         .slice(-3)
                         .map((rc) => `${rc.predictionDate}: est ${rc.predictedValue} vs actual ${rc.actualValue}`)
@@ -352,8 +352,8 @@ export function MLFoundationPanel({
           </div>
 
           {history.length > 0 && (
-            <div style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>
-              <strong>Persisted Registry Snapshots ({history.length}):</strong>{' '}
+            <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
+              <strong>Persisted registry snapshots ({history.length}):</strong>{' '}
               {history
                 .slice(0, 4)
                 .map((h) => `${h.evaluatedAt ? h.evaluatedAt.slice(0, 16).replace('T', ' ') : 'saved'} (${h.watermark ?? '—'})`)

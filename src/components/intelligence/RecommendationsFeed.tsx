@@ -184,17 +184,15 @@ export function RecommendationsFeed({
         <div>
           <div
             style={{
-              fontSize: '11px',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.1em',
+              fontSize: 'var(--text-xs)',
+              fontWeight: 600,
               color: 'var(--text-tertiary)',
               marginBottom: '4px',
             }}
           >
-            Recommendation Engine
+            Recommendation engine
           </div>
-          <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+          <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
             Evidence-gated guidance aligned with your goals and feedback. Accepts no causal claims without proof.
           </div>
         </div>
@@ -251,7 +249,7 @@ export function RecommendationsFeed({
           ))}
         </div>
 
-        <span aria-hidden="true" style={{ color: 'var(--border-default)', fontSize: '12px' }}>|</span>
+        <span aria-hidden="true" style={{ color: 'var(--border-default)', fontSize: 'var(--text-sm)' }}>|</span>
 
         <div role="group" aria-label="Filter recommendations by status" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
           {(['all', 'new', 'accepted', 'in_progress', 'completed', 'dismissed'] as const).map(st => (
@@ -276,7 +274,7 @@ export function RecommendationsFeed({
             padding: '12px 16px',
             borderRadius: '6px',
             marginBottom: '16px',
-            fontSize: '13px',
+            fontSize: 'var(--text-sm)',
             background:
               banner.kind === 'warn' ? 'var(--color-warning-soft)' : 'var(--surface-overlay)',
             color: banner.kind === 'warn' ? 'var(--color-warning)' : 'var(--text-secondary)',
@@ -294,7 +292,7 @@ export function RecommendationsFeed({
             background: 'var(--surface-card)',
             border: '1px solid var(--border-subtle)',
             borderRadius: '8px',
-            fontSize: '13px',
+            fontSize: 'var(--text-sm)',
             color: 'var(--text-secondary)',
           }}
         >
@@ -341,24 +339,24 @@ export function RecommendationsFeed({
                     </span>
                     <span className="badge badge-gray">{rec.category}</span>
                   </div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>
+                  <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>
                     Created: {rec.creationDate}
                   </div>
                 </div>
 
                 {/* Title & Observation */}
                 <div>
-                  <h3 style={{ fontSize: '17px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
+                  <h3 style={{ fontSize: '17px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '6px' }}>
                     {rec.title}
                   </h3>
-                  <div style={{ fontSize: '13px', color: 'var(--text-primary)', lineHeight: 1.55, marginBottom: '6px' }}>
-                    <strong style={{ color: 'var(--text-tertiary)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.06em', marginRight: '6px' }}>
+                  <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-primary)', lineHeight: 1.55, marginBottom: '6px' }}>
+                    <strong style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-xs)', marginRight: '6px' }}>
                       Observation:
                     </strong>
                     {humanizeCodes(rec.observation)}
                   </div>
-                  <div style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                    <strong style={{ color: 'var(--text-tertiary)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.06em', marginRight: '6px' }}>
+                  <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                    <strong style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-xs)', marginRight: '6px' }}>
                       Reasoning:
                     </strong>
                     {rec.reasoning}
@@ -376,21 +374,19 @@ export function RecommendationsFeed({
                   >
                     <div
                       style={{
-                        fontSize: '10px',
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.08em',
+                        fontSize: 'var(--text-xs)',
+                        fontWeight: 600,
                         color: 'var(--text-tertiary)',
                         marginBottom: '8px',
                       }}
                     >
-                      Supporting Evidence
+                      Supporting evidence
                     </div>
                     <ul
                       style={{
                         paddingLeft: '16px',
                         margin: 0,
-                        fontSize: '12px',
+                        fontSize: 'var(--text-sm)',
                         color: 'var(--text-secondary)',
                         display: 'flex',
                         flexDirection: 'column',
@@ -416,33 +412,31 @@ export function RecommendationsFeed({
                     <div>
                       <div
                         style={{
-                          fontSize: '10px',
-                          fontWeight: 700,
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.08em',
+                          fontSize: 'var(--text-xs)',
+                          fontWeight: 600,
                           color: 'var(--text-tertiary)',
                           marginBottom: '4px',
                         }}
                       >
-                        Suggested Action
+                        Suggested action
                       </div>
-                      <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.5 }}>
+                      <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.5 }}>
                         {humanizeCodes(rec.suggestedAction)}
                       </div>
                     </div>
 
-                    <div className="grid-2" style={{ gap: '10px', fontSize: '12px' }}>
+                    <div className="grid-2" style={{ gap: '10px', fontSize: 'var(--text-sm)' }}>
                       <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                        <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-tertiary)', marginBottom: '2px' }}>
-                          Monitoring Metric
+                        <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '2px' }}>
+                          Monitoring metric
                         </div>
-                        <div style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
+                        <div style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)' }}>
                           {labelForCode(rec.monitoringMetric) || '—'}
                         </div>
                       </div>
                       <div>
-                        <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-tertiary)', marginBottom: '2px' }}>
-                          Relevant Athlete Goal
+                        <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '2px' }}>
+                          Relevant athlete goal
                         </div>
                         <div style={{ color: 'var(--text-secondary)' }}>
                           {rec.relevantGoal
@@ -458,7 +452,7 @@ export function RecommendationsFeed({
                 {(rec.userFeedbackNote || rec.outcomeNote) && (
                   <div
                     style={{
-                      fontSize: '12px',
+                      fontSize: 'var(--text-sm)',
                       color: 'var(--text-secondary)',
                       padding: '10px 12px',
                       borderRadius: '6px',
@@ -471,7 +465,7 @@ export function RecommendationsFeed({
                   >
                     {rec.userFeedbackNote && (
                       <div>
-                        <strong>Athlete Feedback:</strong> {rec.userFeedbackNote}
+                        <strong>Athlete feedback:</strong> {rec.userFeedbackNote}
                       </div>
                     )}
                     {rec.outcomeNote && (
@@ -502,7 +496,7 @@ export function RecommendationsFeed({
                     placeholder="Optional feedback note (saved with status change)..."
                     disabled={isBusy}
                     className="form-input"
-                    style={{ flex: '1 1 220px', fontSize: '12px', padding: '6px 10px' }}
+                    style={{ flex: '1 1 220px', fontSize: 'var(--text-sm)', padding: '6px 10px' }}
                   />
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                     {rec.status !== 'accepted' && (
@@ -523,7 +517,7 @@ export function RecommendationsFeed({
                         className="btn btn-secondary btn-sm"
                         onClick={() => handleStatusChange(rec.id, 'in_progress')}
                       >
-                        In Progress
+                        In progress
                       </button>
                     )}
                     {rec.status !== 'completed' && (

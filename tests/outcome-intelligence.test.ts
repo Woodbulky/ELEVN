@@ -454,7 +454,7 @@ describe('Prompt 45 — Recommendation Outcome Evaluation & Continuous Athlete L
       );
       assert.ok(html.includes('outcomes-learning'));
       assert.ok(html.includes('Closed-Loop Learning'));
-      assert.ok(html.includes('Record Action Implementation'));
+      assert.ok(html.includes('Record action implementation'));
     } finally {
       auth.cleanup();
     }

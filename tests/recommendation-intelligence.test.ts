@@ -499,9 +499,9 @@ describe('Prompt 44 — Personalized Recommendation Intelligence & Decision Supp
           }),
         })
       );
-      assert.ok(html.includes('Run Decision Audit'));
-      assert.ok(html.includes('Evaluated Priorities'));
-      assert.ok(html.includes('Data Collection'));
+      assert.ok(html.includes('Run decision audit'));
+      assert.ok(html.includes('Evaluated priorities'));
+      assert.ok(html.includes('Data collection'));
     } finally {
       auth.cleanup();
     }

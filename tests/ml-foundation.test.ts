@@ -540,7 +540,7 @@ describe('Prompt 41 — ML Foundation, Leak-Free Datasets, Baselines & Eligibili
 
     // SSR rendering check on MLFoundationPanel (verifies clean markup & headings without throwing)
     const html = renderToStaticMarkup(React.createElement(MLFoundationPanel, { initialBundle: third.bundle }));
-    assert.ok(html.includes('Model Readiness, Baselines'));
+    assert.ok(html.includes('Model readiness, baselines'));
     assert.ok(html.includes('Evaluate Models'));
     sqlite.close();
   });

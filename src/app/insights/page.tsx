@@ -12,6 +12,8 @@ import { getActiveScope } from '@/lib/environment';
 import { getAthleteMLFoundationBundle, listAthleteMLRegistryHistory } from '@/services/ml';
 import { getOutcomeIntelligenceBundle, listHistoricalOutcomeSnapshots } from '@/services/outcomes';
 import { PageErrorCard } from '@/components/ui/PageErrorCard';
+import { PageHeader } from '@/components/ui/PageHeader';
+import Link from 'next/link';
 import { StatusAlertBanner } from '@/components/ui/StateBanners';
 import { getDefaultAIProvider } from '@/lib/ai-provider';
 import { pickFirstSearchParam, type QueryParamValue } from '@/lib/navigation/safe-return';
@@ -65,11 +67,11 @@ export default async function IntelligencePage({
   if (!contextResult.success) {
     return (
       <PageErrorCard
-        title="ELEVN Intelligence"
+        title="Intelligence"
         message={contextResult.error || 'Could not load intelligence context.'}
         category={contextResult.category}
         backHref="/"
-        backLabel="Return to Dashboard"
+        backLabel="Back to overview"
       />
     );
   }
@@ -89,55 +91,24 @@ export default async function IntelligencePage({
 
   return (
     <div className="animate-fade-in">
-      {/* Header */}
-      <div className="page-header">
-        <div>
-          <div className="page-header-eyebrow">ELEVN Intelligence Workspace</div>
-          <h1 className="page-title">Insights, Recommendations, Evidence &amp; Conversation</h1>
-          <p className="page-subtitle" style={{ lineHeight: 1.6 }}>
-            {context.currentState.matchCount > 0 || context.currentState.sessionCount > 0
-              ? `Grounded in ${context.currentState.matchCount} match(es) and ${context.currentState.sessionCount} training session(s) strictly within your ${context.environment.mode === 'demo' ? 'demo' : 'own'} data.`
-              : 'Start logging matches, training, and recovery to build validated evidence and personal recommendations.'}{' '}
-            <a href="/profile?tab=intelligence" style={{ color: 'var(--color-primary)', fontWeight: 600, textDecoration: 'underline' }}>
-              Manage Athlete Intelligence Profile &amp; Memory →
-            </a>
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Intelligence"
+        description={
+          context.currentState.matchCount > 0 || context.currentState.sessionCount > 0
+            ? `What ELEVN noticed in your ${context.currentState.matchCount} match${context.currentState.matchCount === 1 ? '' : 'es'} and ${context.currentState.sessionCount} training session${context.currentState.sessionCount === 1 ? '' : 's'}${context.environment.mode === 'demo' ? ' (demo data)' : ''}, what to do next, and why. Patterns are observations, not proof of cause.`
+            : 'Log matches, training and wellness to build personal baselines. ELEVN will then show what it notices, what to do next, and why.'
+        }
+        actions={
+          <Link href="/profile?tab=intelligence" className="btn btn-secondary">
+            Intelligence settings
+          </Link>
+        }
+      />
 
       {!groqReady && (
-        <div style={{ marginBottom: 'var(--space-5)' }}>
-          <StatusAlertBanner
-            tone="warning"
-            message={
-              <>
-                <strong>Groq API key not configured.</strong> All analytics, insights, recommendations,
-                comparisons, and evidence Q&amp;A remain fully active using ELEVN&apos;s deterministic
-                analytical engine. Add your key to{' '}
-                <code
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    background: 'rgba(0,0,0,0.2)',
-                    padding: '1px 4px',
-                    borderRadius: '3px',
-                  }}
-                >
-                  .env.local
-                </code>{' '}
-                at{' '}
-                <a
-                  href="https://console.groq.com/keys"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ color: 'var(--color-warning)', textDecoration: 'underline' }}
-                >
-                  console.groq.com
-                </a>{' '}
-                for conversational phrasing via Groq.
-              </>
-            }
-          />
-        </div>
+        <p className="context-note" style={{ marginBottom: 'var(--space-5)', borderLeftColor: 'var(--information)', background: 'var(--surface-subtle)' }}>
+          Conversational phrasing is off because no AI key is configured. Everything else — observations, suggestions, evidence and answers to your questions — still works using ELEVN&apos;s own calculations.
+        </p>
       )}
 
       {!workspaceResult.success && (
@@ -179,10 +150,10 @@ export default async function IntelligencePage({
 
       <details className="card-glass insights-diagnostics" style={{ marginTop: 'var(--space-6)' }}>
         <summary style={{ cursor: 'pointer', fontWeight: 600, padding: 'var(--space-2) 0' }}>
-          Diagnostics — data completeness, prediction models &amp; recommendation outcomes
+          Data completeness, prediction models and suggestion outcomes
         </summary>
         <p className="text-xs text-secondary" style={{ margin: 'var(--space-2) 0 var(--space-4)' }}>
-          Technical detail behind the insights above. You do not need this for day-to-day use.
+          Technical detail behind the page above. You don’t need this day to day.
         </p>
         {qualityResult.success && <DataCompletenessPanel report={qualityResult.data} compact />}
         {mlBundle && <MLFoundationPanel initialBundle={mlBundle} initialHistory={mlHistory} />}

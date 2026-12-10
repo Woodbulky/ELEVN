@@ -555,7 +555,7 @@ describe('Prompt 23 — Error Handling, Failure Management & Resilience', () => 
     const rootErrHtml = renderToStaticMarkup(
       React.createElement(RootGlobalError, { error: Object.assign(new Error('Secret DB path'), { digest: 'REF-1' }), reset: () => {} })
     );
-    assert.ok(rootErrHtml.includes('Application Service Interrupted'));
+    assert.ok(rootErrHtml.includes('Something went wrong'));
     assert.ok(rootErrHtml.includes('REF-1'));
     assert.equal(rootErrHtml.includes('Secret DB path'), false);
 

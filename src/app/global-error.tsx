@@ -40,7 +40,7 @@ export default function RootGlobalError({
             background: '#ffffff',
           }}
         >
-          <div style={{ fontSize: '13px', fontWeight: 550, color: '#a63f3f', marginBottom: '6px' }}>
+          <div style={{ fontSize: 'var(--text-sm)', fontWeight: 550, color: '#a63f3f', marginBottom: '6px' }}>
             Something went wrong
           </div>
           <h1 style={{ fontSize: '22px', fontWeight: 650, margin: '0 0 8px', letterSpacing: '-0.01em' }}>
@@ -75,10 +75,8 @@ export default function RootGlobalError({
                 border: '1px solid #afb7a4',
                 color: '#163f32',
                 textDecoration: 'none',
-                fontSize: '12px',
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
+                fontSize: 'var(--text-sm)',
+                fontWeight: 600,
               }}
             >
               Dashboard
@@ -91,10 +89,8 @@ export default function RootGlobalError({
                 border: '1px solid #afb7a4',
                 color: '#163f32',
                 textDecoration: 'none',
-                fontSize: '12px',
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
+                fontSize: 'var(--text-sm)',
+                fontWeight: 600,
               }}
             >
               Sign In

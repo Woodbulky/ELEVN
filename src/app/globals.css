@@ -1230,8 +1230,8 @@ a.row-item:hover, .row-item-link:hover { background: var(--surface-card-hover); 
   align-items: start;
 }
 .intelligence-workspace-grid > * { min-width: 0; max-width: 100%; }
-.iw-chat-column { position: sticky; top: calc(var(--header-height) + var(--space-4)); max-height: calc(100dvh - var(--header-height) - var(--space-6)); display: flex; flex-direction: column; }
-.iw-chat-column > * { min-height: 0; }
+.iw-chat-column { position: sticky; top: calc(var(--header-height) + var(--space-4)); max-height: calc(100dvh - var(--header-height) - var(--space-6)); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+.iw-chat-column > * { flex-shrink: 0; }
 @media (max-width: 1100px) {
   .intelligence-workspace-grid { grid-template-columns: minmax(0, 1fr); }
   .iw-chat-column { position: static; max-height: none; }

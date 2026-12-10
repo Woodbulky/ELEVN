@@ -29,7 +29,7 @@ export function DataCompletenessPanel({
     <section className="card" aria-labelledby="dq-heading" style={{ marginBottom: 'var(--space-6)' }}>
       <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
         <div>
-          <h2 id="dq-heading" className="card-title">Data Quality &amp; Domain Completeness</h2>
+          <h2 id="dq-heading" className="card-title">Data quality &amp; domain completeness</h2>
           <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginTop: '2px' }}>
             Scope: <strong>{report.dataClass}</strong> · Missing context lowers analytical certainty only — never treated as poor performance.
           </div>
@@ -67,7 +67,7 @@ export function DataCompletenessPanel({
                 <span style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-primary)' }}>
                   {domain.label}
                 </span>
-                <span className={`badge ${badge.className} mono-num`} style={{ fontSize: '10px' }}>
+                <span className={`badge ${badge.className} mono-num`} style={{ fontSize: 'var(--text-xs)' }}>
                   {domain.status === 'no_data' ? '—' : `${domain.completenessPercent}%`}
                 </span>
               </div>
@@ -103,7 +103,7 @@ export function DataCompletenessPanel({
                   }}
                 />
               </div>
-              <div style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>
+              <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
                 {domain.recordCount === 0
                   ? 'No records yet'
                   : `${domain.completeRecords}/${domain.recordCount} complete`}
@@ -119,8 +119,8 @@ export function DataCompletenessPanel({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           {report.duplicates.length > 0 && (
             <div style={{ padding: 'var(--space-3)', borderRadius: '8px', background: 'var(--color-warning-soft)' }}>
-              <div style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--color-warning)', marginBottom: '4px' }}>
-                Duplicate Candidates Preserved ({report.duplicates.length})
+              <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--color-warning)', marginBottom: '4px' }}>
+                Duplicate candidates preserved ({report.duplicates.length})
               </div>
               {report.duplicates.slice(0, 5).map((dup, idx) => (
                 <div key={`${dup.table}-${dup.key}-${idx}`} style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
@@ -132,8 +132,8 @@ export function DataCompletenessPanel({
 
           {report.incompleteSessions.length > 0 && (
             <div style={{ padding: 'var(--space-3)', borderRadius: '8px', background: 'var(--surface-elevated)' }}>
-              <div style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
-                Incomplete Sessions ({report.incompleteSessions.length})
+              <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>
+                Incomplete sessions ({report.incompleteSessions.length})
               </div>
               {report.incompleteSessions.slice(0, 6).map((item, idx) => (
                 <div key={`${item.recordId}-${idx}`} style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
@@ -145,8 +145,8 @@ export function DataCompletenessPanel({
 
           {report.missingMeasurements.length > 0 && (
             <div style={{ padding: 'var(--space-3)', borderRadius: '8px', background: 'var(--surface-elevated)' }}>
-              <div style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
-                Records With Unrecorded Measurements ({report.missingMeasurements.length})
+              <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>
+                Records with unrecorded measurements ({report.missingMeasurements.length})
               </div>
               {report.missingMeasurements.slice(0, 6).map((item, idx) => (
                 <div key={`${item.recordId}-${idx}`} style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>

@@ -76,7 +76,7 @@ function NativeBeforeAfterChart({ ev }: { ev: RecommendationOutcomeEvidence }) {
           padding: '12px',
           borderRadius: '6px',
           border: '1px dashed var(--border-subtle)',
-          fontSize: '12px',
+          fontSize: 'var(--text-sm)',
           color: 'var(--text-tertiary)',
         }}
       >
@@ -112,10 +112,10 @@ function NativeBeforeAfterChart({ ev }: { ev: RecommendationOutcomeEvidence }) {
           marginBottom: '8px',
         }}
       >
-        <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-tertiary)' }}>
-          Before vs After Comparison (Non-Causal Observational View)
+        <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)' }}>
+          Before vs after comparison (Non-Causal observational view)
         </div>
-        <div style={{ display: 'flex', gap: '12px', fontSize: '11px', color: 'var(--text-secondary)' }}>
+        <div style={{ display: 'flex', gap: '12px', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
           <span>■ Frozen Baseline ({ev.evaluationPlan.baselinePeriod.start} → {ev.evaluationPlan.baselinePeriod.end})</span>
           <span style={{ color: 'var(--color-primary)' }}>■ Follow-Up ({ev.followUpPeriod.start} → {ev.followUpPeriod.end})</span>
         </div>
@@ -154,7 +154,7 @@ function NativeBeforeAfterChart({ ev }: { ev: RecommendationOutcomeEvidence }) {
         })}
       </svg>
 
-      <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '6px' }}>
+      <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginTop: '6px' }}>
         {ev.confounders.attributionCaveat}
       </div>
     </div>
@@ -346,7 +346,7 @@ export function OutcomeIntelligencePanel(props: {
       <div className="card-header">
         <div>
           <div className="eyebrow">Closed-Loop Learning · Observational Outcome Audit</div>
-          <h2 className="card-title">Recommendation Actions, Follow-Up Outcomes &amp; Learning</h2>
+          <h2 className="card-title">Recommendation actions, Follow-Up outcomes &amp; learning</h2>
         </div>
         <button
           type="button"
@@ -368,20 +368,20 @@ export function OutcomeIntelligencePanel(props: {
         }}
       >
         <div style={{ padding: '10px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)' }}>
-          <div style={{ fontSize: '10px', textTransform: 'uppercase', color: 'var(--text-tertiary)', fontWeight: 700 }}>Tracked Actions</div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)' }}>{bundle.summaryCounts.totalTracked}</div>
+          <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', fontWeight: 600 }}>Tracked actions</div>
+          <div style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)' }}>{bundle.summaryCounts.totalTracked}</div>
         </div>
         <div style={{ padding: '10px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)' }}>
-          <div style={{ fontSize: '10px', textTransform: 'uppercase', color: 'var(--text-tertiary)', fontWeight: 700 }}>Implemented / Modified</div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)' }}>{bundle.summaryCounts.implementedCount}</div>
+          <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', fontWeight: 600 }}>Implemented / modified</div>
+          <div style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)' }}>{bundle.summaryCounts.implementedCount}</div>
         </div>
         <div style={{ padding: '10px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)' }}>
-          <div style={{ fontSize: '10px', textTransform: 'uppercase', color: 'var(--text-tertiary)', fontWeight: 700 }}>Observed Favourable</div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-primary)' }}>{bundle.summaryCounts.favourableObservedCount}</div>
+          <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', fontWeight: 600 }}>Observed favourable</div>
+          <div style={{ fontSize: '20px', fontWeight: 600, color: 'var(--color-primary)' }}>{bundle.summaryCounts.favourableObservedCount}</div>
         </div>
         <div style={{ padding: '10px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)' }}>
-          <div style={{ fontSize: '10px', textTransform: 'uppercase', color: 'var(--text-tertiary)', fontWeight: 700 }}>Inconclusive / Monitoring</div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-secondary)' }}>{bundle.summaryCounts.inconclusiveOrPendingCount}</div>
+          <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', fontWeight: 600 }}>Inconclusive / monitoring</div>
+          <div style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-secondary)' }}>{bundle.summaryCounts.inconclusiveOrPendingCount}</div>
         </div>
       </div>
 
@@ -394,7 +394,7 @@ export function OutcomeIntelligencePanel(props: {
           onClick={() => setActiveTab('actions')}
           className={`mi-chip${activeTab === 'actions' ? ' mi-chip-active' : ''}`}
         >
-          Active Actions ({bundle.activeEvaluations.length})
+          Active actions ({bundle.activeEvaluations.length})
         </button>
         <button
           type="button"
@@ -403,7 +403,7 @@ export function OutcomeIntelligencePanel(props: {
           onClick={() => setActiveTab('reviews')}
           className={`mi-chip${activeTab === 'reviews' ? ' mi-chip-active' : ''}`}
         >
-          Outcome Reviews
+          Outcome reviews
         </button>
         <button
           type="button"
@@ -412,7 +412,7 @@ export function OutcomeIntelligencePanel(props: {
           onClick={() => setActiveTab('history')}
           className={`mi-chip${activeTab === 'history' ? ' mi-chip-active' : ''}`}
         >
-          Snapshot History ({history.length})
+          Snapshot history ({history.length})
         </button>
         <button
           type="button"
@@ -421,7 +421,7 @@ export function OutcomeIntelligencePanel(props: {
           onClick={() => setActiveTab('learning')}
           className={`mi-chip${activeTab === 'learning' ? ' mi-chip-active' : ''}`}
         >
-          Learning &amp; Safeguards
+          Learning &amp; safeguards
         </button>
       </div>
 
@@ -432,7 +432,7 @@ export function OutcomeIntelligencePanel(props: {
             padding: '10px 12px',
             marginBottom: '12px',
             borderRadius: '6px',
-            fontSize: '12px',
+            fontSize: 'var(--text-sm)',
             background: banner.tone === 'warn' ? 'rgba(180,83,9,0.08)' : 'rgba(25,62,50,0.08)',
             border: `1px solid ${banner.tone === 'warn' ? 'var(--color-warning)' : 'var(--color-primary)'}`,
             color: 'var(--text-primary)',
@@ -448,7 +448,7 @@ export function OutcomeIntelligencePanel(props: {
             padding: '16px',
             borderRadius: '6px',
             border: '1px dashed var(--border-default)',
-            fontSize: '12px',
+            fontSize: 'var(--text-sm)',
             color: 'var(--text-secondary)',
           }}
         >
@@ -486,15 +486,15 @@ export function OutcomeIntelligencePanel(props: {
                 {selectedEval.outcomeClassification.replace(/_/g, ' ')}
               </span>
             </div>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
+            <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>
               {selectedEval.recommendationTitle}
             </div>
-            <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-              <strong>Evaluation Plan Window:</strong> {selectedEval.evaluationPlan.evaluationWindowType.replace(/_/g, ' ')} ·{' '}
+            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginBottom: '6px' }}>
+              <strong>Evaluation plan window:</strong> {selectedEval.evaluationPlan.evaluationWindowType.replace(/_/g, ' ')} ·{' '}
               Review target: {selectedEval.evaluationPlan.reviewDate} · Min comparable observations: {selectedEval.evaluationPlan.observationRequirements.minOutcomeObservations} · Context: {selectedEval.evaluationPlan.baselineContextLabel}
             </div>
-            <div style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>
-              <strong>System Activity Observation:</strong> {selectedEval.implementation.systemObservedActivityNote}
+            <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
+              <strong>System activity observation:</strong> {selectedEval.implementation.systemObservedActivityNote}
             </div>
           </div>
 
@@ -510,12 +510,12 @@ export function OutcomeIntelligencePanel(props: {
               gap: '10px',
             }}
           >
-            <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)' }}>
-              Record Action Implementation (Distinct from Recommendation Acceptance)
+            <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>
+              Record action implementation (distinct from recommendation acceptance)
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
-              <label style={{ fontSize: '11px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                Implementation Status
+              <label style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                Implementation status
                 <select
                   className="form-input"
                   value={implStatus}
@@ -528,8 +528,8 @@ export function OutcomeIntelligencePanel(props: {
                   ))}
                 </select>
               </label>
-              <label style={{ fontSize: '11px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                Action Start Date
+              <label style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                Action start date
                 <input
                   type="date"
                   className="form-input"
@@ -537,8 +537,8 @@ export function OutcomeIntelligencePanel(props: {
                   onChange={e => setActionStartDate(e.target.value)}
                 />
               </label>
-              <label style={{ fontSize: '11px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                Practical Constraints / Barriers
+              <label style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                Practical constraints / barriers
                 <input
                   type="text"
                   className="form-input"
@@ -548,8 +548,8 @@ export function OutcomeIntelligencePanel(props: {
                 />
               </label>
             </div>
-            <label style={{ fontSize: '11px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-              Implementation Notes / Modifications
+            <label style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              Implementation notes / modifications
               <input
                 type="text"
                 className="form-input"
@@ -560,7 +560,7 @@ export function OutcomeIntelligencePanel(props: {
             </label>
             <div>
               <button type="submit" className="btn btn-primary btn-sm" disabled={isPending}>
-                Save Implementation Record
+                Save implementation record
               </button>
             </div>
           </form>
@@ -574,32 +574,32 @@ export function OutcomeIntelligencePanel(props: {
 
           {/* Independent 8 Dimensions & Metrics Table */}
           <div style={{ padding: '12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)' }}>
-            <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-tertiary)', marginBottom: '8px' }}>
-              Independent Evaluation Dimensions (Never Collapsed into a Single Score)
+            <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '8px' }}>
+              Independent evaluation dimensions (never collapsed into a single score)
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '8px', fontSize: '11px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '8px', fontSize: 'var(--text-xs)' }}>
               <div><strong>Relevance:</strong> {selectedEval.independentDimensions.dimensionA_relevance}</div>
               <div><strong>Acceptance:</strong> {selectedEval.independentDimensions.dimensionB_acceptance}</div>
               <div><strong>Implementation:</strong> {selectedEval.independentDimensions.dimensionC_implementation}</div>
-              <div><strong>Outcome Status:</strong> {selectedEval.outcomeClassification}</div>
-              <div><strong>Evidence Eligibility:</strong> {labelForCode(selectedEval.eligibilityStatus)}</div>
-              <div><strong>Perceived Usefulness:</strong> {selectedEval.independentDimensions.dimensionF_perceivedUsefulness}</div>
-              <div><strong>Context Comparability:</strong> {selectedEval.contextMetricsSummary.comparability}</div>
-              <div><strong>Causal Proof:</strong> Unestablished (Observational)</div>
+              <div><strong>Outcome status:</strong> {selectedEval.outcomeClassification}</div>
+              <div><strong>Evidence eligibility:</strong> {labelForCode(selectedEval.eligibilityStatus)}</div>
+              <div><strong>Perceived usefulness:</strong> {selectedEval.independentDimensions.dimensionF_perceivedUsefulness}</div>
+              <div><strong>Context comparability:</strong> {selectedEval.contextMetricsSummary.comparability}</div>
+              <div><strong>Causal proof:</strong> Unestablished (Observational)</div>
             </div>
           </div>
 
           {/* Process & Outcome Deltas */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px' }}>
             <div style={{ padding: '12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-tertiary)', marginBottom: '6px' }}>
-                Process Changes
+              <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '6px' }}>
+                Process changes
               </div>
               {selectedEval.processMetricResults.length === 0 ? (
-                <div style={{ fontSize: '12px', color: 'var(--text-tertiary)' }}>No separate process metric recorded.</div>
+                <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)' }}>No separate process metric recorded.</div>
               ) : (
                 selectedEval.processMetricResults.map(m => (
-                  <div key={m.metricId} style={{ fontSize: '12px', marginBottom: '6px' }}>
+                  <div key={m.metricId} style={{ fontSize: 'var(--text-sm)', marginBottom: '6px' }}>
                     <strong>{m.label}:</strong> {m.baselineValue ?? '—'} (n={m.baselineSampleSize}) → {m.followUpValue ?? '—'} (n={m.followUpSampleSize}) {m.unit}
                     {m.relativeDiffPct !== null ? ` (${m.relativeDiffPct > 0 ? '+' : ''}${m.relativeDiffPct}%)` : ''}
                   </div>
@@ -607,16 +607,16 @@ export function OutcomeIntelligencePanel(props: {
               )}
             </div>
             <div style={{ padding: '12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-tertiary)', marginBottom: '6px' }}>
-                Observed Outcome Metrics
+              <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '6px' }}>
+                Observed outcome metrics
               </div>
               {selectedEval.outcomeMetricResults.map(m => (
-                <div key={m.metricId} style={{ fontSize: '12px', marginBottom: '6px' }}>
+                <div key={m.metricId} style={{ fontSize: 'var(--text-sm)', marginBottom: '6px' }}>
                   <strong>{m.label}:</strong> {m.baselineValue ?? '—'} (n={m.baselineSampleSize}) → {m.followUpValue ?? '—'} (n={m.followUpSampleSize}) {m.unit}
                   {m.retrospectiveBaselineValue !== null && m.retrospectiveBaselineValue !== m.baselineValue
                     ? ` · Retrospectively corrected baseline: ${m.retrospectiveBaselineValue}`
                     : ''}
-                  <div style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>{m.practicalNote}</div>
+                  <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>{m.practicalNote}</div>
                 </div>
               ))}
             </div>
@@ -626,8 +626,8 @@ export function OutcomeIntelligencePanel(props: {
           {(selectedEval.confounders.overlappingRecommendations.length > 0 ||
             selectedEval.confounders.regressionToMeanRisk ||
             selectedEval.confounders.contextChangedBetweenPeriods) && (
-            <div style={{ padding: '10px 12px', borderRadius: '6px', background: 'rgba(180,83,9,0.06)', border: '1px solid var(--border-subtle)', fontSize: '12px' }}>
-              <strong>Confounder &amp; Comparability Warnings:</strong>
+            <div style={{ padding: '10px 12px', borderRadius: '6px', background: 'rgba(180,83,9,0.06)', border: '1px solid var(--border-subtle)', fontSize: 'var(--text-sm)' }}>
+              <strong>Confounder &amp; comparability warnings:</strong>
               {selectedEval.confounders.contextChangeDetails.map((d, i) => (
                 <div key={i}>• {d}</div>
               ))}
@@ -648,8 +648,8 @@ export function OutcomeIntelligencePanel(props: {
               onSubmit={handleSaveFeedback}
               style={{ padding: '12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '8px' }}
             >
-              <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                Voluntary Perceived Usefulness Feedback
+              <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>
+                Voluntary perceived usefulness feedback
               </div>
               <select
                 className="form-input"
@@ -662,7 +662,7 @@ export function OutcomeIntelligencePanel(props: {
                   </option>
                 ))}
               </select>
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', fontSize: '11px' }}>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', fontSize: 'var(--text-xs)' }}>
                 <label><input type="checkbox" checked={wasRelevant} onChange={e => setWasRelevant(e.target.checked)} /> Relevant</label>
                 <label><input type="checkbox" checked={wasPractical} onChange={e => setWasPractical(e.target.checked)} /> Practical</label>
                 <label><input type="checkbox" checked={conflictedWithCoach} onChange={e => setConflictedWithCoach(e.target.checked)} /> Conflicted w/ Coach</label>
@@ -675,19 +675,19 @@ export function OutcomeIntelligencePanel(props: {
                 onChange={e => setFeedbackNote(e.target.value)}
               />
               <button type="submit" className="btn btn-secondary btn-sm" disabled={isPending}>
-                Submit Usefulness Feedback
+                Submit usefulness feedback
               </button>
             </form>
 
             <div style={{ padding: '12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                Review Decision (Athlete Confirmation Required)
+              <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>
+                Review decision (athlete confirmation required)
               </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+              <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
                 <strong>Suggested:</strong> {REVIEW_DECISION_LABELS[selectedEval.suggestedReviewDecision]} — {selectedEval.suggestedReviewReason}
               </div>
               {selectedEval.confirmedReviewDecision && (
-                <div style={{ fontSize: '11px', color: 'var(--color-primary)', fontWeight: 600 }}>
+                <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-primary)', fontWeight: 600 }}>
                   Confirmed: {REVIEW_DECISION_LABELS[selectedEval.confirmedReviewDecision.decision]} ({selectedEval.confirmedReviewDecision.confirmedAt.slice(0, 10)})
                 </div>
               )}
@@ -733,12 +733,12 @@ export function OutcomeIntelligencePanel(props: {
             ))}
           </div>
           {filteredHistory.length === 0 ? (
-            <div style={{ padding: '14px', border: '1px dashed var(--border-subtle)', borderRadius: '6px', fontSize: '12px', color: 'var(--text-tertiary)' }}>
+            <div style={{ padding: '14px', border: '1px dashed var(--border-subtle)', borderRadius: '6px', fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)' }}>
               No persisted historical snapshots yet. Click &ldquo;Evaluate &amp; Save Snapshot&rdquo; to archive an immutable point-in-time evaluation.
             </div>
           ) : (
             filteredHistory.map(item => (
-              <div key={item.snapshotId} style={{ padding: '10px 12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)', fontSize: '12px' }}>
+              <div key={item.snapshotId} style={{ padding: '10px 12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)', fontSize: 'var(--text-sm)' }}>
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '4px' }}>
                   <span className="badge badge-white">v{item.version}</span>
                   <span className={`badge ${OUTCOME_BADGE_MAP[item.outcomeClassification]}`}>
@@ -746,8 +746,8 @@ export function OutcomeIntelligencePanel(props: {
                   </span>
                   <span className="badge badge-gray">Impl: {item.implementationStatus}</span>
                 </div>
-                <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{item.recommendationTitle}</div>
-                <div style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>
+                <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{item.recommendationTitle}</div>
+                <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
                   Evaluated {item.evaluatedAt.slice(0, 10)} · Review: {(item.confirmedReviewDecision ?? item.suggestedReviewDecision).replace(/_/g, ' ')}
                 </div>
               </div>
@@ -759,10 +759,10 @@ export function OutcomeIntelligencePanel(props: {
       {/* TAB 4: Learning & Safeguards */}
       {activeTab === 'learning' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ padding: '12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)', fontSize: '12px' }}>
+          <div style={{ padding: '12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)', fontSize: 'var(--text-sm)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
               <div>
-                <strong>Transparent Preference Summary</strong> · {learning.resettableNote}
+                <strong>Transparent preference summary</strong> · {learning.resettableNote}
               </div>
               <button
                 type="button"
@@ -770,12 +770,12 @@ export function OutcomeIntelligencePanel(props: {
                 disabled={isPending}
                 onClick={handleResetLearning}
               >
-                Reset Learned Preferences
+                Reset learned preferences
               </button>
             </div>
             {learning.recurringPracticalBarriers.length > 0 && (
               <div style={{ marginBottom: '8px' }}>
-                <strong>Recurring Practical Barriers:</strong> {learning.recurringPracticalBarriers.join(' · ')}
+                <strong>Recurring practical barriers:</strong> {learning.recurringPracticalBarriers.join(' · ')}
               </div>
             )}
             {learning.categorySignals.length === 0 ? (
@@ -792,8 +792,8 @@ export function OutcomeIntelligencePanel(props: {
               </div>
             )}
           </div>
-          <div style={{ padding: '10px 12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)', fontSize: '11px', color: 'var(--text-secondary)' }}>
-            <strong>Learning Safeguards Always Enforced:</strong>
+          <div style={{ padding: '10px 12px', borderRadius: '6px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
+            <strong>Learning safeguards always enforced:</strong>
             <ul style={{ margin: '4px 0 0 16px', padding: 0 }}>
               {learning.safeguardsApplied.map((s, i) => (
                 <li key={i}>{s}</li>

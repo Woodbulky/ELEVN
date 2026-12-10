@@ -85,19 +85,19 @@ export function IntelligenceChat({ context }: { context: IntelligenceContext }) 
     <div>
       {/* ── Current State Summary ── */}
       <section style={{ marginBottom: '48px' }}>
-        <h2 style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-tertiary)', marginBottom: '24px' }}>
-          Current State
+        <h2 style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '24px' }}>
+          Current state
         </h2>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1px', background: 'var(--border-subtle)', borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--border-subtle)' }}>
           {/* Batting */}
           <div style={{ background: 'var(--surface-card)', padding: '20px' }}>
-            <div style={{ fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-tertiary)', marginBottom: '8px' }}>Batting SR</div>
-            <div style={{ fontSize: '28px', fontWeight: 800, fontFamily: 'var(--font-mono)', letterSpacing: '-0.03em' }}>
+            <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '8px' }}>Batting SR</div>
+            <div style={{ fontSize: '28px', fontWeight: 600, fontFamily: 'var(--font-mono)', letterSpacing: '-0.03em' }}>
               {s.battingSR !== null ? s.battingSR.toFixed(1) : '—'}
             </div>
             {s.battingBaseline !== null && (
-              <div style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '4px' }}>
+              <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)', marginTop: '4px' }}>
                 Baseline: {s.battingBaseline.toFixed(1)}
                 {s.battingDeviation !== null && (
                   <span style={{ marginLeft: '8px', color: s.battingDeviation >= 0 ? 'var(--color-success)' : 'var(--color-danger)', fontWeight: 600 }}>
@@ -110,12 +110,12 @@ export function IntelligenceChat({ context }: { context: IntelligenceContext }) 
 
           {/* Bowling */}
           <div style={{ background: 'var(--surface-card)', padding: '20px' }}>
-            <div style={{ fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-tertiary)', marginBottom: '8px' }}>Bowling Econ</div>
-            <div style={{ fontSize: '28px', fontWeight: 800, fontFamily: 'var(--font-mono)', letterSpacing: '-0.03em' }}>
+            <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '8px' }}>Bowling econ</div>
+            <div style={{ fontSize: '28px', fontWeight: 600, fontFamily: 'var(--font-mono)', letterSpacing: '-0.03em' }}>
               {s.bowlingEcon !== null ? s.bowlingEcon.toFixed(2) : '—'}
             </div>
             {s.bowlingBaseline !== null && (
-              <div style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '4px' }}>
+              <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)', marginTop: '4px' }}>
                 Baseline: {s.bowlingBaseline.toFixed(2)}
                 {s.bowlingDeviation !== null && (
                   <span style={{ marginLeft: '8px', color: s.bowlingDeviation <= 0 ? 'var(--color-success)' : 'var(--color-danger)', fontWeight: 600 }}>
@@ -128,22 +128,22 @@ export function IntelligenceChat({ context }: { context: IntelligenceContext }) 
 
           {/* Training Load */}
           <div style={{ background: 'var(--surface-card)', padding: '20px' }}>
-            <div style={{ fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-tertiary)', marginBottom: '8px' }}>7-Day Load</div>
-            <div style={{ fontSize: '28px', fontWeight: 800, fontFamily: 'var(--font-mono)', letterSpacing: '-0.03em' }}>
+            <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '8px' }}>7-Day Load</div>
+            <div style={{ fontSize: '28px', fontWeight: 600, fontFamily: 'var(--font-mono)', letterSpacing: '-0.03em' }}>
               {s.load7d}
             </div>
-            <div style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '4px' }}>
+            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)', marginTop: '4px' }}>
               ACWR: {s.acwr !== null ? s.acwr.toFixed(2) : '—'} · {s.acwrClass}
             </div>
           </div>
 
           {/* Recovery */}
           <div style={{ background: 'var(--surface-card)', padding: '20px' }}>
-            <div style={{ fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-tertiary)', marginBottom: '8px' }}>Recovery</div>
-            <div style={{ fontSize: '28px', fontWeight: 800, fontFamily: 'var(--font-mono)', letterSpacing: '-0.03em' }}>
+            <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '8px' }}>Recovery</div>
+            <div style={{ fontSize: '28px', fontWeight: 600, fontFamily: 'var(--font-mono)', letterSpacing: '-0.03em' }}>
               {s.latestSleep !== null ? `${s.latestSleep.toFixed(1)}h` : '—'}
             </div>
-            <div style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '4px' }}>
+            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)', marginTop: '4px' }}>
               Sleep{s.sleepBaseline !== null ? ` · Baseline: ${s.sleepBaseline.toFixed(1)}h` : ''}
               {s.sleepDeviation !== null && (
                 <span style={{ marginLeft: '8px', color: s.sleepDeviation >= 0 ? 'var(--color-success)' : 'var(--color-danger)', fontWeight: 600 }}>
@@ -158,8 +158,8 @@ export function IntelligenceChat({ context }: { context: IntelligenceContext }) 
       {/* ── ELEVN Noticed ── */}
       {context.recentInsights.length > 0 && (
         <section style={{ marginBottom: '48px' }}>
-          <h2 style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-tertiary)', marginBottom: '16px' }}>
-            ELEVN Noticed
+          <h2 style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '16px' }}>
+            ELEVN noticed
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {context.recentInsights.map((insight, i) => (
@@ -168,13 +168,13 @@ export function IntelligenceChat({ context }: { context: IntelligenceContext }) 
                   {insight.title}
                 </div>
                 {insight.explanation && (
-                  <div style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                  <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                     {humanizeCodes(insight.explanation)}
                   </div>
                 )}
                 <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
-                  <span style={{ fontSize: '10px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', padding: '2px 6px', borderRadius: '3px', background: 'rgba(107,107,123,0.15)', color: 'var(--text-tertiary)' }}>{insight.category}</span>
-                  <span style={{ fontSize: '10px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', padding: '2px 6px', borderRadius: '3px', background: insight.confidence === 'high' ? 'var(--color-success-soft)' : insight.confidence === 'moderate' ? 'var(--color-warning-soft)' : 'rgba(107,107,123,0.15)', color: insight.confidence === 'high' ? 'var(--color-success)' : insight.confidence === 'moderate' ? 'var(--color-warning)' : 'var(--text-tertiary)' }}>{insight.confidence}</span>
+                  <span style={{ fontSize: 'var(--text-xs)', fontWeight: 600, padding: '2px 6px', borderRadius: '3px', background: 'rgba(107,107,123,0.15)', color: 'var(--text-tertiary)' }}>{insight.category}</span>
+                  <span style={{ fontSize: 'var(--text-xs)', fontWeight: 600, padding: '2px 6px', borderRadius: '3px', background: insight.confidence === 'high' ? 'var(--color-success-soft)' : insight.confidence === 'moderate' ? 'var(--color-warning-soft)' : 'rgba(107,107,123,0.15)', color: insight.confidence === 'high' ? 'var(--color-success)' : insight.confidence === 'moderate' ? 'var(--color-warning)' : 'var(--text-tertiary)' }}>{insight.confidence}</span>
                 </div>
               </div>
             ))}
@@ -184,7 +184,7 @@ export function IntelligenceChat({ context }: { context: IntelligenceContext }) 
 
       {/* ── Conversation ── */}
       <section>
-        <h2 style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-tertiary)', marginBottom: '16px' }}>
+        <h2 style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '16px' }}>
           Ask ELEVN
         </h2>
 
@@ -199,7 +199,7 @@ export function IntelligenceChat({ context }: { context: IntelligenceContext }) 
           >
             {messages.map((msg, i) => (
               <div key={i} style={{ display: 'flex', flexDirection: 'column' }}>
-                <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: msg.role === 'user' ? 'var(--text-secondary)' : 'var(--text-tertiary)', marginBottom: '6px' }}>
+                <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: msg.role === 'user' ? 'var(--text-secondary)' : 'var(--text-tertiary)', marginBottom: '6px' }}>
                   {msg.role === 'user' ? context.athlete.name : 'ELEVN'}
                 </div>
                 <div style={{
@@ -216,10 +216,10 @@ export function IntelligenceChat({ context }: { context: IntelligenceContext }) 
             ))}
             {loading && (
               <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-tertiary)', marginBottom: '6px' }}>
+                <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-tertiary)', marginBottom: '6px' }}>
                   ELEVN
                 </div>
-                <div style={{ fontSize: '14px', color: 'var(--text-tertiary)', paddingLeft: '16px', borderLeft: '2px solid var(--border-default)', fontStyle: 'italic' }}>
+                <div style={{ fontSize: '14px', color: 'var(--text-tertiary)', paddingLeft: '16px', borderLeft: '2px solid var(--border-default)', }}>
                   Analyzing...
                 </div>
               </div>
@@ -276,7 +276,7 @@ export function IntelligenceChat({ context }: { context: IntelligenceContext }) 
           </button>
         </div>
 
-        <div style={{ marginTop: '12px', fontSize: '11px', color: 'var(--text-tertiary)', lineHeight: 1.5 }}>
+        <div style={{ marginTop: '12px', fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', lineHeight: 1.5 }}>
           ELEVN uses your validated performance data to answer questions. It does not invent statistics or claim causation.
         </div>
       </section>

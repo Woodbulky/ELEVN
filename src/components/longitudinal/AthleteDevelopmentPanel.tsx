@@ -251,7 +251,7 @@ export function AthleteDevelopmentPanel({
         <div className="stat-grid" style={{ gap: 'var(--space-3)' }}>
           <div className="stat-card" style={{ padding: 'var(--space-3)' }}>
             <div className="card-title">Matches</div>
-            <div style={{ fontSize: 'var(--text-xl)', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <div style={{ fontSize: 'var(--text-xl)', fontWeight: 600, color: 'var(--text-primary)' }}>
               {activeWindow.contributingMatches}
             </div>
             <div className="card-subtitle">
@@ -260,7 +260,7 @@ export function AthleteDevelopmentPanel({
           </div>
           <div className="stat-card" style={{ padding: 'var(--space-3)' }}>
             <div className="card-title">Training sessions</div>
-            <div style={{ fontSize: 'var(--text-xl)', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <div style={{ fontSize: 'var(--text-xl)', fontWeight: 600, color: 'var(--text-primary)' }}>
               {activeWindow.contributingTrainingSessions}
             </div>
             <div className="card-subtitle">
@@ -269,7 +269,7 @@ export function AthleteDevelopmentPanel({
           </div>
           <div className="stat-card" style={{ padding: 'var(--space-3)' }}>
             <div className="card-title">Recovery and sleep</div>
-            <div style={{ fontSize: 'var(--text-xl)', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <div style={{ fontSize: 'var(--text-xl)', fontWeight: 600, color: 'var(--text-primary)' }}>
               {activeWindow.contributingSleepLogs} / {activeWindow.contributingRecoveryLogs}
             </div>
             <div className="card-subtitle">
@@ -278,7 +278,7 @@ export function AthleteDevelopmentPanel({
           </div>
           <div className="stat-card" style={{ padding: 'var(--space-3)' }}>
             <div className="card-title">Nutrition</div>
-            <div style={{ fontSize: 'var(--text-xl)', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <div style={{ fontSize: 'var(--text-xl)', fontWeight: 600, color: 'var(--text-primary)' }}>
               {activeWindow.contributingNutritionLogs}
             </div>
             <div className="card-subtitle">{activeWindow.dataCoverageNote}</div>
@@ -321,12 +321,12 @@ export function AthleteDevelopmentPanel({
             <div className="card-header">
               <div>
                 <div className="card-title">Your role and how you play</div>
-                <div style={{ fontSize: 'var(--text-md)', fontWeight: 700, marginTop: 4 }}>
+                <div style={{ fontSize: 'var(--text-md)', fontWeight: 600, marginTop: 4 }}>
                   Declared: {state.roleEvolution.declared.playingRole || 'Not specified'}
                 </div>
               </div>
               {state.roleEvolution.roleTransitionObserved && (
-                <span className="badge badge-yellow">Role / Activity Shift Observed</span>
+                <span className="badge badge-yellow">Role / activity shift observed</span>
               )}
             </div>
             <div
@@ -340,9 +340,9 @@ export function AthleteDevelopmentPanel({
             >
               <div className="card" style={{ padding: 'var(--space-3)' }}>
                 <div className="card-title" style={{ marginBottom: 6 }}>What you told ELEVN</div>
-                <p><strong>Batting Style:</strong> {state.roleEvolution.declared.battingStyle || 'Not set'}</p>
-                <p><strong>Bowling Style:</strong> {state.roleEvolution.declared.bowlingStyle || 'Not set'}</p>
-                <p><strong>Preferred Position:</strong> {state.roleEvolution.declared.preferredBattingPosition || 'Not set'}</p>
+                <p><strong>Batting style:</strong> {state.roleEvolution.declared.battingStyle || 'Not set'}</p>
+                <p><strong>Bowling style:</strong> {state.roleEvolution.declared.bowlingStyle || 'Not set'}</p>
+                <p><strong>Preferred position:</strong> {state.roleEvolution.declared.preferredBattingPosition || 'Not set'}</p>
                 <p><strong>Priorities:</strong> {state.roleEvolution.declared.developmentPriorities.join(', ') || 'None specified'}</p>
               </div>
               <div className="card" style={{ padding: 'var(--space-3)' }}>
@@ -350,7 +350,7 @@ export function AthleteDevelopmentPanel({
                 <p>{state.roleEvolution.inferredParticipationSummary}</p>
                 {state.identity.dominantCricketContextLabel && (
                   <p style={{ marginTop: 6 }}>
-                    <strong>Dominant Context:</strong> {state.identity.dominantCricketContextLabel} ({state.identity.activeContextsCount} active context(s))
+                    <strong>Dominant context:</strong> {state.identity.dominantCricketContextLabel} ({state.identity.activeContextsCount} active context(s))
                   </p>
                 )}
                 {state.roleEvolution.roleTransitionNote && (
@@ -362,7 +362,7 @@ export function AthleteDevelopmentPanel({
             </div>
             {state.roleEvolution.incompatibleContextWarnings.length > 0 && (
               <div style={{ marginTop: 'var(--space-3)', fontSize: 'var(--text-xs)', color: 'var(--color-warning)' }}>
-                <strong>Context Separation Notice:</strong> {state.roleEvolution.incompatibleContextWarnings.join(' · ')}
+                <strong>Context separation notice:</strong> {state.roleEvolution.incompatibleContextWarnings.join(' · ')}
               </div>
             )}
           </div>
@@ -380,7 +380,7 @@ export function AthleteDevelopmentPanel({
                   <div className="card-title">{traj.label}</div>
                   <span className={`badge ${trendBadgeClass(traj.trend)}`}>{formatTrendLabel(traj.trend)}</span>
                 </div>
-                <div style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--text-primary)' }}>
+                <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>
                   {traj.currentState}
                 </div>
                 <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
@@ -419,7 +419,7 @@ export function AthleteDevelopmentPanel({
                 <table className="report-table">
                   <thead>
                     <tr>
-                      <th>Metric &amp; Context</th>
+                      <th>Metric &amp; context</th>
                       <th>Latest</th>
                       <th>Baseline</th>
                       <th>Change</th>
@@ -497,7 +497,7 @@ export function AthleteDevelopmentPanel({
                             background: 'var(--surface-base)',
                           }}
                         >
-                          <div style={{ fontWeight: 700 }}>{p.periodLabel} (n={p.sampleSize})</div>
+                          <div style={{ fontWeight: 600 }}>{p.periodLabel} (n={p.sampleSize})</div>
                           <div>
                             Mean {p.mean ?? '—'} · Median {p.median ?? '—'} · EWMA {p.ewma ?? '—'} {labelForUnit(evo.unit)}
                           </div>
@@ -588,7 +588,7 @@ export function AthleteDevelopmentPanel({
                   <div key={g.goalId} className="card" style={{ padding: 'var(--space-3)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                       <div>
-                        <Link href={`/goals/${g.goalId}`} style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+                        <Link href={`/goals/${g.goalId}`} style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
                           {g.title}
                         </Link>
                         <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
@@ -670,13 +670,13 @@ export function AthleteDevelopmentPanel({
                 {state.personalBests.map((pb) => (
                   <div key={pb.id} className="stat-card" style={{ padding: 'var(--space-3)' }}>
                     <div className="card-title">{pb.label}</div>
-                    <div style={{ fontSize: 'var(--text-lg)', fontWeight: 800, color: 'var(--text-primary)', marginTop: 4 }}>
+                    <div style={{ fontSize: 'var(--text-lg)', fontWeight: 600, color: 'var(--text-primary)', marginTop: 4 }}>
                       {pb.formattedValue}
                     </div>
                     <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginTop: 2 }}>
                       {pb.date} · {pb.contextLabel}
                     </div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: 4 }}>
+                    <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginTop: 4 }}>
                       Eligibility: {pb.eligibilityRule}
                     </div>
                   </div>
@@ -718,7 +718,7 @@ export function AthleteDevelopmentPanel({
                       onClick={() => handleSavePhaseNote(phase.id)}
                       disabled={isPending}
                     >
-                      Save Context Note
+                      Save context note
                     </button>
                   </div>
                 </div>
@@ -740,10 +740,10 @@ export function AthleteDevelopmentPanel({
                 <thead>
                   <tr>
                     <th>Dimension</th>
-                    <th>Records &amp; Span</th>
-                    <th>Analytical Capability Tier</th>
-                    <th>Missing Fields</th>
-                    <th>What Improves Coverage</th>
+                    <th>Records &amp; span</th>
+                    <th>Analytical capability tier</th>
+                    <th>Missing fields</th>
+                    <th>What improves coverage</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -783,7 +783,7 @@ export function AthleteDevelopmentPanel({
                 onClick={() => handleLoadSnapshotMode(state.effectiveAt, 'retrospective')}
                 disabled={isPending}
               >
-                Reset to Live Retrospective State
+                Reset to live retrospective state
               </button>
             </div>
             {snapshots.length === 0 ? (

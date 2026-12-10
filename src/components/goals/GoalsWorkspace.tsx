@@ -604,13 +604,13 @@ export function GoalsWorkspace({
           style={{ marginBottom: 'var(--space-6)', padding: 'var(--space-5)' }}
         >
           <div className="card-header" style={{ marginBottom: 'var(--space-4)' }}>
-            <h3 className="card-title">New Development Goal</h3>
+            <h3 className="card-title">New development goal</h3>
             <span className="badge badge-purple">{currentCatDef.groupLabel}</span>
           </div>
 
           <div className="grid-2" style={{ gap: 'var(--space-4)' }}>
             <div className="form-group">
-              <label htmlFor="goal-category" className="form-label form-label-required">Goal Category</label>
+              <label htmlFor="goal-category" className="form-label form-label-required">Goal category</label>
               <select
                 id="goal-category"
                 className="form-input"
@@ -641,7 +641,7 @@ export function GoalsWorkspace({
             </div>
 
             <div className="form-group">
-              <label htmlFor="goal-title" className="form-label form-label-required">Goal Title</label>
+              <label htmlFor="goal-title" className="form-label form-label-required">Goal title</label>
               <input
                 id="goal-title"
                 className="form-input"
@@ -670,7 +670,7 @@ export function GoalsWorkspace({
             </div>
 
             <div className="form-group">
-              <label className="form-label">Measurement Mode</label>
+              <label className="form-label">Measurement mode</label>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <button
                   type="button"
@@ -685,7 +685,7 @@ export function GoalsWorkspace({
                     if (!unit || unit === 'qualitative') setUnit(currentCatDef.defaultUnit === 'qualitative' ? 'count' : currentCatDef.defaultUnit);
                   }}
                 >
-                  Numeric Target Metric
+                  Numeric target metric
                 </button>
                 <button
                   type="button"
@@ -695,7 +695,7 @@ export function GoalsWorkspace({
                     setImprovementDirection('qualitative');
                   }}
                 >
-                  Qualitative / Milestone Goal
+                  Qualitative / milestone goal
                 </button>
               </div>
               <div className="form-hint">
@@ -719,7 +719,7 @@ export function GoalsWorkspace({
           {isNumeric && (
             <>
               <div className="form-group">
-                <label className="form-label">Metric Preset</label>
+                <label className="form-label">Metric preset</label>
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>
                   {currentCatDef.metricPresets.map(preset => (
                     <button
@@ -736,7 +736,7 @@ export function GoalsWorkspace({
 
               <div className="grid-2" style={{ gap: 'var(--space-4)' }}>
                 <div className="form-group">
-                  <label htmlFor="goal-metric-key" className="form-label form-label-required">Primary Target Metric</label>
+                  <label htmlFor="goal-metric-key" className="form-label form-label-required">Primary target metric</label>
                   <input
                     id="goal-metric-key"
                     className="form-input"
@@ -747,7 +747,7 @@ export function GoalsWorkspace({
                   />
                 </div>
                 <div className="form-group">
-                  <label htmlFor="goal-unit" className="form-label form-label-required">Measurement Unit</label>
+                  <label htmlFor="goal-unit" className="form-label form-label-required">Measurement unit</label>
                   <input
                     id="goal-unit"
                     className="form-input"
@@ -758,7 +758,7 @@ export function GoalsWorkspace({
                   />
                 </div>
                 <div className="form-group">
-                  <label htmlFor="goal-baseline" className="form-label">Baseline Value (optional)</label>
+                  <label htmlFor="goal-baseline" className="form-label">Baseline value (optional)</label>
                   <input
                     id="goal-baseline"
                     className="form-input"
@@ -771,7 +771,7 @@ export function GoalsWorkspace({
                   />
                 </div>
                 <div className="form-group">
-                  <label htmlFor="goal-target" className="form-label form-label-required">Target Value</label>
+                  <label htmlFor="goal-target" className="form-label form-label-required">Target value</label>
                   <input
                     id="goal-target"
                     className="form-input"
@@ -785,7 +785,7 @@ export function GoalsWorkspace({
                   />
                 </div>
                 <div className="form-group">
-                  <label htmlFor="goal-direction" className="form-label">Improvement Direction</label>
+                  <label htmlFor="goal-direction" className="form-label">Improvement direction</label>
                   <select
                     id="goal-direction"
                     className="form-input"
@@ -799,7 +799,7 @@ export function GoalsWorkspace({
               </div>
 
               <div className="form-group">
-                <label className="form-label">Connected Metrics to Monitor</label>
+                <label className="form-label">Connected metrics to monitor</label>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   {currentCatDef.defaultRelevantMetrics.map(m => (
                     <label
@@ -811,7 +811,7 @@ export function GoalsWorkspace({
                         padding: '4px 10px',
                         borderRadius: '6px',
                         background: 'var(--surface-overlay)',
-                        fontSize: '12px',
+                        fontSize: 'var(--text-sm)',
                         cursor: 'pointer',
                       }}
                     >
@@ -830,7 +830,7 @@ export function GoalsWorkspace({
 
           <div className="grid-2" style={{ gap: 'var(--space-4)' }}>
             <div className="form-group">
-              <label htmlFor="goal-start-date" className="form-label form-label-required">Start Date</label>
+              <label htmlFor="goal-start-date" className="form-label form-label-required">Start date</label>
               <input
                 id="goal-start-date"
                 className="form-input"
@@ -841,7 +841,7 @@ export function GoalsWorkspace({
               />
             </div>
             <div className="form-group">
-              <label htmlFor="goal-target-date" className="form-label">Target Date (optional)</label>
+              <label htmlFor="goal-target-date" className="form-label">Target date (optional)</label>
               <input
                 id="goal-target-date"
                 className="form-input"
@@ -851,7 +851,7 @@ export function GoalsWorkspace({
               />
             </div>
             <div className="form-group">
-              <label htmlFor="goal-range-start" className="form-label">Custom Evaluation Range Start (optional)</label>
+              <label htmlFor="goal-range-start" className="form-label">Custom evaluation range start (optional)</label>
               <input
                 id="goal-range-start"
                 className="form-input"
@@ -861,7 +861,7 @@ export function GoalsWorkspace({
               />
             </div>
             <div className="form-group">
-              <label htmlFor="goal-range-end" className="form-label">Custom Evaluation Range End (optional)</label>
+              <label htmlFor="goal-range-end" className="form-label">Custom evaluation range end (optional)</label>
               <input
                 id="goal-range-end"
                 className="form-input"
@@ -873,7 +873,7 @@ export function GoalsWorkspace({
           </div>
 
           <div className="form-group">
-            <label htmlFor="goal-notes" className="form-label">Coaching / Personal Notes (optional)</label>
+            <label htmlFor="goal-notes" className="form-label">Coaching / personal notes (optional)</label>
             <textarea
               id="goal-notes"
               className="form-input"
@@ -888,28 +888,28 @@ export function GoalsWorkspace({
           {currentCatDef.group === 'cricket' && (
             <div className="grid-2" style={{ gap: 'var(--space-4)', marginTop: 'var(--space-2)' }}>
               <div className="form-group">
-                <label htmlFor="goal-ball-type" className="form-label">Ball Type Scope (optional)</label>
+                <label htmlFor="goal-ball-type" className="form-label">Ball type scope (optional)</label>
                 <select id="goal-ball-type" className="form-input" value={ballType} onChange={e => setBallType(e.target.value)}>
                   <option value="">All ball types</option>
                   {BALL_TYPES.map(b => <option key={b.value} value={b.value}>{b.label}</option>)}
                 </select>
               </div>
               <div className="form-group">
-                <label htmlFor="goal-env" className="form-label">Environment Scope (optional)</label>
+                <label htmlFor="goal-env" className="form-label">Environment scope (optional)</label>
                 <select id="goal-env" className="form-input" value={matchEnvironment} onChange={e => setMatchEnvironment(e.target.value)}>
                   <option value="">All environments</option>
                   {MATCH_ENVIRONMENTS.map(env => <option key={env.value} value={env.value}>{env.label}</option>)}
                 </select>
               </div>
               <div className="form-group">
-                <label htmlFor="goal-format" className="form-label">Format Scope (optional)</label>
+                <label htmlFor="goal-format" className="form-label">Format scope (optional)</label>
                 <select id="goal-format" className="form-input" value={format} onChange={e => setFormat(e.target.value)}>
                   <option value="">All formats</option>
                   {MATCH_FORMATS.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}
                 </select>
               </div>
               <div className="form-group">
-                <label htmlFor="goal-pitch" className="form-label">Pitch Scope (optional)</label>
+                <label htmlFor="goal-pitch" className="form-label">Pitch scope (optional)</label>
                 <select id="goal-pitch" className="form-input" value={pitchType} onChange={e => setPitchType(e.target.value)}>
                   <option value="">All pitch types</option>
                   {PITCH_TYPES.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}

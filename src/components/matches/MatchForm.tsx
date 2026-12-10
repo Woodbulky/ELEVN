@@ -410,7 +410,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
           {/* Section A: Match Details */}
           <div className="mi-group">
             <h2 className="mi-group-title">
-              <span aria-hidden="true" style={{ fontSize: 'var(--text-xs)', fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-tertiary)', marginRight: 'var(--space-2)' }}>A</span>
+              <span aria-hidden="true" style={{ fontSize: 'var(--text-xs)', fontWeight: 500, color: 'var(--text-tertiary)', marginRight: 'var(--space-2)' }}>A</span>
               Match Details
             </h2>
 
@@ -504,7 +504,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
           {/* Section B: Match Conditions */}
           <div className="mi-group">
             <h2 className="mi-group-title">
-              <span aria-hidden="true" style={{ fontSize: 'var(--text-xs)', fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-tertiary)', marginRight: 'var(--space-2)' }}>B</span>
+              <span aria-hidden="true" style={{ fontSize: 'var(--text-xs)', fontWeight: 500, color: 'var(--text-tertiary)', marginRight: 'var(--space-2)' }}>B</span>
               Match Conditions
             </h2>
 
