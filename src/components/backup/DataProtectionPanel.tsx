@@ -183,7 +183,7 @@ export function DataProtectionPanel({
   return (
     <>
       <section className="form-section" aria-labelledby="export-section-heading" style={{ marginTop: 'var(--space-6)' }}>
-        <h2 id="export-section-heading" className="form-section-title">Data Export &amp; Portability ({dataClass})</h2>
+        <h2 id="export-section-heading" className="form-section-title">Data export &amp; portability ({dataClass})</h2>
         <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginBottom: 'var(--space-4)' }}>
           Export your own active athlete records (profile, matches, batting/bowling/fielding, training, wellness, goals, insights, recommendations, and conversations) with dates, units, and IDs preserved. Note: CSV/JSON exports contain only your records and are not full multi-user database backups.
         </p>

@@ -46,6 +46,9 @@ export default function TrainingForm({ existing, goals = [], initialGoalId, retu
   const [activityType, setActivityType] = useState(existing?.activityType ?? 'batting');
   const [intensity, setIntensity] = useState(existing?.intensity ?? 'Moderate');
   const [rpe, setRpe] = useState(existing?.rpe ?? 5);
+  // AUD-04: a session can be saved without an RPE. Existing unrated sessions
+  // open as unrated instead of being silently re-saved at 5.
+  const [rpeUnrated, setRpeUnrated] = useState(existing ? existing.rpe == null : false);
   const [goalId, setGoalId] = useState(existing?.goalId ?? initialGoalId ?? '');
   const [notes, setNotes] = useState(existing?.notes ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -59,6 +62,7 @@ export default function TrainingForm({ existing, goals = [], initialGoalId, retu
         activityType: existing?.activityType ?? 'batting',
         intensity: existing?.intensity ?? 'Moderate',
         rpe: existing?.rpe ?? 5,
+        rpeUnrated: existing ? existing.rpe == null : false,
         goalId: existing?.goalId ?? initialGoalId ?? '',
         notes: existing?.notes ?? '',
       }),
@@ -72,6 +76,7 @@ export default function TrainingForm({ existing, goals = [], initialGoalId, retu
     activityType,
     intensity,
     rpe,
+    rpeUnrated,
     goalId,
     notes,
   });
@@ -82,14 +87,14 @@ export default function TrainingForm({ existing, goals = [], initialGoalId, retu
     message: 'You have unsaved training session changes. Leaving now will discard them.',
   });
 
-  const sessionLoad = duration * rpe;
+  const sessionLoad = rpeUnrated ? null : duration * rpe;
 
   function validate() {
     const e: Record<string, string> = {};
     if (!date) e.date = 'Required';
     if (!activityType) e.activityType = 'Required';
     if (duration < 1 || duration > 600) e.duration = 'Must be between 1 and 600 minutes';
-    if (rpe < 1 || rpe > 10) e.rpe = 'RPE must be 1–10';
+    if (!rpeUnrated && (rpe < 1 || rpe > 10)) e.rpe = 'RPE must be 1–10';
     return e;
   }
 
@@ -113,7 +118,7 @@ export default function TrainingForm({ existing, goals = [], initialGoalId, retu
         durationMinutes: duration,
         activityType,
         intensity,
-        rpe,
+        rpe: rpeUnrated ? null : rpe,
         goalId: goalId || undefined,
         notes: notes || undefined,
         expectedUpdatedAt: isEdit ? existing?.updatedAt ?? undefined : undefined,
@@ -153,14 +158,14 @@ export default function TrainingForm({ existing, goals = [], initialGoalId, retu
           <Breadcrumbs
             items={[
               { label: returnLabel, href: cancelHref },
-              { label: isEdit ? 'Edit Session' : 'Log Training' },
+              { label: isEdit ? 'Edit training session' : 'Log training session' },
             ]}
           />
-          <h1 className="page-title">{isEdit ? 'Edit Session' : 'Log Training'}</h1>
-          <p className="page-subtitle mono-num">
+          <h1 className="page-title">{isEdit ? 'Edit training session' : 'Log training session'}</h1>
+          <p className="page-subtitle">
             {isEdit
               ? `${existing?.activityType} · ${existing?.date}`
-              : 'Record a training or activity session'}
+              : 'Record a skills, fitness or recovery session.'}
           </p>
         </div>
       </div>
@@ -186,10 +191,21 @@ export default function TrainingForm({ existing, goals = [], initialGoalId, retu
       )}
 
       {/* Live Load Display */}
-      <div className="card-glass" style={{ padding: 'var(--space-5)', marginBottom: 'var(--space-6)', textAlign: 'center' }}>
-        <div className="metric-label">Session Load</div>
-        <div className="metric-value mono-num">{sessionLoad} <span style={{ fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)', fontWeight: 500 }}>AU</span></div>
-        <div className="text-xs text-tertiary mono-num" style={{ marginTop: 'var(--space-1)' }}>{duration} min × RPE {rpe}</div>
+      <div className="metric-strip" style={{ marginBottom: 'var(--space-6)' }} aria-live="polite">
+        <div className="metric">
+          <div className="metric-label">Session load</div>
+          {sessionLoad == null ? (
+            <>
+              <div className="metric-value">—</div>
+              <div className="metric-meta">Not rated: counts toward duration, not load</div>
+            </>
+          ) : (
+            <>
+              <div className="metric-value tabular-nums">{sessionLoad} <span className="metric-unit">AU</span></div>
+              <div className="metric-meta tabular-nums">{duration} min × RPE {rpe}</div>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="form-section">
@@ -210,14 +226,14 @@ export default function TrainingForm({ existing, goals = [], initialGoalId, retu
             {errors.date && <div id="err-training-date" role="alert" className="form-error">{errors.date}</div>}
           </div>
           <div className="form-group">
-            <label htmlFor="training-start-time" className="form-label">Start Time</label>
+            <label htmlFor="training-start-time" className="form-label">Start time</label>
             <input id="training-start-time" type="time" className="form-input" value={startTime} onChange={e => setStartTime(e.target.value)} />
           </div>
         </div>
 
         <div className="form-row">
           <div className="form-group">
-            <label htmlFor="training-activity-type" className="form-label form-label-required">Activity Type</label>
+            <label htmlFor="training-activity-type" className="form-label form-label-required">Activity type</label>
             <select
               id="training-activity-type"
               className="form-input"
@@ -265,7 +281,7 @@ export default function TrainingForm({ existing, goals = [], initialGoalId, retu
         </div>
 
         <div className="form-group">
-          <label htmlFor="training-rpe" className="form-label form-label-required">RPE (Rate of Perceived Exertion)</label>
+          <label htmlFor="training-rpe" className="form-label">Effort (RPE)</label>
           <div className="slider-input">
             <span className="text-xs text-tertiary">Easy</span>
             <input
@@ -273,21 +289,32 @@ export default function TrainingForm({ existing, goals = [], initialGoalId, retu
               type="range"
               min="1"
               max="10"
-              aria-valuetext={`${rpe} out of 10`}
+              aria-valuetext={rpeUnrated ? 'Not rated' : `${rpe} out of 10`}
               aria-describedby={errors.rpe ? 'training-rpe-hint err-training-rpe' : 'training-rpe-hint'}
+              data-unset={rpeUnrated ? 'true' : undefined}
               value={rpe}
-              onChange={e => setRpe(Number(e.target.value))}
+              onChange={e => { setRpe(Number(e.target.value)); setRpeUnrated(false); }}
+              onClick={() => { if (rpeUnrated) setRpeUnrated(false); }}
             />
-            <span className="slider-value mono-num">{rpe}</span>
+            <span className="slider-value tabular-nums">{rpeUnrated ? 'Not rated' : rpe}</span>
             <span className="text-xs text-tertiary">Max</span>
           </div>
-          <div id="training-rpe-hint" className="form-hint">1 = very easy, 10 = maximum effort</div>
+          <div id="training-rpe-hint" className="form-hint">1 = very easy, 10 = maximum effort. Unrated sessions still count toward duration.</div>
+          <label className="checkbox-row" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)', marginTop: 'var(--space-2)', fontSize: 'var(--text-sm)' }}>
+            <input
+              type="checkbox"
+              id="training-rpe-unrated"
+              checked={rpeUnrated}
+              onChange={e => setRpeUnrated(e.target.checked)}
+            />
+            I didn&rsquo;t rate this session
+          </label>
           {errors.rpe && <div id="err-training-rpe" role="alert" className="form-error">{errors.rpe}</div>}
         </div>
 
         {goals.length > 0 && (
           <div className="form-group">
-            <label htmlFor="training-goal-id" className="form-label">Link to Development Goal (optional)</label>
+            <label htmlFor="training-goal-id" className="form-label">Link to a goal (optional)</label>
             <select id="training-goal-id" className="form-input" value={goalId} onChange={e => setGoalId(e.target.value)}>
               <option value="">None (auto-match by training domain)</option>
               {goals.map(g => (
@@ -312,7 +339,7 @@ export default function TrainingForm({ existing, goals = [], initialGoalId, retu
           Cancel
         </button>
         <button type="button" className="btn btn-primary btn-lg" onClick={handleSubmit} disabled={loading}>
-          {loading ? 'Saving...' : isEdit ? 'Save Changes' : 'Save Session'}
+          {loading ? 'Saving…' : isEdit ? 'Save changes' : 'Save session'}
         </button>
       </div>
     </div>

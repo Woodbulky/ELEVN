@@ -69,7 +69,7 @@ export type DuplicateCheckCandidate =
       activityType: string;
       durationMinutes: number;
       startTime?: string | null;
-      rpe: number;
+      rpe: number | null;
       excludeId?: string;
     }
   | {
@@ -182,7 +182,7 @@ export function checkIncomingDuplicate(
         candidate.activityType,
         candidate.durationMinutes,
         candidate.startTime || '',
-        candidate.rpe,
+        candidate.rpe ?? -1,
         candidate.excludeId ?? null,
         candidate.excludeId ?? null
       ) as { id: string } | undefined;

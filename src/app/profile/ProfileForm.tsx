@@ -332,7 +332,7 @@ export function ProfileForm({ athlete }: { athlete: Athlete | null }) {
       )}
 
       <section className="form-section" aria-labelledby="prof-personal-heading">
-        <h2 id="prof-personal-heading" className="form-section-title">Personal Info</h2>
+        <h2 id="prof-personal-heading" className="form-section-title">Personal info</h2>
         <div className="form-row">
           <div className="form-group">
             <label htmlFor="prof-name" className="form-label form-label-required">Name</label>
@@ -347,7 +347,7 @@ export function ProfileForm({ athlete }: { athlete: Athlete | null }) {
             />
           </div>
           <div className="form-group">
-            <label htmlFor="prof-dob" className="form-label">Date of Birth</label>
+            <label htmlFor="prof-dob" className="form-label">Date of birth</label>
             <input id="prof-dob" type="date" className="form-input" value={dob} onChange={(e) => setDob(e.target.value)} />
           </div>
         </div>
@@ -376,16 +376,16 @@ export function ProfileForm({ athlete }: { athlete: Athlete | null }) {
       </section>
 
       <section className="form-section" aria-labelledby="prof-playing-heading">
-        <h2 id="prof-playing-heading" className="form-section-title">Sport &amp; Playing Details</h2>
+        <h2 id="prof-playing-heading" className="form-section-title">Sport &amp; playing details</h2>
         <div className="form-row">
           <div className="form-group">
-            <label htmlFor="prof-sport" className="form-label">Primary Sport</label>
+            <label htmlFor="prof-sport" className="form-label">Primary sport</label>
             <select id="prof-sport" className="form-input" value={primarySport} onChange={(e) => setPrimarySport(e.target.value)}>
               {PRIMARY_SPORTS.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
           <div className="form-group">
-            <label htmlFor="prof-role" className="form-label">Playing Role</label>
+            <label htmlFor="prof-role" className="form-label">Playing role</label>
             <select id="prof-role" className="form-input" value={role} onChange={(e) => setRole(e.target.value)}>
               <option value="">Select...</option>
               {PLAYING_ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
@@ -394,14 +394,14 @@ export function ProfileForm({ athlete }: { athlete: Athlete | null }) {
         </div>
         <div className="form-row">
           <div className="form-group">
-            <label htmlFor="prof-bat" className="form-label">Batting Style</label>
+            <label htmlFor="prof-bat" className="form-label">Batting style</label>
             <select id="prof-bat" className="form-input" value={batStyle} onChange={(e) => setBatStyle(e.target.value)}>
               <option value="">Select...</option>
               {BATTING_STYLES.map((s) => <option key={s} value={s}>{BATTING_STYLE_LABELS[s]}</option>)}
             </select>
           </div>
           <div className="form-group">
-            <label htmlFor="prof-bowl" className="form-label">Bowling Style</label>
+            <label htmlFor="prof-bowl" className="form-label">Bowling style</label>
             <select id="prof-bowl" className="form-input" value={bowlStyle} onChange={(e) => setBowlStyle(e.target.value)}>
               <option value="">Select...</option>
               {BOWLING_STYLES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -410,14 +410,14 @@ export function ProfileForm({ athlete }: { athlete: Athlete | null }) {
         </div>
         <div className="form-row">
           <div className="form-group">
-            <label htmlFor="prof-bat-pos" className="form-label">Preferred Batting Position</label>
+            <label htmlFor="prof-bat-pos" className="form-label">Preferred batting position</label>
             <select id="prof-bat-pos" className="form-input" value={batPosition} onChange={(e) => setBatPosition(e.target.value)}>
               <option value="">Select...</option>
               {BATTING_POSITIONS.map((pos) => <option key={pos} value={pos}>{pos}</option>)}
             </select>
           </div>
           <div className="form-group">
-            <label htmlFor="prof-exp" className="form-label">Playing Level (Self-reported)</label>
+            <label htmlFor="prof-exp" className="form-label">Playing level (self-reported)</label>
             <select id="prof-exp" className="form-input" value={exp} onChange={(e) => setExp(e.target.value)}>
               <option value="">Select...</option>
               {EXPERIENCE_LEVELS.map((eLevel) => <option key={eLevel} value={eLevel}>{eLevel}</option>)}
@@ -426,15 +426,15 @@ export function ProfileForm({ athlete }: { athlete: Athlete | null }) {
         </div>
         <div className="form-row">
           <div className="form-group">
-            <label htmlFor="prof-team" className="form-label">Team or Academy</label>
+            <label htmlFor="prof-team" className="form-label">Team or academy</label>
             <input id="prof-team" className="form-input" value={teamOrAcademy} onChange={(e) => setTeamOrAcademy(e.target.value)} placeholder="Optional" />
           </div>
           <div className="form-group">
-            <label htmlFor="prof-years" className="form-label">Years of Experience</label>
+            <label htmlFor="prof-years" className="form-label">Years of experience</label>
             <input id="prof-years" type="number" step="0.5" min="0" max="80" className="form-input" value={yearsExperience} onChange={(e) => setYearsExperience(e.target.value)} />
           </div>
           <div className="form-group">
-            <label htmlFor="prof-env" className="form-label">Training Environment</label>
+            <label htmlFor="prof-env" className="form-label">Training environment</label>
             <select id="prof-env" className="form-input" value={trainingEnvironment} onChange={(e) => setTrainingEnvironment(e.target.value)}>
               <option value="">Select...</option>
               {TRAINING_ENVIRONMENTS.map((env) => <option key={env} value={env}>{env}</option>)}
@@ -442,7 +442,7 @@ export function ProfileForm({ athlete }: { athlete: Athlete | null }) {
           </div>
         </div>
         <fieldset className="form-group" style={{ marginBottom: 0 }}>
-          <legend className="form-label">Primary Cricket Formats</legend>
+          <legend className="form-label">Primary cricket formats</legend>
           <div className="choice-chip-grid">
             {ONBOARDING_FORMATS.map((fmt) => {
               const selected = primaryFormats.includes(fmt.value);
@@ -463,9 +463,9 @@ export function ProfileForm({ athlete }: { athlete: Athlete | null }) {
       </section>
 
       <section className="form-section" aria-labelledby="prof-context-heading">
-        <h2 id="prof-context-heading" className="form-section-title">Objectives &amp; Training Context</h2>
+        <h2 id="prof-context-heading" className="form-section-title">Objectives &amp; training context</h2>
         <fieldset className="form-group">
-          <legend className="form-label">Development Priorities</legend>
+          <legend className="form-label">Development priorities</legend>
           <div className="choice-chip-grid">
             {DEVELOPMENT_PRIORITIES.map((priority) => {
               const selected = developmentPriorities.includes(priority.value);
@@ -485,21 +485,21 @@ export function ProfileForm({ athlete }: { athlete: Athlete | null }) {
         </fieldset>
         <div className="form-row">
           <div className="form-group">
-            <label htmlFor="prof-cricket-freq" className="form-label">Cricket Sessions / Week</label>
+            <label htmlFor="prof-cricket-freq" className="form-label">Cricket sessions / week</label>
             <input id="prof-cricket-freq" type="number" min="0" max="21" className="form-input" value={cricketSessionsPerWeek} onChange={(e) => setCricketSessionsPerWeek(e.target.value)} />
           </div>
           <div className="form-group">
-            <label htmlFor="prof-phys-freq" className="form-label">Physical Sessions / Week</label>
+            <label htmlFor="prof-phys-freq" className="form-label">Physical sessions / week</label>
             <input id="prof-phys-freq" type="number" min="0" max="21" className="form-input" value={physicalSessionsPerWeek} onChange={(e) => setPhysicalSessionsPerWeek(e.target.value)} />
           </div>
           <div className="form-group">
-            <label htmlFor="prof-sleep-avg" className="form-label">Average Sleep (hrs)</label>
+            <label htmlFor="prof-sleep-avg" className="form-label">Average sleep (hrs)</label>
             <input id="prof-sleep-avg" type="number" step="0.5" min="1" max="20" className="form-input" value={avgSleepHours} onChange={(e) => setAvgSleepHours(e.target.value)} />
           </div>
         </div>
         <div className="form-row">
           <fieldset className="form-group">
-            <legend className="form-label">Preferred Training Days</legend>
+            <legend className="form-label">Preferred training days</legend>
             <div className="choice-chip-grid">
               {WEEKDAYS.map((day) => {
                 const selected = preferredTrainingDays.includes(day);
@@ -518,7 +518,7 @@ export function ProfileForm({ athlete }: { athlete: Athlete | null }) {
             </div>
           </fieldset>
           <div className="form-group">
-            <label htmlFor="prof-avail" className="form-label">Training Availability</label>
+            <label htmlFor="prof-avail" className="form-label">Training availability</label>
             <select id="prof-avail" className="form-input" value={trainingAvailability} onChange={(e) => setTrainingAvailability(e.target.value)}>
               <option value="">Select...</option>
               {TRAINING_AVAILABILITIES.map((a) => <option key={a} value={a}>{a}</option>)}
@@ -526,7 +526,7 @@ export function ProfileForm({ athlete }: { athlete: Athlete | null }) {
           </div>
         </div>
         <div className="form-group" style={{ marginBottom: 0 }}>
-          <label htmlFor="prof-limitation" className="form-label">Voluntary Workload Limitation Note (Optional)</label>
+          <label htmlFor="prof-limitation" className="form-label">Voluntary workload limitation note (optional)</label>
           <textarea
             id="prof-limitation"
             rows={2}

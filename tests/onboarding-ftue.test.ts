@@ -500,8 +500,8 @@ describe('Prompt 35 — Athlete Onboarding & First-Time User Experience', () => 
         React.createElement(ProfileForm, { athlete: athleteRow })
       );
       assert.ok(profileHtml.includes('Kabir Verma'));
-      assert.ok(profileHtml.includes('Preferred Batting Position'));
-      assert.ok(profileHtml.includes('Development Priorities'));
+      assert.ok(profileHtml.includes('Preferred batting position'));
+      assert.ok(profileHtml.includes('Development priorities'));
 
       // 11. Render OnboardingWizard Welcome & Review screens cleanly inside AppRouterContext
       const stubRouter: AppRouterInstance = {

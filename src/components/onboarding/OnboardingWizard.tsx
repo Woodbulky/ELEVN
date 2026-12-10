@@ -620,7 +620,7 @@ export function OnboardingWizard({
         <section className="form-section" aria-label="Step 1 Basic Athlete Profile">
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="ob-name" className="form-label form-label-required">Full Name</label>
+              <label htmlFor="ob-name" className="form-label form-label-required">Full name</label>
               <input
                 id="ob-name"
                 className="form-input"
@@ -633,7 +633,7 @@ export function OnboardingWizard({
               />
             </div>
             <div className="form-group">
-              <label htmlFor="ob-dob" className="form-label form-label-required">Date of Birth</label>
+              <label htmlFor="ob-dob" className="form-label form-label-required">Date of birth</label>
               <input
                 id="ob-dob"
                 type="date"
@@ -714,7 +714,7 @@ export function OnboardingWizard({
       {currentStep === 2 && (
         <section className="form-section" aria-label="Step 2 Sport and Cricket Profile">
           <div className="form-group">
-            <label htmlFor="ob-sport" className="form-label form-label-required">Primary Sport</label>
+            <label htmlFor="ob-sport" className="form-label form-label-required">Primary sport</label>
             <select
               id="ob-sport"
               className="form-input"
@@ -731,7 +731,7 @@ export function OnboardingWizard({
           </div>
 
           <fieldset className="form-group">
-            <legend className="form-label form-label-required">Primary Cricket Role</legend>
+            <legend className="form-label form-label-required">Primary cricket role</legend>
             <div className="choice-chip-grid">
               {ONBOARDING_PLAYING_ROLES.map((r) => (
                 <button
@@ -754,7 +754,7 @@ export function OnboardingWizard({
 
           <div className="form-row">
             <fieldset className="form-group">
-              <legend className="form-label form-label-required">Batting Hand</legend>
+              <legend className="form-label form-label-required">Batting hand</legend>
               <div className="choice-chip-grid">
                 {BATTING_STYLES.map((style) => (
                   <button
@@ -804,7 +804,7 @@ export function OnboardingWizard({
           </div>
 
           <div className="form-group">
-            <label htmlFor="ob-bat-pos" className="form-label">Primary Batting Position</label>
+            <label htmlFor="ob-bat-pos" className="form-label">Primary batting position</label>
             <select
               id="ob-bat-pos"
               className="form-input"
@@ -819,7 +819,7 @@ export function OnboardingWizard({
           </div>
 
           <fieldset className="form-group" style={{ marginBottom: 0 }}>
-            <legend className="form-label form-label-required">Primary Cricket Formats (Select one or more)</legend>
+            <legend className="form-label form-label-required">Primary cricket formats (select one or more)</legend>
             <div className="choice-chip-grid">
               {ONBOARDING_FORMATS.map((fmt) => {
                 const selected = primaryFormats.includes(fmt.value);
@@ -843,7 +843,7 @@ export function OnboardingWizard({
       {currentStep === 3 && (
         <section className="form-section" aria-label="Step 3 Current Athletic Level">
           <fieldset className="form-group">
-            <legend className="form-label form-label-required">Current Playing Level</legend>
+            <legend className="form-label form-label-required">Current playing level</legend>
             <div className="choice-chip-grid">
               {EXPERIENCE_LEVELS.map((lvl) => (
                 <button
@@ -864,7 +864,7 @@ export function OnboardingWizard({
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="ob-team" className="form-label">Current Team or Academy</label>
+              <label htmlFor="ob-team" className="form-label">Current team or academy</label>
               <input
                 id="ob-team"
                 className="form-input"
@@ -874,7 +874,7 @@ export function OnboardingWizard({
               />
             </div>
             <div className="form-group">
-              <label htmlFor="ob-years" className="form-label">Years of Cricket Experience</label>
+              <label htmlFor="ob-years" className="form-label">Years of cricket experience</label>
               <input
                 id="ob-years"
                 type="number"
@@ -891,7 +891,7 @@ export function OnboardingWizard({
           </div>
 
           <fieldset className="form-group" style={{ marginBottom: 0 }}>
-            <legend className="form-label form-label-required">Primary Training Environment</legend>
+            <legend className="form-label form-label-required">Primary training environment</legend>
             <div className="choice-chip-grid">
               {TRAINING_ENVIRONMENTS.map((env) => (
                 <button
@@ -912,7 +912,7 @@ export function OnboardingWizard({
       {currentStep === 4 && (
         <section className="form-section" aria-label="Step 4 Performance Objectives">
           <fieldset className="form-group">
-            <legend className="form-label form-label-required">Main Development Priorities (Select all that apply)</legend>
+            <legend className="form-label form-label-required">Main development priorities (select all that apply)</legend>
             <div className="choice-chip-grid">
               {DEVELOPMENT_PRIORITIES.map((priority) => {
                 const selected = developmentPriorities.includes(priority.value);
@@ -940,7 +940,7 @@ export function OnboardingWizard({
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="ob-goal-title" className="form-label form-label-required">
-                Primary Development Goal
+                Primary development goal
               </label>
               <input
                 id="ob-goal-title"
@@ -957,7 +957,7 @@ export function OnboardingWizard({
               </div>
             </div>
             <div className="form-group">
-              <label htmlFor="ob-goal-date" className="form-label">Target Date (Optional)</label>
+              <label htmlFor="ob-goal-date" className="form-label">Target date (optional)</label>
               <input
                 id="ob-goal-date"
                 type="date"
@@ -970,7 +970,7 @@ export function OnboardingWizard({
           </div>
 
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label htmlFor="ob-goal-summary" className="form-label">What You Want to Achieve</label>
+            <label htmlFor="ob-goal-summary" className="form-label">What you want to achieve</label>
             <textarea
               id="ob-goal-summary"
               rows={3}
@@ -991,7 +991,7 @@ export function OnboardingWizard({
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="ob-cricket-freq" className="form-label">Cricket Sessions / Week</label>
+              <label htmlFor="ob-cricket-freq" className="form-label">Cricket sessions / week</label>
               <input
                 id="ob-cricket-freq"
                 type="number"
@@ -1005,7 +1005,7 @@ export function OnboardingWizard({
               />
             </div>
             <div className="form-group">
-              <label htmlFor="ob-phys-freq" className="form-label">Physical Sessions / Week</label>
+              <label htmlFor="ob-phys-freq" className="form-label">Physical sessions / week</label>
               <input
                 id="ob-phys-freq"
                 type="number"
@@ -1019,7 +1019,7 @@ export function OnboardingWizard({
               />
             </div>
             <div className="form-group">
-              <label htmlFor="ob-sleep-avg" className="form-label">Average Sleep (hrs)</label>
+              <label htmlFor="ob-sleep-avg" className="form-label">Average sleep (hrs)</label>
               <input
                 id="ob-sleep-avg"
                 type="number"
@@ -1036,7 +1036,7 @@ export function OnboardingWizard({
           </div>
 
           <fieldset className="form-group">
-            <legend className="form-label">Preferred Training Days</legend>
+            <legend className="form-label">Preferred training days</legend>
             <div className="choice-chip-grid">
               {WEEKDAYS.map((day) => {
                 const selected = preferredTrainingDays.includes(day);
@@ -1058,7 +1058,7 @@ export function OnboardingWizard({
           </fieldset>
 
           <fieldset className="form-group">
-            <legend className="form-label">Current Training Availability</legend>
+            <legend className="form-label">Current training availability</legend>
             <div className="choice-chip-grid">
               {TRAINING_AVAILABILITIES.map((avail) => (
                 <button
@@ -1078,7 +1078,7 @@ export function OnboardingWizard({
 
           <div className="form-group" style={{ marginBottom: 0 }}>
             <label htmlFor="ob-limitation" className="form-label">
-              Voluntary Workload Limitation Note (Optional)
+              Voluntary workload limitation note (Optional)
             </label>
             <textarea
               id="ob-limitation"

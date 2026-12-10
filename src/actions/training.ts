@@ -23,7 +23,7 @@ export interface TrainingInput {
   durationMinutes: number;
   activityType: string;
   intensity?: string;
-  rpe: number;
+  rpe: number | null;
   notes?: string;
   goalId?: string;
   ballsFaced?: number;

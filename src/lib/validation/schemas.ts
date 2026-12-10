@@ -351,10 +351,10 @@ export const matchInputSchema = z
     ),
     matchOvers: z.number().int('Match overs must be an integer').min(1).max(100).nullable().optional(),
     notes: z.string().trim().max(4000).optional(),
-    energyRating: z.number().int().min(1).max(10).optional(),
-    fatigueRating: z.number().int().min(1).max(10).optional(),
-    confidenceRating: z.number().int().min(1).max(10).optional(),
-    matchIntensity: z.number().int().min(1).max(10).optional(),
+    energyRating: z.number().int().min(1).max(10).nullable().optional(),
+    fatigueRating: z.number().int().min(1).max(10).nullable().optional(),
+    confidenceRating: z.number().int().min(1).max(10).nullable().optional(),
+    matchIntensity: z.number().int().min(1).max(10).nullable().optional(),
     batting: battingInputSchema.optional(),
     bowling: bowlingInputSchema.optional(),
     fielding: fieldingInputSchema.optional(),
@@ -472,7 +472,10 @@ export const trainingInputSchema = z
       .number()
       .int('RPE must be an integer between 1 and 10')
       .min(1, 'RPE must be at least 1')
-      .max(10, 'RPE cannot exceed 10'),
+      .max(10, 'RPE cannot exceed 10')
+      // null = session deliberately left unrated (AUD-04). Unrated sessions
+      // count toward duration and Missing RPE, never as 0 AU.
+      .nullable(),
     notes: z.string().trim().max(4000).optional(),
     ballsFaced: z.number().int().min(0).max(2000).optional(),
     oversBowled: z.number().finite().optional(),
@@ -484,8 +487,8 @@ export const trainingInputSchema = z
     expectedUpdatedAt: z.string().trim().max(64).optional(),
   })
   .superRefine((t, ctx) => {
-    const load = t.durationMinutes * t.rpe;
-    if (!Number.isFinite(load) || load < 1 || load > 6000) {
+    const load = t.rpe == null ? null : t.durationMinutes * t.rpe;
+    if (load != null && (!Number.isFinite(load) || load < 1 || load > 6000)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['durationMinutes'],

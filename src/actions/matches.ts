@@ -31,10 +31,10 @@ export interface MatchInput {
   pitchType?: string;
   matchOvers?: number | null;
   notes?: string;
-  energyRating?: number;
-  fatigueRating?: number;
-  confidenceRating?: number;
-  matchIntensity?: number;
+  energyRating?: number | null;
+  fatigueRating?: number | null;
+  confidenceRating?: number | null;
+  matchIntensity?: number | null;
   batting?: {
     runs: number;
     balls: number;

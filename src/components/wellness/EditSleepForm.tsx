@@ -150,7 +150,7 @@ export default function EditSleepPage({
           </div>
         </div>
         <div className="form-group">
-          <label htmlFor="edit-sleep-quality" className="form-label">Sleep Quality — {qualityLabels[quality]}</label>
+          <label htmlFor="edit-sleep-quality" className="form-label">Sleep quality — {qualityLabels[quality]}</label>
           <div className="slider-input">
             <span className="text-xs text-tertiary">Poor</span>
             <input id="edit-sleep-quality" type="range" min="1" max="5" aria-valuetext={`${quality} out of 5 (${qualityLabels[quality]})`} value={quality} onChange={e => setQuality(Number(e.target.value))} />
@@ -164,7 +164,7 @@ export default function EditSleepPage({
             <input id="edit-sleep-bedtime" type="time" className="form-input" value={bedtime} onChange={e => setBedtime(e.target.value)} />
           </div>
           <div className="form-group">
-            <label htmlFor="edit-sleep-waketime" className="form-label">Wake Time</label>
+            <label htmlFor="edit-sleep-waketime" className="form-label">Wake time</label>
             <input id="edit-sleep-waketime" type="time" className="form-input" value={wakeTime} onChange={e => setWakeTime(e.target.value)} />
           </div>
         </div>

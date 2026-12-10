@@ -325,7 +325,7 @@ export function NewWellnessClient({
       {/* Sleep */}
       {activeTab === 'sleep' && (
         <div id="panel-sleep" role="tabpanel" aria-labelledby="tab-sleep" className="form-section animate-fade-in">
-          <h2 className="form-section-title">Sleep Record</h2>
+          <h2 className="form-section-title">Sleep record</h2>
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="sleep-date" className="form-label form-label-required">Date</label>
@@ -338,7 +338,7 @@ export function NewWellnessClient({
             </div>
           </div>
           <div className="form-group">
-            <label htmlFor="sleep-quality" className="form-label">Sleep Quality</label>
+            <label htmlFor="sleep-quality" className="form-label">Sleep quality</label>
             <div className="slider-input">
               <span className="text-xs text-tertiary">Very Poor</span>
               <input id="sleep-quality" type="range" min="1" max="5" aria-valuetext={`${sleepQuality} out of 5 (${qualityLabels[sleepQuality]})`} value={sleepQuality} onChange={e => setSleepQuality(Number(e.target.value))} />
@@ -352,7 +352,7 @@ export function NewWellnessClient({
               <input id="sleep-bedtime" type="time" className="form-input" value={bedtime} onChange={e => setBedtime(e.target.value)} />
             </div>
             <div className="form-group">
-              <label htmlFor="sleep-waketime" className="form-label">Wake Time</label>
+              <label htmlFor="sleep-waketime" className="form-label">Wake time</label>
               <input id="sleep-waketime" type="time" className="form-input" value={wakeTime} onChange={e => setWakeTime(e.target.value)} />
             </div>
           </div>
@@ -410,7 +410,7 @@ export function NewWellnessClient({
       {/* Nutrition */}
       {activeTab === 'nutrition' && (
         <div id="panel-nutrition" role="tabpanel" aria-labelledby="tab-nutrition" className="form-section animate-fade-in">
-          <h2 className="form-section-title">Nutrition Record</h2>
+          <h2 className="form-section-title">Nutrition record</h2>
           <div className="form-group">
             <label htmlFor="nut-date" className="form-label form-label-required">Date</label>
             <input id="nut-date" type="date" required aria-required="true" className="form-input" value={nutDate} onChange={e => setNutDate(e.target.value)} />

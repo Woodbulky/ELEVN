@@ -86,11 +86,12 @@ export default function MatchForm({ existing, returnTo }: Props) {
   const [stumpings, setStumpings] = useState(f?.stumpings ?? 0);
   const [fieldingErrors, setFieldingErrors] = useState(f?.errors ?? 0);
 
-  // Experience — pre-filled
-  const [energy, setEnergy] = useState(m?.energyRating ?? 5);
-  const [fatigue, setFatigue] = useState(m?.fatigueRating ?? 5);
-  const [confidence, setConfidence] = useState(m?.confidenceRating ?? 5);
-  const [matchIntensity, setMatchIntensity] = useState(m?.matchIntensity ?? 5);
+  // Experience — optional self-ratings. Untouched ratings stay unrated (null)
+  // rather than silently saving a mid-scale value (AUD-02).
+  const [energy, setEnergy] = useState<number | null>(m?.energyRating ?? null);
+  const [fatigue, setFatigue] = useState<number | null>(m?.fatigueRating ?? null);
+  const [confidence, setConfidence] = useState<number | null>(m?.confidenceRating ?? null);
+  const [matchIntensity, setMatchIntensity] = useState<number | null>(m?.matchIntensity ?? null);
 
   const initialSnapshot = useMemo(
     () =>
@@ -123,10 +124,10 @@ export default function MatchForm({ existing, returnTo }: Props) {
         runOuts: f?.runOuts ?? 0,
         stumpings: f?.stumpings ?? 0,
         fieldingErrors: f?.errors ?? 0,
-        energy: m?.energyRating ?? 5,
-        fatigue: m?.fatigueRating ?? 5,
-        confidence: m?.confidenceRating ?? 5,
-        matchIntensity: m?.matchIntensity ?? 5,
+        energy: m?.energyRating ?? null,
+        fatigue: m?.fatigueRating ?? null,
+        confidence: m?.confidenceRating ?? null,
+        matchIntensity: m?.matchIntensity ?? null,
       }),
     [m, b, bw, f, defaultDate]
   );
@@ -318,7 +319,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
   }
 
   const tabs = [
-    { id: 'match' as const, label: 'Match Info' },
+    { id: 'match' as const, label: 'Match details' },
     { id: 'batting' as const, label: 'Batting' },
     { id: 'bowling' as const, label: 'Bowling' },
     { id: 'fielding' as const, label: 'Fielding' },
@@ -346,10 +347,10 @@ export default function MatchForm({ existing, returnTo }: Props) {
           <Breadcrumbs
             items={[
               { label: returnLabel, href: cancelHref },
-              { label: isEdit ? `Edit vs ${m?.opponent || 'Match'}` : 'Log Match' },
+              { label: isEdit ? `Edit vs ${m?.opponent || 'Match'}` : 'Log match' },
             ]}
           />
-          <h1 className="page-title">{isEdit ? 'Edit Match' : 'Log Match'}</h1>
+          <h1 className="page-title">{isEdit ? 'Edit match' : 'Log match'}</h1>
           <p className="page-subtitle mono-num">
             {isEdit
               ? `vs ${m?.opponent ?? 'Unknown'} · ${m?.date ?? ''}`
@@ -416,7 +417,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
 
             <div className="form-row">
               <div className="form-group">
-                <label htmlFor="match-date" className="form-label form-label-required">Match Date</label>
+                <label htmlFor="match-date" className="form-label form-label-required">Match date</label>
                 <input
                   id="match-date"
                   type="date"
@@ -449,7 +450,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
 
             <div className="form-row">
               <div className="form-group">
-                <label htmlFor="match-own-team" className="form-label form-label-required">Your Team</label>
+                <label htmlFor="match-own-team" className="form-label form-label-required">Your team</label>
                 <input
                   id="match-own-team"
                   required
@@ -464,7 +465,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
                 {validationErrors.ownTeamName && <div id="err-match-own-team" role="alert" className="form-error">{validationErrors.ownTeamName}</div>}
               </div>
               <div className="form-group">
-                <label htmlFor="match-opponent" className="form-label form-label-required">Opponent Team</label>
+                <label htmlFor="match-opponent" className="form-label form-label-required">Opponent</label>
                 <input
                   id="match-opponent"
                   required
@@ -536,7 +537,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
               {format === 'TEST' && <div className="form-hint" style={{ marginTop: 'var(--space-2)' }}>Test Match — no overs limit</div>}
               {CUSTOM_OVERS_FORMATS.includes(format as MatchFormat) && (
                 <div className="form-group" style={{ marginTop: 'var(--space-4)', maxWidth: '220px' }}>
-                  <label htmlFor="match-overs" className="form-label form-label-required">Number of Overs</label>
+                  <label htmlFor="match-overs" className="form-label form-label-required">Number of overs</label>
                   <input
                     id="match-overs"
                     type="number"
@@ -559,7 +560,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
 
             <div className="form-row">
               <fieldset className="form-group" aria-describedby={validationErrors.ballType ? 'err-match-ball' : undefined}>
-                <legend className="form-label form-label-required">Ball Type</legend>
+                <legend className="form-label form-label-required">Ball type</legend>
                 <div className="mi-chip-group" role="group" aria-label="Ball type">
                   {BALL_TYPES.map(b => (
                     <button
@@ -593,7 +594,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
                 )}
               </fieldset>
               <fieldset className="form-group" aria-describedby={validationErrors.matchEnvironment ? 'err-match-env' : undefined}>
-                <legend className="form-label form-label-required">Match Environment</legend>
+                <legend className="form-label form-label-required">Match environment</legend>
                 <div className="mi-chip-group" role="group" aria-label="Match environment">
                   {MATCH_ENVIRONMENTS.map(e => (
                     <button
@@ -612,7 +613,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
             </div>
 
             <fieldset className="form-group" aria-describedby={validationErrors.pitchType ? 'err-match-pitch' : undefined}>
-              <legend className="form-label form-label-required">Pitch Type</legend>
+              <legend className="form-label form-label-required">Pitch type</legend>
               <div className="mi-chip-group" role="group" aria-label="Pitch type">
                 {PITCH_TYPES.map(p => (
                   <button
@@ -635,14 +636,14 @@ export default function MatchForm({ existing, returnTo }: Props) {
       {/* ── BATTING ── */}
       {activeTab === 'batting' && (
         <div id="match-panel-batting" role="tabpanel" aria-labelledby="match-tab-batting" className="form-section animate-fade-in">
-          <h2 className="form-section-title">Batting Performance</h2>
+          <h2 className="form-section-title">Batting</h2>
           <div className="card-glass" style={{ padding: 'var(--space-4)', marginBottom: 'var(--space-5)', textAlign: 'center' }}>
-            <div className="metric-label">Strike Rate</div>
+            <div className="metric-label">Strike rate</div>
             <div className="metric-value mono-num">{strikeRate}</div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="bat-runs" className="form-label">Runs Scored</label>
+              <label htmlFor="bat-runs" className="form-label">Runs scored</label>
               <input
                 id="bat-runs"
                 type="number"
@@ -656,7 +657,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
               {validationErrors.runs && <div id="err-bat-runs" role="alert" className="form-error">{validationErrors.runs}</div>}
             </div>
             <div className="form-group">
-              <label htmlFor="bat-balls" className="form-label">Balls Faced</label>
+              <label htmlFor="bat-balls" className="form-label">Balls faced</label>
               <input
                 id="bat-balls"
                 type="number"
@@ -682,7 +683,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="bat-pos" className="form-label">Batting Position</label>
+              <label htmlFor="bat-pos" className="form-label">Batting position</label>
               <select id="bat-pos" className="form-input" value={battingPosition} onChange={e => setBattingPosition(Number(e.target.value))}>
                 <option value={0}>Select...</option>
                 {[1,2,3,4,5,6,7,8,9,10,11].map(n => <option key={n} value={n}>#{n}</option>)}
@@ -701,7 +702,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
       {/* ── BOWLING ── */}
       {activeTab === 'bowling' && (
         <div id="match-panel-bowling" role="tabpanel" aria-labelledby="match-tab-bowling" className="form-section animate-fade-in">
-          <h2 className="form-section-title">Bowling Performance</h2>
+          <h2 className="form-section-title">Bowling</h2>
           <div className="card-glass" style={{ padding: 'var(--space-4)', marginBottom: 'var(--space-5)', textAlign: 'center' }}>
             <div className="metric-label">Economy</div>
             <div className="metric-value mono-num">{economy}</div>
@@ -723,7 +724,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
               <div id="bowl-overs-hint" className="form-hint">Valid cricket overs: 0.1 to 0.5 then 1.0 (not 0.6, 1.6)</div>
             </div>
             <div className="form-group">
-              <label htmlFor="bowl-runs" className="form-label">Runs Conceded</label>
+              <label htmlFor="bowl-runs" className="form-label">Runs conceded</label>
               <input id="bowl-runs" type="number" className="form-input" min="0" value={runsConceded} onChange={e => setRunsConceded(Math.max(0, Number(e.target.value)))} />
             </div>
           </div>
@@ -754,7 +755,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
               <input id="bowl-wides" type="number" className="form-input" min="0" value={wides} onChange={e => setWides(Math.max(0, Number(e.target.value)))} />
             </div>
             <div className="form-group">
-              <label htmlFor="bowl-no-balls" className="form-label">No Balls</label>
+              <label htmlFor="bowl-no-balls" className="form-label">No-balls</label>
               <input id="bowl-no-balls" type="number" className="form-input" min="0" value={noBalls} onChange={e => setNoBalls(Math.max(0, Number(e.target.value)))} />
             </div>
           </div>
@@ -764,7 +765,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
       {/* ── FIELDING ── */}
       {activeTab === 'fielding' && (
         <div id="match-panel-fielding" role="tabpanel" aria-labelledby="match-tab-fielding" className="form-section animate-fade-in">
-          <h2 className="form-section-title">Fielding Performance</h2>
+          <h2 className="form-section-title">Fielding</h2>
           {validationErrors.fielding && <div id="err-fld-combined" role="alert" className="form-error" style={{ marginBottom: 'var(--space-3)' }}>{validationErrors.fielding}</div>}
           <div className="form-row">
             <div className="form-group">
@@ -772,7 +773,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
               <input id="fld-catches" type="number" className="form-input" min="0" value={catches} onChange={e => setCatches(Math.max(0, Number(e.target.value)))} />
             </div>
             <div className="form-group">
-              <label htmlFor="fld-run-outs" className="form-label">Run Outs</label>
+              <label htmlFor="fld-run-outs" className="form-label">Run-outs</label>
               <input id="fld-run-outs" type="number" className="form-input" min="0" value={runOuts} onChange={e => setRunOuts(Math.max(0, Number(e.target.value)))} />
             </div>
           </div>
@@ -793,15 +794,30 @@ export default function MatchForm({ existing, returnTo }: Props) {
       {/* ── EXPERIENCE ── */}
       {activeTab === 'experience' && (
         <div id="match-panel-experience" role="tabpanel" aria-labelledby="match-tab-experience" className="form-section animate-fade-in">
-          <h2 className="form-section-title">Match Experience</h2>
+          <h2 className="form-section-title">How the match felt</h2>
+          <p className="form-hint" id="exp-ratings-hint">
+            Optional. Each rating stays &ldquo;Not rated&rdquo; until you move its slider, so ELEVN never records a value you did not choose.
+          </p>
           {[
-            { id: 'exp-energy', label: 'Energy Level', value: energy, setter: setEnergy, low: 'Low', high: 'High' },
-            { id: 'exp-fatigue', label: 'Fatigue Level', value: fatigue, setter: setFatigue, low: 'None', high: 'Extreme' },
+            { id: 'exp-energy', label: 'Energy', value: energy, setter: setEnergy, low: 'Low', high: 'High' },
+            { id: 'exp-fatigue', label: 'Fatigue', value: fatigue, setter: setFatigue, low: 'None', high: 'Extreme' },
             { id: 'exp-confidence', label: 'Confidence', value: confidence, setter: setConfidence, low: 'Low', high: 'High' },
-            { id: 'exp-intensity', label: 'Match Intensity', value: matchIntensity, setter: setMatchIntensity, low: 'Easy', high: 'Intense' },
+            { id: 'exp-intensity', label: 'Match intensity', value: matchIntensity, setter: setMatchIntensity, low: 'Easy', high: 'Intense' },
           ].map(item => (
             <div className="form-group" key={item.id}>
-              <label htmlFor={item.id} className="form-label">{item.label}</label>
+              <div className="cluster" style={{ justifyContent: 'space-between' }}>
+                <label htmlFor={item.id} className="form-label">{item.label}</label>
+                {item.value != null && (
+                  <button
+                    type="button"
+                    className="btn-link text-xs"
+                    onClick={() => item.setter(null)}
+                    aria-label={`Clear ${item.label.toLowerCase()} rating`}
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
               <div className="slider-input">
                 <span className="text-xs text-tertiary">{item.low}</span>
                 <input
@@ -809,11 +825,14 @@ export default function MatchForm({ existing, returnTo }: Props) {
                   type="range"
                   min="1"
                   max="10"
-                  aria-valuetext={`${item.value} out of 10`}
-                  value={item.value}
+                  aria-describedby="exp-ratings-hint"
+                  aria-valuetext={item.value == null ? 'Not rated' : `${item.value} out of 10`}
+                  data-unset={item.value == null ? 'true' : undefined}
+                  value={item.value ?? 5}
                   onChange={e => item.setter(Number(e.target.value))}
+                  onClick={e => { if (item.value == null) item.setter(Number((e.target as HTMLInputElement).value)); }}
                 />
-                <span className="slider-value mono-num">{item.value}</span>
+                <span className="slider-value tabular-nums">{item.value == null ? 'Not rated' : item.value}</span>
                 <span className="text-xs text-tertiary">{item.high}</span>
               </div>
             </div>
@@ -833,7 +852,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
           Cancel
         </button>
         <button type="button" className="btn btn-primary btn-lg" onClick={handleSubmit} disabled={loading} aria-busy={loading}>
-          {loading ? 'Saving...' : isEdit ? 'Save Changes' : 'Save Match'}
+          {loading ? 'Saving…' : isEdit ? 'Save changes' : 'Save match'}
         </button>
       </div>
     </div>

@@ -1438,3 +1438,6 @@ a.row-item:hover, .row-item-link:hover { background: var(--surface-card-hover); 
   .record-bars figcaption { flex-direction: column; align-items: flex-start; gap: 4px; align-self: start; }
   .record-bars ol { margin-top: 0; }
 }
+
+/* Unrated slider state (AUD-02 / AUD-04): readable "Not rated" label */
+.slider-input input[type="range"][data-unset="true"] ~ .slider-value { min-width: 72px; font-size: var(--text-sm); font-weight: 500; color: var(--text-tertiary); }
