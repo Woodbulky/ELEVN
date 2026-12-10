@@ -3,6 +3,7 @@
 import { humanizeCodes, labelForUnit } from '@/lib/display-labels';
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
+import { formatDate } from '@/lib/format';
 import type {
   LongitudinalAthleteState,
   LongitudinalSnapshotSummary,
@@ -171,38 +172,35 @@ export function AthleteDevelopmentPanel({
     <section
       id="athlete-development"
       aria-labelledby="athlete-development-heading"
-      style={{ marginTop: 'var(--space-8)', paddingTop: 'var(--space-6)', borderTop: '1px solid var(--border-subtle)', scrollMarginTop: '84px' }}
+      style={{ scrollMarginTop: '84px' }}
     >
-      <div className="card-header" style={{ alignItems: 'flex-start', marginBottom: 'var(--space-4)' }}>
-        <div style={{ minWidth: 0, flex: '1 1 280px' }}>
-          <div className="page-header-eyebrow">
-            Longitudinal Athlete Model · {state.dataClass} · {state.reconstructionMode.replaceAll('_', ' ')} ({state.effectiveAt})
-          </div>
-          <h2 id="athlete-development-heading" style={{ fontSize: 'var(--text-xl)', fontWeight: 800, color: 'var(--text-primary)' }}>
-            Athlete Development &amp; Trajectory Intelligence
+      <div className="cluster" style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 'var(--space-4)' }}>
+        <div style={{ minWidth: 0, flex: '1 1 320px' }}>
+          <h2 id="athlete-development-heading" className="sr-only">
+            How you are developing
           </h2>
-          <p className="page-subtitle" style={{ marginTop: 'var(--space-1)' }}>
-            Evidence-backed longitudinal tracking across independent dimensions — never reduced to synthetic overall athlete scores, career forecasts, or causal claims.
+          <p className="text-sm text-secondary" style={{ margin: 0 }}>
+            Each area is tracked separately — never combined into an overall score, a career forecast or a claim about cause.
+            <span className="text-xs" style={{ display: 'block', marginTop: 4 }}>
+              {state.dataClass === 'DEMO' ? 'Demo data' : 'Your data'} · as of {formatDate(state.effectiveAt)}
+            </span>
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
-          <Link href="/performance?view=relationships" className="btn btn-secondary btn-sm">
-            Relationship Explorer
+        <div className="cluster">
+          <Link href="/performance?view=relationships" className="btn btn-ghost btn-sm">
+            Relationships
           </Link>
-          <Link href="/performance?view=reports&range=90" className="btn btn-secondary btn-sm">
-            Quarterly Report (90d)
-          </Link>
-          <Link href="/timeline" className="btn btn-secondary btn-sm">
-            Unified Timeline
+          <Link href="/performance?view=reports&range=90" className="btn btn-ghost btn-sm">
+            90-day report
           </Link>
           <button
             type="button"
-            className="btn btn-primary btn-sm"
+            className="btn btn-secondary btn-sm"
             onClick={handleCaptureSnapshot}
             disabled={isPending}
           >
-            {isPending ? 'Updating…' : 'Capture Snapshot'}
+            {isPending ? 'Saving…' : 'Save snapshot'}
           </button>
         </div>
       </div>
@@ -210,15 +208,8 @@ export function AthleteDevelopmentPanel({
       {statusMessage && (
         <div
           role="status"
-          className="card"
-          style={{
-            padding: 'var(--space-3) var(--space-4)',
-            marginBottom: 'var(--space-4)',
-            borderColor: 'var(--color-success)',
-            background: 'var(--color-success-soft)',
-            fontSize: 'var(--text-xs)',
-            fontWeight: 600,
-          }}
+          className="alert alert-success"
+          style={{ marginBottom: 'var(--space-4)' }}
         >
           {statusMessage}
         </div>
@@ -226,15 +217,8 @@ export function AthleteDevelopmentPanel({
       {errorMessage && (
         <div
           role="alert"
-          className="card"
-          style={{
-            padding: 'var(--space-3) var(--space-4)',
-            marginBottom: 'var(--space-4)',
-            borderColor: 'var(--color-danger)',
-            background: 'var(--color-danger-soft)',
-            fontSize: 'var(--text-xs)',
-            fontWeight: 600,
-          }}
+          className="alert alert-danger"
+          style={{ marginBottom: 'var(--space-4)' }}
         >
           {errorMessage}
         </div>
@@ -244,7 +228,7 @@ export function AthleteDevelopmentPanel({
       <div className="card" style={{ marginBottom: 'var(--space-5)' }}>
         <div className="card-header" style={{ marginBottom: 'var(--space-3)' }}>
           <div>
-            <div className="card-title">Multi-Timescale Observation Window</div>
+            <div className="card-title">Time window</div>
             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginTop: 2 }}>
               {activeWindow.label}: {activeWindow.startDate} to {activeWindow.endDate} ({activeWindow.calendarDays} days)
             </div>
@@ -275,7 +259,7 @@ export function AthleteDevelopmentPanel({
             </div>
           </div>
           <div className="stat-card" style={{ padding: 'var(--space-3)' }}>
-            <div className="card-title">Training Sessions</div>
+            <div className="card-title">Training sessions</div>
             <div style={{ fontSize: 'var(--text-xl)', fontWeight: 800, color: 'var(--text-primary)' }}>
               {activeWindow.contributingTrainingSessions}
             </div>
@@ -284,7 +268,7 @@ export function AthleteDevelopmentPanel({
             </div>
           </div>
           <div className="stat-card" style={{ padding: 'var(--space-3)' }}>
-            <div className="card-title">Recovery &amp; Sleep</div>
+            <div className="card-title">Recovery and sleep</div>
             <div style={{ fontSize: 'var(--text-xl)', fontWeight: 800, color: 'var(--text-primary)' }}>
               {activeWindow.contributingSleepLogs} / {activeWindow.contributingRecoveryLogs}
             </div>
@@ -293,7 +277,7 @@ export function AthleteDevelopmentPanel({
             </div>
           </div>
           <div className="stat-card" style={{ padding: 'var(--space-3)' }}>
-            <div className="card-title">Nutrition Logs</div>
+            <div className="card-title">Nutrition</div>
             <div style={{ fontSize: 'var(--text-xl)', fontWeight: 800, color: 'var(--text-primary)' }}>
               {activeWindow.contributingNutritionLogs}
             </div>
@@ -303,19 +287,19 @@ export function AthleteDevelopmentPanel({
 
         {activeWindow.missingDataLimitations.length > 0 && (
           <div style={{ marginTop: 'var(--space-3)', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
-            <strong>Window Limitations:</strong> {activeWindow.missingDataLimitations.join(' · ')}
+            <strong>Limits of this window:</strong> {activeWindow.missingDataLimitations.join(' · ')}
           </div>
         )}
       </div>
 
       {/* Navigation Tabs */}
-      <div className="tabs" role="tablist" aria-label="Longitudinal Athlete Model Sections">
+      <div className="tabs" role="tablist" aria-label="Athlete development sections">
         {[
-          { id: 'overview', label: 'Identity & Trajectories' },
-          { id: 'trajectories', label: 'Metrics & Baseline Evolution' },
-          { id: 'strengths_goals', label: 'Strengths & Goal Alignment' },
-          { id: 'phases_pbs', label: 'Phases & Personal Bests' },
-          { id: 'coverage', label: 'Coverage & Snapshots' },
+          { id: 'overview', label: 'Overview' },
+          { id: 'trajectories', label: 'Measures over time' },
+          { id: 'strengths_goals', label: 'Strengths and goals' },
+          { id: 'phases_pbs', label: 'Phases and personal bests' },
+          { id: 'coverage', label: 'Data coverage' },
         ].map((t) => (
           <button
             key={t.id}
@@ -336,7 +320,7 @@ export function AthleteDevelopmentPanel({
           <div className="card">
             <div className="card-header">
               <div>
-                <div className="card-title">Dimension A · Athlete Identity &amp; Role Context</div>
+                <div className="card-title">Your role and how you play</div>
                 <div style={{ fontSize: 'var(--text-md)', fontWeight: 700, marginTop: 4 }}>
                   Declared: {state.roleEvolution.declared.playingRole || 'Not specified'}
                 </div>
@@ -355,14 +339,14 @@ export function AthleteDevelopmentPanel({
               }}
             >
               <div className="card" style={{ padding: 'var(--space-3)' }}>
-                <div className="card-title" style={{ marginBottom: 6 }}>Athlete-Declared Profile</div>
+                <div className="card-title" style={{ marginBottom: 6 }}>What you told ELEVN</div>
                 <p><strong>Batting Style:</strong> {state.roleEvolution.declared.battingStyle || 'Not set'}</p>
                 <p><strong>Bowling Style:</strong> {state.roleEvolution.declared.bowlingStyle || 'Not set'}</p>
                 <p><strong>Preferred Position:</strong> {state.roleEvolution.declared.preferredBattingPosition || 'Not set'}</p>
                 <p><strong>Priorities:</strong> {state.roleEvolution.declared.developmentPriorities.join(', ') || 'None specified'}</p>
               </div>
               <div className="card" style={{ padding: 'var(--space-3)' }}>
-                <div className="card-title" style={{ marginBottom: 6 }}>Analytically Inferred Participation</div>
+                <div className="card-title" style={{ marginBottom: 6 }}>What your records show</div>
                 <p>{state.roleEvolution.inferredParticipationSummary}</p>
                 {state.identity.dominantCricketContextLabel && (
                   <p style={{ marginTop: 6 }}>
@@ -424,7 +408,7 @@ export function AthleteDevelopmentPanel({
         <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
           <div className="card">
             <div className="card-header">
-              <div className="card-title">Cricket &amp; Physical Longitudinal Metric Snapshots (Context-Isolated)</div>
+              <div className="card-title">Key measures over time, by match conditions</div>
             </div>
             {[...state.cricketMetrics, ...state.physicalMetrics].length === 0 ? (
               <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
@@ -480,7 +464,7 @@ export function AthleteDevelopmentPanel({
 
           <div className="card">
             <div className="card-header">
-              <div className="card-title">Personal Baseline Evolution Across Time Epochs</div>
+              <div className="card-title">How your usual levels have changed</div>
             </div>
             {state.baselineEvolution.length === 0 ? (
               <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
@@ -534,7 +518,7 @@ export function AthleteDevelopmentPanel({
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-4)' }}>
             <div className="card">
               <div className="card-header">
-                <div className="card-title">Demonstrated Strengths (Personal History)</div>
+                <div className="card-title">Strengths in your own history</div>
               </div>
               {state.strengths.length === 0 ? (
                 <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
@@ -560,7 +544,7 @@ export function AthleteDevelopmentPanel({
 
             <div className="card">
               <div className="card-header">
-                <div className="card-title">Development Opportunities</div>
+                <div className="card-title">Areas to develop</div>
               </div>
               {state.developmentOpportunities.length === 0 ? (
                 <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
@@ -588,7 +572,7 @@ export function AthleteDevelopmentPanel({
           <div className="card">
             <div className="card-header">
               <div>
-                <div className="card-title">Goal Alignment Intelligence (Athlete Review Required — Never Auto-Modified)</div>
+                <div className="card-title">How your goals line up (ELEVN never changes your goals)</div>
                 <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginTop: 2 }}>
                   {state.goalsSummary.priorityAlignmentOverview}
                 </div>
@@ -635,7 +619,7 @@ export function AthleteDevelopmentPanel({
 
           <div className="card">
             <div className="card-header">
-              <div className="card-title">Training Distribution &amp; Recovery Completeness ({state.skillAndTrainingProfile.windowLabel})</div>
+              <div className="card-title">Training mix and recovery records ({state.skillAndTrainingProfile.windowLabel})</div>
             </div>
             <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginBottom: 'var(--space-3)' }}>
               {state.skillAndTrainingProfile.priorityEvolutionNote} · {state.skillAndTrainingProfile.consistencyNote}
@@ -675,7 +659,7 @@ export function AthleteDevelopmentPanel({
         <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
           <div className="card">
             <div className="card-header">
-              <div className="card-title">Eligible Personal Bests &amp; Verified Milestones</div>
+              <div className="card-title">Personal bests and milestones</div>
             </div>
             {state.personalBests.length === 0 ? (
               <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
@@ -703,7 +687,7 @@ export function AthleteDevelopmentPanel({
 
           <div className="card">
             <div className="card-header">
-              <div className="card-title">Detected Development Phases &amp; Athlete Context Notes</div>
+              <div className="card-title">Phases in your development</div>
             </div>
             <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
               {state.developmentPhases.map((phase) => (
@@ -749,7 +733,7 @@ export function AthleteDevelopmentPanel({
         <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
           <div className="card">
             <div className="card-header">
-              <div className="card-title">Analytical Capability Coverage (Not Athlete Ability Ratings)</div>
+              <div className="card-title">What ELEVN can analyse with your data (not ability ratings)</div>
             </div>
             <div className="report-table-wrap">
               <table className="report-table">
@@ -792,7 +776,7 @@ export function AthleteDevelopmentPanel({
 
           <div className="card">
             <div className="card-header">
-              <div className="card-title">As-Known Historical Snapshots vs Retrospective Reconstructions</div>
+              <div className="card-title">Saved snapshots and reconstructions</div>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"

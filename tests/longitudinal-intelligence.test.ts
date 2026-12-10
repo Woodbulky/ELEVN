@@ -996,8 +996,8 @@ describe('Prompt 42 — Longitudinal Athlete Modelling & Development Intelligenc
           initialSnapshots: [],
         })
       );
-      assert.ok(panelHtml.includes('Athlete Development &amp; Trajectory Intelligence'));
-      assert.ok(panelHtml.includes('Capture Snapshot'));
+      assert.ok(panelHtml.includes('How you are developing'));
+      assert.ok(panelHtml.includes('Save snapshot'));
       assert.ok(!panelHtml.includes('overallAthleteScore'));
 
       const timelineHtml = renderToStaticMarkup(

@@ -1,4 +1,6 @@
-import { labelForCode } from '@/lib/display-labels';
+import { humanizeCodes } from '@/lib/display-labels';
+import { PageHeader, SectionHeader } from '@/components/ui/PageHeader';
+import { toSentenceCase } from '@/lib/format';
 import { getGoalsWithProgress } from '@/actions/goals';
 import { getEnvironmentState } from '@/actions/environment';
 import { GoalsWorkspace } from '@/components/goals/GoalsWorkspace';
@@ -13,7 +15,7 @@ import Link from 'next/link';
 import type { GoalGroup } from '@/types';
 
 export const metadata = {
-  title: 'Goals & Development — ELEVN',
+  title: 'Goals — ELEVN',
   description:
     'Manage structured cricket, athletic, recovery, nutrition, and long-term development goals backed by verified performance evidence.',
 };
@@ -36,6 +38,7 @@ export default async function GoalsPage({
   const sp = searchParams ? await searchParams : {};
   const rawGroup = pickFirstSearchParam(sp.group).toLowerCase();
   const initialGroup = (VALID_GOAL_GROUPS.has(rawGroup) ? rawGroup : 'all') as 'all' | GoalGroup;
+  const view = pickFirstSearchParam(sp.view).toLowerCase() === 'development' ? 'development' : 'goals';
 
   const [goalsResult, envState] = await Promise.all([
     getGoalsWithProgress(),
@@ -47,7 +50,6 @@ export default async function GoalsPage({
   let goalDecisionPriorities: Array<{
     title: string;
     goalTitle: string | null;
-    eligibility: string;
     priorityTier: string;
     action: string;
   }> = [];
@@ -82,7 +84,6 @@ export default async function GoalsPage({
           .map(d => ({
             title: d.opportunity.title,
             goalTitle: d.opportunity.relatedGoalTitle,
-            eligibility: d.metadata.eligibilityStatus,
             priorityTier: d.metadata.priorityTier,
             action: d.opportunity.suggestedAction,
           }));
@@ -105,84 +106,91 @@ export default async function GoalsPage({
   if (!goalsResult.success) {
     return (
       <PageErrorCard
-        title="Goals & Development"
+        title="Goals"
         message={goalsResult.error || 'Failed to load goals.'}
         category={goalsResult.category}
         backHref="/"
-        backLabel="Return to Dashboard"
+        backLabel="Back to overview"
       />
+    );
+  }
+
+  if (view === 'development') {
+    return (
+      <div className="animate-fade-in">
+        <PageHeader
+          title="Athlete development"
+          description="How each part of your game and fitness has changed over time, measured against your own history."
+          actions={
+            <Link href="/goals" className="btn btn-secondary">
+              Your goals
+            </Link>
+          }
+        />
+        {longitudinalState ? (
+          <AthleteDevelopmentPanel initialState={longitudinalState} initialSnapshots={longitudinalSnapshots} />
+        ) : (
+          <div className="empty-state">
+            <div className="empty-state-title">Development view isn’t available right now</div>
+            <div className="empty-state-description">
+              ELEVN couldn’t build your development picture from the current records. Log more matches, training or wellness entries and try again.
+            </div>
+          </div>
+        )}
+      </div>
     );
   }
 
   return (
     <div className="animate-fade-in">
-      <div className="page-header">
-        <div>
-          <div className="page-header-eyebrow">Athlete Development Management</div>
-          <h1 className="page-title">Goals &amp; Development Hub</h1>
-          <p className="page-subtitle">
-            Structured performance goals, progress history, training &amp; match links, and Intelligence diagnostics in {envState.mode.toUpperCase()} mode.
-          </p>
-        </div>
-      </div>
-
-      <GoalsWorkspace
-        initialGoals={goalsResult.data}
-        initialGroup={initialGroup}
-        baseRoute="/goals"
+      <PageHeader
+        title="Goals"
+        description={`Targets you set, measured against your own records${envState.mode === 'demo' ? ' (demo data)' : ''}. Progress is only shown when it can be measured.`}
       />
 
-      {goalDecisionPriorities.length > 0 && (
-        <section className="card" aria-label="Goal-aligned decision priorities" style={{ marginBottom: 'var(--space-6)' }}>
-          <div className="card-header">
-            <div>
-              <div className="eyebrow">Decision Support Alignment</div>
-              <h2 className="card-title">Active Goal-Linked Recommendations</h2>
-            </div>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-              {outcomeSummary && outcomeSummary.totalTracked > 0 && (
-                <Link href="/insights#outcomes-learning" className="badge badge-blue">
-                  Outcome Reviews: {outcomeSummary.implementedCount}/{outcomeSummary.totalTracked} implemented · {outcomeSummary.favourableObservedCount} favourable
-                </Link>
-              )}
-              <Link href="/insights" className="btn btn-secondary btn-sm">
-                Open Decision Workspace →
-              </Link>
-            </div>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {goalDecisionPriorities.map((item, idx) => (
-              <div
-                key={idx}
-                style={{
-                  padding: '10px 12px',
-                  borderRadius: '6px',
-                  background: 'var(--surface-base)',
-                  border: '1px solid var(--border-subtle)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '4px',
-                }}
-              >
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-                  <span className="badge badge-blue">{item.priorityTier.toUpperCase()}</span>
-                  <span className="badge badge-white">{labelForCode(item.eligibility)}</span>
-                  {item.goalTitle && <span className="badge badge-green">Goal: {item.goalTitle}</span>}
-                </div>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>{item.title}</div>
-                <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{item.action}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      <div className="stack-6">
+        <GoalsWorkspace initialGoals={goalsResult.data} initialGroup={initialGroup} baseRoute="/goals" />
 
-      {longitudinalState && (
-        <AthleteDevelopmentPanel
-          initialState={longitudinalState}
-          initialSnapshots={longitudinalSnapshots}
-        />
-      )}
+        {goalDecisionPriorities.length > 0 && (
+          <section aria-labelledby="goal-priorities-heading">
+            <SectionHeader
+              id="goal-priorities-heading"
+              title="Suggestions linked to your goals"
+              description="Next steps from Intelligence that relate to one of your goals."
+              action={
+                <Link href="/insights" className="section-link">
+                  All priorities →
+                </Link>
+              }
+            />
+            <div className="row-list">
+              {goalDecisionPriorities.map((item, idx) => (
+                <div key={idx} className="row-item">
+                  <div className="row-main">
+                    <div className="row-title">{item.title}</div>
+                    <div className="row-meta">{humanizeCodes(item.action)}</div>
+                    <div className="row-meta">
+                      {toSentenceCase(item.priorityTier)} priority
+                      {item.goalTitle ? ` · Goal: ${item.goalTitle}` : ''}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {outcomeSummary && outcomeSummary.totalTracked > 0 && (
+              <p className="text-xs text-secondary" style={{ marginTop: 'var(--space-2)' }}>
+                Followed-up suggestions: {outcomeSummary.implementedCount} of {outcomeSummary.totalTracked} acted on, {outcomeSummary.favourableObservedCount} followed by a favourable change (an observation, not proof of cause).{' '}
+                <Link href="/insights#outcomes-learning" className="section-link">Review outcomes</Link>
+              </p>
+            )}
+          </section>
+        )}
+
+        <div className="surface-muted cluster" style={{ justifyContent: 'space-between' }}>
+          <span className="text-sm text-secondary">See how each area of your game has changed over time.</span>
+          <Link href="/goals?view=development" className="btn btn-secondary btn-sm">Athlete development →</Link>
+        </div>
+      </div>
     </div>
   );
 }

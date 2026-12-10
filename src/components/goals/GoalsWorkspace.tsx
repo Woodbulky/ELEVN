@@ -16,6 +16,9 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { checkBrowserOfflineNow, useOnlineStatus } from '@/components/pwa/PwaProvider';
 import { OfflineFormNotice } from '@/components/pwa/OfflineFormNotice';
 import type { GoalEvaluationDTO } from '@/services/goals';
+import { GoalProgressBar, goalStatusLabel, goalStatusTone } from '@/components/goals/GoalProgressBar';
+import { SectionHeader } from '@/components/ui/PageHeader';
+import { formatDate, formatShortDate, toSentenceCase } from '@/lib/format';
 import {
   BALL_TYPES,
   GOAL_CATEGORY_DEFINITIONS,
@@ -26,34 +29,22 @@ import {
   type GoalCategory,
   type GoalGroup,
   type GoalPriority,
-  type GoalProgressStatus,
   type GoalStatus,
   type ImprovementDirection,
 } from '@/types';
 
-const PROGRESS_BADGE_MAP: Record<GoalProgressStatus, { label: string; cls: string }> = {
-  not_started: { label: 'Not Started', cls: 'badge-gray' },
-  in_progress: { label: 'In Progress', cls: 'badge-blue' },
-  on_track: { label: 'On Track', cls: 'badge-green' },
-  needs_attention: { label: 'At Risk', cls: 'badge-yellow' },
-  insufficient_data: { label: 'Insufficient Data', cls: 'badge-gray' },
-  achieved: { label: 'Completed', cls: 'badge-green' },
-  paused: { label: 'Paused', cls: 'badge-gray' },
-  abandoned: { label: 'Abandoned', cls: 'badge-red' },
-};
-
 const PRIORITY_META: Record<GoalPriority, { label: string; cls: string }> = {
-  high: { label: 'High Priority', cls: 'goal-priority-high' },
-  medium: { label: 'Medium Priority', cls: 'goal-priority-medium' },
-  low: { label: 'Low Priority', cls: 'goal-priority-low' },
+  high: { label: 'High priority', cls: 'goal-priority-high' },
+  medium: { label: 'Medium priority', cls: 'goal-priority-medium' },
+  low: { label: 'Low priority', cls: 'goal-priority-low' },
 };
 
 const GROUP_FILTERS: Array<{ value: 'all' | GoalGroup; label: string }> = [
-  { value: 'all', label: 'All Goals' },
-  { value: 'cricket', label: 'Cricket Performance' },
-  { value: 'athletic', label: 'Athletic Development' },
-  { value: 'recovery_lifestyle', label: 'Recovery & Nutrition' },
-  { value: 'general_development', label: 'General Development' },
+  { value: 'all', label: 'All' },
+  { value: 'cricket', label: 'Cricket' },
+  { value: 'athletic', label: 'Athletic' },
+  { value: 'recovery_lifestyle', label: 'Recovery & nutrition' },
+  { value: 'general_development', label: 'General' },
 ];
 
 export function GoalsWorkspace({
@@ -341,7 +332,7 @@ export function GoalsWorkspace({
         setGoals(prev => prev.map(g => (g.id === goalId ? res.data : g)));
         setBanner({
           kind: 'ok',
-          text: `Goal status updated to "${nextStatus === 'achieved' ? 'Completed' : nextStatus}".`,
+          text: `Goal marked as ${nextStatus === 'achieved' ? 'achieved' : nextStatus}.`,
         });
       } else {
         setBanner({ kind: 'err', text: formatActionFailure(res, 'Failed to update goal status.') });
@@ -386,7 +377,6 @@ export function GoalsWorkspace({
   ).length;
 
   function renderGoalCard(g: GoalEvaluationDTO) {
-    const pBadge = PROGRESS_BADGE_MAP[g.progressStatus] ?? PROGRESS_BADGE_MAP.not_started;
     const priorityInfo = PRIORITY_META[g.priority ?? 'medium'] ?? PRIORITY_META.medium;
     const isNumericGoal = g.isNumeric ?? true;
     const historyItems = g.progressHistory ?? [];
@@ -394,278 +384,160 @@ export function GoalsWorkspace({
     const relatedMatches = g.relatedMatches ?? { totalCount: 0, explicitlyLinkedCount: 0, recentMatches: [] };
     const isBusy = busyGoalId === g.id;
     const detailHref = withReturnTo(`/goals/${g.id}`, baseRoute);
+    const contextBits = [
+      g.categoryLabel,
+      g.cricketContext.format ? labelForCode(g.cricketContext.format) : null,
+      g.cricketContext.ballType ? toSentenceCase(g.cricketContext.ballType) : null,
+    ].filter(Boolean);
+    const valueOf = (v: number | null) => (v != null ? `${v} ${labelForUnit(g.unit)}`.trim() : '—');
 
     return (
-      <article
-        key={g.id}
-        className="card"
-        style={{
-          padding: 'var(--space-5)',
-          borderLeft: `3px solid ${
-            g.progressStatus === 'achieved' || g.progressStatus === 'on_track'
-              ? 'var(--color-success)'
-              : g.progressStatus === 'needs_attention'
-                ? 'var(--color-warning)'
-                : 'var(--border-default)'
-          }`,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            gap: '12px',
-            flexWrap: 'wrap',
-            marginBottom: '12px',
-          }}
-        >
-          <div style={{ minWidth: 0, flex: '1 1 260px' }}>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '6px' }}>
-              <span className={`badge ${pBadge.cls}`}>{pBadge.label}</span>
-              <span className={`badge ${priorityInfo.cls}`}>{priorityInfo.label}</span>
-              <span className="badge badge-purple">{g.categoryLabel}</span>
-              <span className="badge badge-gray">{isNumericGoal ? 'Metric Target' : 'Qualitative Milestone'}</span>
-              {g.cricketContext.format && (
-                <span className="badge badge-gray">{labelForCode(g.cricketContext.format)}</span>
-              )}
-              {g.cricketContext.ballType && (
-                <span className="badge badge-gray">{g.cricketContext.ballType}</span>
-              )}
-            </div>
-            <h4 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>
-              <Link href={detailHref} style={{ color: 'var(--text-primary)', textDecoration: 'none' }}>
+      <article key={g.id} className="goal-card" aria-labelledby={`goal-${g.id}-title`}>
+        <div className="cluster" style={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--space-3)' }}>
+          <div className="stack-1" style={{ minWidth: 0, flex: '1 1 280px' }}>
+            <h3 id={`goal-${g.id}-title`} style={{ margin: 0, fontSize: 'var(--text-md)', fontWeight: 600 }}>
+              <Link href={detailHref} style={{ color: 'var(--text-primary)' }}>
                 {g.title}
               </Link>
-            </h4>
-            {g.description && (
-              <p className="text-sm text-secondary" style={{ margin: '4px 0 0 0' }}>
-                {humanizeCodes(g.description)}
+            </h3>
+            <div className="cluster text-sm text-secondary" style={{ gap: 'var(--space-1) var(--space-3)' }}>
+              <span className={`status ${goalStatusTone(g.progressStatus)}`}>{goalStatusLabel(g.progressStatus)}</span>
+              {g.goalStatus === 'paused' && g.progressStatus !== 'paused' && <span className="status">Paused</span>}
+              <span>{priorityInfo.label}</span>
+              <span>{contextBits.join(' · ')}</span>
+              <span>{g.targetDate ? `Target ${formatDate(g.targetDate)}` : 'No target date'}</span>
+            </div>
+          </div>
+          <Link href={detailHref} className="btn btn-secondary btn-sm">
+            Open goal
+          </Link>
+        </div>
+
+        <div style={{ marginTop: 'var(--space-4)', maxWidth: '760px' }}>
+          {isNumericGoal ? (
+            <GoalProgressBar goal={g} compact />
+          ) : (
+            <p className="text-sm text-secondary" style={{ margin: 0 }}>
+              Milestone goal · {historyItems.length} check-in{historyItems.length === 1 ? '' : 's'} · {g.trainingCompleted.sessionsCount} linked session{g.trainingCompleted.sessionsCount === 1 ? '' : 's'}
+            </p>
+          )}
+        </div>
+
+        {g.suggestedAdjustment && (
+          <p className="text-sm" style={{ margin: 'var(--space-3) 0 0', lineHeight: 1.55, maxWidth: '72ch' }}>
+            <span className="text-secondary">Next: </span>
+            {humanizeCodes(g.suggestedAdjustment)}
+          </p>
+        )}
+
+        <details className="disclosure" style={{ marginTop: 'var(--space-3)' }}>
+          <summary>Details</summary>
+          <div className="disclosure-body stack-3">
+            <dl className="kv-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+              <div>
+                <dt>Baseline before start</dt>
+                <dd>{isNumericGoal ? (g.baselineValue != null ? valueOf(g.baselineValue) : 'Not available') : 'Milestone-based'}</dd>
+              </div>
+              <div>
+                <dt>Latest measured</dt>
+                <dd>{isNumericGoal ? (g.currentValue != null ? valueOf(g.currentValue) : 'Awaiting records') : `${historyItems.length} check-in(s)`}</dd>
+              </div>
+              <div>
+                <dt>Target{g.targetMetric ? ` (${labelForCode(g.targetMetric)})` : ''}</dt>
+                <dd>{isNumericGoal && g.targetValue != null ? valueOf(g.targetValue) : 'Qualitative goal'}</dd>
+              </div>
+              <div>
+                <dt>Observations</dt>
+                <dd>{g.verifiedSampleCount}</dd>
+              </div>
+              <div>
+                <dt>Training sessions</dt>
+                <dd>
+                  {g.trainingCompleted.sessionsCount}{' '}
+                  <span className="text-xs text-secondary">({g.trainingCompleted.explicitlyLinkedCount} linked · {g.trainingCompleted.totalMinutes} min)</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Related matches</dt>
+                <dd>
+                  {relatedMatches.totalCount} <span className="text-xs text-secondary">({relatedMatches.explicitlyLinkedCount} linked)</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Consistency</dt>
+                <dd>
+                  {g.consistency.weeklyConsistencyPct != null
+                    ? `${g.consistency.weeklyConsistencyPct}% (${g.consistency.activeWeeksCount}/${g.consistency.weeksElapsed} weeks)`
+                    : `${g.consistency.activeWeeksCount} active week(s)`}
+                </dd>
+              </div>
+              <div>
+                <dt>Started</dt>
+                <dd>{formatDate(g.startDate)}</dd>
+              </div>
+            </dl>
+
+            {g.progressBasisReason && <p className="text-xs text-secondary" style={{ margin: 0 }}>{g.progressBasisReason}</p>}
+
+            {diagnostics.length > 0 && (
+              <ul className="stack-1 text-sm" style={{ margin: 0, paddingLeft: 'var(--space-5)' }}>
+                {diagnostics.map((diag) => (
+                  <li key={diag.code}>
+                    <span className={diag.severity === 'positive' ? 'text-success' : diag.severity === 'warning' ? 'text-warning' : ''} style={{ fontWeight: 550 }}>
+                      {toSentenceCase(diag.label)}
+                    </span>
+                    {diag.summary ? <span className="text-secondary"> — {humanizeCodes(diag.summary)}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {g.progressOverTime.length > 0 && (
+              <p className="text-xs text-secondary tabular-nums" style={{ margin: 0 }}>
+                Recent points: {g.progressOverTime.slice(-3).map((p) => `${formatShortDate(p.date)}: ${p.value}`).join(' · ')}
               </p>
             )}
-            <div style={{ marginTop: '6px', fontSize: '11px', color: 'var(--text-tertiary)' }}>
-              Source: <strong>{g.dataSourceLabel || 'Athlete performance logs'}</strong>
-            </div>
-          </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
-            <div className="text-xs text-tertiary" style={{ fontFamily: 'var(--font-mono)', textAlign: 'right' }}>
-              <div>Start: {g.startDate}</div>
-              <div>Target: {g.targetDate || 'Open horizon'}</div>
-              {g.lastProgressAt && <div>Last update: {g.lastProgressAt}</div>}
-            </div>
-            <Link href={detailHref} className="btn btn-secondary btn-sm">
-              View &amp; Manage →
-            </Link>
-          </div>
-        </div>
+            <p className={`text-xs ${g.achievementCheck.eligible ? 'text-success' : 'text-secondary'}`} style={{ margin: 0 }}>
+              {humanizeCodes(g.achievementCheck.reason)}
+            </p>
+            <p className="text-xs text-secondary" style={{ margin: 0 }}>
+              Source: {g.dataSourceLabel || 'Your performance records'}
+              {g.lastProgressAt ? ` · last update ${formatDate(g.lastProgressAt)}` : ''}
+            </p>
 
-        {/* Baseline -> Verified Current -> Target -> Progress Indicator */}
-        <div className="goals-metric-grid">
-          <div style={{ background: 'var(--surface-overlay)', padding: '10px 12px', borderRadius: '6px' }}>
-            <div style={{ fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-tertiary)' }}>
-              Baseline Before Start
-            </div>
-            <div style={{ fontSize: '16px', fontWeight: 800, fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
-              {isNumericGoal
-                ? g.baselineValue != null
-                  ? `${g.baselineValue} ${labelForUnit(g.unit)}`
-                  : 'Not available'
-                : 'Milestone-based'}
-            </div>
-          </div>
-
-          <div style={{ background: 'var(--surface-overlay)', padding: '10px 12px', borderRadius: '6px' }}>
-            <div style={{ fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-tertiary)' }}>
-              Latest Measured
-            </div>
-            <div style={{ fontSize: '16px', fontWeight: 800, fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
-              {isNumericGoal
-                ? g.currentValue != null
-                  ? `${g.currentValue} ${labelForUnit(g.unit)}`
-                  : 'Awaiting logs'
-                : `${historyItems.length} check-in(s)`}
-            </div>
-            <div style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>
-              {isNumericGoal ? `n=${g.verifiedSampleCount} observation(s)` : `${g.trainingCompleted.sessionsCount} linked session(s)`}
-            </div>
-          </div>
-
-          <div style={{ background: 'var(--surface-overlay)', padding: '10px 12px', borderRadius: '6px' }}>
-            <div style={{ fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-tertiary)' }}>
-              Target ({labelForCode(g.targetMetric)})
-            </div>
-            <div style={{ fontSize: '16px', fontWeight: 800, fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
-              {isNumericGoal && g.targetValue != null ? `${g.targetValue} ${labelForUnit(g.unit)}` : 'Qualitative goal'}
-            </div>
-            {g.remainingDifference != null && (
-              <div style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>
-                Remaining delta: {g.remainingDifference >= 0 ? `+${g.remainingDifference}` : g.remainingDifference} {labelForUnit(g.unit)}
-              </div>
-            )}
-          </div>
-
-          <div style={{ background: 'var(--surface-overlay)', padding: '10px 12px', borderRadius: '6px' }}>
-            <div style={{ fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-tertiary)' }}>
-              Progress Indicator
-            </div>
-            <div style={{ fontSize: '16px', fontWeight: 800, fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
-              {g.measurableBasis && g.progressPercent != null ? `${g.progressPercent}%` : 'No % basis'}
-            </div>
-            <div style={{ fontSize: '10px', color: 'var(--text-tertiary)', lineHeight: 1.3 }}>
-              {g.measurableBasis ? g.performanceChanges.directionLabel : isNumericGoal ? 'Unmeasured delta' : 'Checkpoints tracked'}
+            <div className="cluster">
+              <Link href={detailHref} className="btn btn-ghost btn-sm">
+                Progress history ({historyItems.length})
+              </Link>
+              {g.goalStatus !== 'achieved' && (
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  className={`btn btn-sm ${g.achievementCheck.eligible ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => handleStatusChange(g.id, 'achieved')}
+                >
+                  Mark achieved
+                </button>
+              )}
+              {g.goalStatus !== 'active' && (
+                <button type="button" disabled={isBusy} className="btn btn-secondary btn-sm" onClick={() => handleStatusChange(g.id, 'active')}>
+                  Reactivate
+                </button>
+              )}
+              {g.goalStatus === 'active' && (
+                <button type="button" disabled={isBusy} className="btn btn-ghost btn-sm" onClick={() => handleStatusChange(g.id, 'paused')}>
+                  Pause
+                </button>
+              )}
+              {g.goalStatus !== 'abandoned' && (
+                <button type="button" disabled={isBusy} className="btn btn-ghost btn-sm" onClick={() => setPendingAbandonGoal(g)}>
+                  Abandon
+                </button>
+              )}
             </div>
           </div>
-        </div>
-
-        {/* Progress Bar ONLY when measurableBasis strictly holds */}
-        {g.measurableBasis && g.progressPercent != null ? (
-          <div style={{ marginBottom: '12px' }}>
-            <div
-              role="progressbar"
-              aria-label={`${g.title} progress`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(Math.max(0, Math.min(100, g.progressPercent)))}
-              style={{ height: '6px', width: '100%', background: 'var(--surface-overlay)', borderRadius: '4px', overflow: 'hidden' }}
-            >
-              <div
-                style={{
-                  height: '100%',
-                  width: `${Math.max(0, Math.min(100, g.progressPercent))}%`,
-                  background: g.progressStatus === 'needs_attention' ? 'var(--color-warning)' : 'var(--color-success)',
-                }}
-              />
-            </div>
-            <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '4px' }}>
-              {g.progressBasisReason}
-            </div>
-          </div>
-        ) : (
-          <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginBottom: '12px', fontStyle: 'italic' }}>
-            {g.progressBasisReason}
-          </div>
-        )}
-
-        {/* Intelligence Diagnostics Chips when present */}
-        {diagnostics.length > 0 && (
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
-            {diagnostics.map(diag => (
-              <span
-                key={diag.code}
-                className={`badge ${
-                  diag.severity === 'positive'
-                    ? 'badge-green'
-                    : diag.severity === 'warning'
-                      ? 'badge-yellow'
-                      : 'badge-gray'
-                }`}
-                title={humanizeCodes(diag.summary)}
-              >
-                {diag.label}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Training, Match Links & Guidance */}
-        <div className="grid-2" style={{ gap: '12px', marginBottom: '12px' }}>
-          <div style={{ padding: '12px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)', borderRadius: '6px', fontSize: '12px' }}>
-            <div style={{ fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-tertiary)', marginBottom: '6px' }}>
-              Activity &amp; Match Linkage
-            </div>
-            <div>
-              Training sessions: <strong>{g.trainingCompleted.sessionsCount}</strong> ({g.trainingCompleted.explicitlyLinkedCount} explicitly linked · {g.trainingCompleted.totalMinutes} min)
-            </div>
-            <div>
-              Related matches: <strong>{relatedMatches.totalCount}</strong> ({relatedMatches.explicitlyLinkedCount} explicitly linked)
-            </div>
-            <div>
-              Consistency:{' '}
-              <strong>
-                {g.consistency.weeklyConsistencyPct != null
-                  ? `${g.consistency.weeklyConsistencyPct}% (${g.consistency.activeWeeksCount}/${g.consistency.weeksElapsed} weeks)`
-                  : `${g.consistency.activeWeeksCount} active week(s)`}
-              </strong>
-            </div>
-          </div>
-
-          <div style={{ padding: '12px', background: 'var(--surface-base)', border: '1px solid var(--border-subtle)', borderRadius: '6px', fontSize: '12px' }}>
-            <div style={{ fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-tertiary)', marginBottom: '6px' }}>
-              Evidence &amp; Intelligence Summary
-            </div>
-            <div style={{ color: 'var(--text-primary)', fontWeight: 500, fontSize: '12px', lineHeight: 1.45 }}>
-              {g.suggestedAdjustment}
-            </div>
-            {g.progressOverTime.length > 0 && (
-              <div style={{ marginTop: '6px', fontSize: '11px', color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>
-                Recent points: {g.progressOverTime.slice(-3).map(p => `${p.date.slice(5)}: ${p.value}`).join(' · ')}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Status Actions + Detail Link */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '8px',
-            flexWrap: 'wrap',
-            borderTop: '1px solid var(--border-subtle)',
-            paddingTop: '10px',
-          }}
-        >
-          <div style={{ fontSize: '11px', color: g.achievementCheck.eligible ? 'var(--color-success)' : 'var(--text-tertiary)' }}>
-            {humanizeCodes(g.achievementCheck.reason)}
-          </div>
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-            <Link href={detailHref} className="btn btn-ghost btn-sm">
-              Progress History ({historyItems.length})
-            </Link>
-            {g.goalStatus !== 'achieved' && (
-              <button
-                type="button"
-                disabled={isBusy}
-                className="btn btn-primary btn-sm"
-                onClick={() => handleStatusChange(g.id, 'achieved')}
-              >
-                Mark Completed
-              </button>
-            )}
-            {g.goalStatus !== 'active' && (
-              <button
-                type="button"
-                disabled={isBusy}
-                className="btn btn-secondary btn-sm"
-                onClick={() => handleStatusChange(g.id, 'active')}
-              >
-                Reactivate
-              </button>
-            )}
-            {g.goalStatus === 'active' && (
-              <button
-                type="button"
-                disabled={isBusy}
-                className="btn btn-ghost btn-sm"
-                onClick={() => handleStatusChange(g.id, 'paused')}
-              >
-                Pause
-              </button>
-            )}
-            {g.goalStatus !== 'abandoned' && (
-              <button
-                type="button"
-                disabled={isBusy}
-                className="btn btn-ghost btn-sm"
-                onClick={() => setPendingAbandonGoal(g)}
-              >
-                Abandon
-              </button>
-            )}
-          </div>
-        </div>
+        </details>
       </article>
     );
   }
@@ -673,77 +545,52 @@ export function GoalsWorkspace({
   return (
     <div style={{ marginTop: baseRoute === '/profile' ? 'var(--space-8)' : 0 }}>
       {/* Header Bar */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '12px',
-          flexWrap: 'wrap',
-          borderTop: baseRoute === '/profile' ? '1px solid var(--border-subtle)' : 'none',
-          paddingTop: baseRoute === '/profile' ? 'var(--space-6)' : 0,
-          marginBottom: 'var(--space-4)',
-        }}
-      >
-        <div>
-          <h2 className="card-title" style={{ margin: 0 }}>
-            Development Goals &amp; Verified Progress
-          </h2>
-          <p className="text-sm text-secondary" style={{ marginTop: '4px', marginBottom: 0 }}>
-            Turn ambitions into measurable targets or qualitative milestones evaluated directly against your logged performance, training, and recovery data.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {baseRoute === '/profile' && (
-            <Link href="/goals" className="btn btn-secondary btn-sm">
-              Open Dedicated Goals Hub →
-            </Link>
-          )}
-          <button type="button" className="btn btn-primary btn-sm" onClick={handleToggleForm}>
-            {showForm ? 'Cancel' : '+ Create Goal'}
-          </button>
+      <div className="cluster" style={{ justifyContent: 'space-between', marginBottom: 'var(--space-4)' }}>
+        <div className="metric-strip" aria-label="Goals summary metrics" style={{ flex: '1 1 520px' }}>
+          <div className="metric">
+            <div className="metric-label">Active goals</div>
+            <div className="metric-value">{activeCount}</div>
+          </div>
+          <div className="metric">
+            <div className="metric-label">On track</div>
+            <div className="metric-value">{onTrackCount}</div>
+          </div>
+          <div className="metric">
+            <div className="metric-label">Need attention</div>
+            <div className="metric-value">{riskOrDeadlineCount}</div>
+            <div className="metric-meta">Stalled, moving away or due soon</div>
+          </div>
+          <div className="metric">
+            <div className="metric-label">Achieved</div>
+            <div className="metric-value">{completedCount}</div>
+          </div>
         </div>
       </div>
 
-      {/* Overview KPI Strip */}
-      <div className="goals-overview-grid" aria-label="Goals summary metrics">
-        <div className="card" style={{ padding: 'var(--space-4)' }}>
-          <div className="metric-label">Active Goals</div>
-          <div className="metric-value mono-num">{activeCount}</div>
-          <div className="text-xs text-tertiary">Currently tracked targets</div>
+      <div className="toolbar" style={{ justifyContent: 'space-between' }}>
+        <div className="segmented" role="group" aria-label="Filter goals by area">
+          {GROUP_FILTERS.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              aria-pressed={filterGroup === f.value}
+              onClick={() => selectGroupFilter(f.value)}
+            >
+              {f.label}
+            </button>
+          ))}
         </div>
-        <div className="card" style={{ padding: 'var(--space-4)' }}>
-          <div className="metric-label">On Track</div>
-          <div className="metric-value mono-num" style={{ color: 'var(--color-success)' }}>{onTrackCount}</div>
-          <div className="text-xs text-tertiary">Meeting verified pace</div>
-        </div>
-        <div className="card" style={{ padding: 'var(--space-4)' }}>
-          <div className="metric-label">Completed</div>
-          <div className="metric-value mono-num">{completedCount}</div>
-          <div className="text-xs text-tertiary">Verified milestones achieved</div>
-        </div>
-        <div className="card" style={{ padding: 'var(--space-4)' }}>
-          <div className="metric-label">Attention / Deadlines</div>
-          <div className="metric-value mono-num" style={{ color: riskOrDeadlineCount > 0 ? 'var(--color-warning)' : undefined }}>
-            {riskOrDeadlineCount}
-          </div>
-          <div className="text-xs text-tertiary">Stagnant, declining, or due soon</div>
-        </div>
+        <button type="button" className={`btn btn-sm ${showForm ? 'btn-secondary' : 'btn-primary'}`} onClick={handleToggleForm}>
+          {showForm ? 'Cancel new goal' : '+ New goal'}
+        </button>
       </div>
 
       {banner && (
         <div
           role={banner.kind === 'err' ? 'alert' : 'status'}
           aria-live="polite"
-          style={{
-            marginBottom: 'var(--space-4)',
-            padding: '10px 14px',
-            borderRadius: 'var(--radius-md)',
-            fontSize: '13px',
-            border: `1px solid ${banner.kind === 'ok' ? 'var(--color-success)' : 'var(--color-danger)'}`,
-            background: banner.kind === 'ok' ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
-            color: banner.kind === 'ok' ? 'var(--color-success)' : 'var(--color-danger)',
-          }}
+          className={`alert ${banner.kind === 'ok' ? 'alert-success' : 'alert-danger'}`}
+          style={{ marginBottom: 'var(--space-4)' }}
         >
           {banner.text}
         </div>
@@ -1084,56 +931,34 @@ export function GoalsWorkspace({
         </form>
       )}
 
-      {/* Domain Group Filter Bar */}
-      <div className="filter-bar" style={{ marginBottom: 'var(--space-4)' }}>
-        {GROUP_FILTERS.map(f => (
-          <button
-            key={f.value}
-            type="button"
-            className={`btn btn-sm ${filterGroup === f.value ? 'btn-primary' : 'btn-ghost'}`}
-            onClick={() => selectGroupFilter(f.value)}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Active & Paused Goals */}
+      {/* Goals list */}
       {visibleGoals.length === 0 ? (
-        <div className="card" style={{ textAlign: 'center', padding: 'var(--space-8)' }}>
-          <div style={{ fontWeight: 600, marginBottom: '6px' }}>No goals found in this category</div>
-          <p className="text-sm text-secondary" style={{ marginBottom: '12px' }}>
-            Create a measurable or qualitative development goal connected to Cricket, Athletic Development, Recovery &amp; Nutrition, or Long-Term Progression.
-          </p>
+        <div className="empty-state">
+          <div className="empty-state-title">No goals in this area yet</div>
+          <div className="empty-state-description">
+            Set a measurable target (for example a strike rate in T20 leather matches) or a milestone you want to reach.
+          </div>
           <button type="button" className="btn btn-primary btn-sm" onClick={() => setShowForm(true)}>
-            Create Your First Goal
+            Create a goal
           </button>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-          <section aria-label="Active and paused development goals">
-            <h3 className="text-sm" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-tertiary)', marginBottom: 'var(--space-3)' }}>
-              Active &amp; Paused Goals ({activeOrPausedGoals.length})
-            </h3>
+        <div className="stack-6">
+          <section aria-labelledby="goals-active-heading">
+            <SectionHeader id="goals-active-heading" title={`Active and paused (${activeOrPausedGoals.length})`} />
             {activeOrPausedGoals.length === 0 ? (
-              <div className="card" style={{ padding: 'var(--space-5)', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                No active goals right now in this filter. Create a new goal or reactivate a past goal below.
+              <div className="surface-muted text-sm text-secondary">
+                No active goals in this area. Create one, or reactivate a past goal below.
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                {activeOrPausedGoals.map(renderGoalCard)}
-              </div>
+              <div className="card" style={{ padding: 0 }}>{activeOrPausedGoals.map(renderGoalCard)}</div>
             )}
           </section>
 
           {completedOrPastGoals.length > 0 && (
-            <section aria-label="Completed and archived development goals">
-              <h3 className="text-sm" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-tertiary)', marginBottom: 'var(--space-3)' }}>
-                Completed &amp; Past Goals ({completedOrPastGoals.length})
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                {completedOrPastGoals.map(renderGoalCard)}
-              </div>
+            <section aria-labelledby="goals-past-heading">
+              <SectionHeader id="goals-past-heading" title={`Achieved and abandoned (${completedOrPastGoals.length})`} />
+              <div className="card" style={{ padding: 0 }}>{completedOrPastGoals.map(renderGoalCard)}</div>
             </section>
           )}
         </div>
@@ -1144,11 +969,11 @@ export function GoalsWorkspace({
         title="Abandon development goal?"
         description={
           pendingAbandonGoal
-            ? `Mark "${pendingAbandonGoal.title}" as abandoned? Existing training and match telemetry remain intact and you can reactivate this goal later.`
+            ? `Mark "${pendingAbandonGoal.title}" as abandoned? Your training and match records stay as they are and you can reactivate this goal later.`
             : ''
         }
-        confirmLabel="Abandon Goal"
-        cancelLabel="Keep Active"
+        confirmLabel="Abandon goal"
+        cancelLabel="Keep active"
         confirmTone="danger"
         busy={busyGoalId === pendingAbandonGoal?.id}
         onCancel={() => setPendingAbandonGoal(null)}

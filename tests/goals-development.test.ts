@@ -721,8 +721,8 @@ describe('Prompt 36 — Athlete Goals and Development Management', () => {
       React.createElement(GoalsWorkspace, { initialGoals: [goal], baseRoute: '/goals' })
     );
     assert.ok(workspaceHtml.includes('SSR Render Batting Goal'));
-    assert.ok(workspaceHtml.includes('Active Goals'));
-    assert.ok(workspaceHtml.includes('High Priority'));
+    assert.ok(workspaceHtml.includes('Active goals'));
+    assert.ok(workspaceHtml.includes('High priority'));
 
     const detail = getGoalDetailForScope({
       goalId: goal.id,
