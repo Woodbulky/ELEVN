@@ -397,7 +397,7 @@ describe('ELEVN Design System Tokens, Accessibility & Restraint Audit', () => {
         ],
       }),
     );
-    assert.ok(matchCardHtml.includes('flex-wrap:wrap'));
+    assert.ok(matchCardHtml.includes('data-table-responsive'), 'Match list collapses to stacked rows on narrow screens');
     assert.ok(!AuthCardForm.toString().includes('userScalable'));
   });
 });

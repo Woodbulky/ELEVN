@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import { ACTIVITY_TYPES } from '@/types';
 import { EditIcon, TrainingIcon } from '@/components/ui/Icons';
 import { buildUrlWithParams, withReturnTo } from '@/lib/navigation/safe-return';
+import { formatDate, toSentenceCase } from '@/lib/format';
 
 export interface TrainingSessionView {
   id: string;
@@ -19,7 +20,7 @@ export interface TrainingSessionView {
 }
 
 const DOMAIN_FILTERS = [
-  { id: 'all', label: 'All Sessions' },
+  { id: 'all', label: 'All' },
   { id: 'cricket', label: 'Cricket' },
   { id: 'physical', label: 'Physical' },
   { id: 'recovery', label: 'Recovery' },
@@ -69,27 +70,35 @@ export function TrainingListClient({
     });
   }, [sessions, domainFilter, categoryByType]);
 
+  const labelByType = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const t of ACTIVITY_TYPES) map[t.value] = t.label;
+    return map;
+  }, []);
+  const activityLabel = (type: string) => labelByType[type] ?? toSentenceCase(type);
+
+  const countFor = (id: string) =>
+    id === 'all' ? sessions.length : sessions.filter((s) => (categoryByType[s.activityType] ?? 'other') === id).length;
+
   return (
-    <div>
-      <div
-        role="group"
-        aria-label="Filter training sessions by domain"
-        style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', marginBottom: 'var(--space-5)' }}
-      >
-        {DOMAIN_FILTERS.map(f => {
-          const isActive = domainFilter === f.id;
-          return (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => selectDomain(f.id)}
-              className={`mi-chip${isActive ? ' mi-chip-active' : ''}`}
-            >
-              {f.label}
-            </button>
-          );
-        })}
+    <div className="stack-5">
+      <div className="toolbar">
+        <div className="segmented" role="group" aria-label="Filter training sessions by domain">
+          {DOMAIN_FILTERS.map((f) => {
+            const isActive = domainFilter === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => selectDomain(f.id)}
+                className={isActive ? 'active' : undefined}
+              >
+                {f.label} <span className="count">{countFor(f.id)}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <RecordBars title="Load per session" unit="AU" records={visible.flatMap(s =>
@@ -99,69 +108,75 @@ export function TrainingListClient({
         <div className="empty-state">
           <div className="empty-state-icon"><TrainingIcon size={22} /></div>
           <div className="empty-state-title">No sessions in this category</div>
-          <div className="empty-state-description">Adjust the domain filter above or log a new session.</div>
+          <div className="empty-state-description">Choose another category or log a new session.</div>
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => selectDomain('all')}>
-            Show All Sessions
+            Show all sessions
           </button>
         </div>
       ) : (
-        <div className="stagger-children" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-          {visible.slice(0, displayLimit).map(session => {
-            const load = session.rpe != null ? session.durationMinutes * session.rpe : null;
-            const category = categoryByType[session.activityType] ?? 'other';
-            return (
-              <div key={session.id} className="card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-1)', flexWrap: 'wrap' }}>
-                      <span className="badge badge-purple" style={{ fontSize: '10px', textTransform: 'capitalize' }}>
-                        {category}
-                      </span>
-                      <span style={{ fontWeight: 700, color: 'var(--text-primary)', textTransform: 'capitalize' }}>
-                        {session.activityType.replace(/_/g, ' ')}
-                      </span>
-                      {session.intensity && <span className="badge badge-gray">{session.intensity}</span>}
-                    </div>
-                    <div className="text-xs text-tertiary mono-num">
-                      {session.date}
-                      {session.startTime ? ` · ${session.startTime}` : ''}
-                      {` · ${session.durationMinutes} min`}
-                    </div>
-                    {session.notes && (
-                      <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                        {session.notes}
-                      </div>
-                    )}
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)', flexShrink: 0 }}>
-                    <div style={{ textAlign: 'right' }}>
-                      <div className="mono-num" style={{ fontWeight: 700, fontSize: 'var(--text-lg)' }}>
-                        {load != null ? `${load} AU` : '—'}
-                      </div>
-                      <div className="text-xs text-tertiary mono-num">
-                        {session.rpe != null ? `RPE ${session.rpe}/10` : 'RPE unrated'}
-                      </div>
-                    </div>
-                    <Link
-                      href={domainFilter !== 'all' ? withReturnTo(`/training/${session.id}/edit`, currentListHref) : `/training/${session.id}/edit`}
-                      aria-label={`Edit ${session.activityType.replace(/_/g, ' ')} session on ${session.date}`}
-                      className="btn btn-ghost btn-sm"
-                    >
-                      <EditIcon size={13} /> Edit
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+          <div className="table-scroll">
+            <table className="data-table data-table-responsive data-table-compact">
+              <caption className="sr-only">Training sessions, newest first</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Session</th>
+                  <th scope="col" className="num">Duration</th>
+                  <th scope="col" className="num">RPE</th>
+                  <th scope="col" className="num">Load</th>
+                  <th scope="col"><span className="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.slice(0, displayLimit).map((session) => {
+                  const load = session.rpe != null ? session.durationMinutes * session.rpe : null;
+                  const category = categoryByType[session.activityType] ?? 'other';
+                  return (
+                    <tr key={session.id}>
+                      <td data-label="Date" className="muted" style={{ whiteSpace: 'nowrap' }}>
+                        {formatDate(session.date)}
+                        {session.startTime ? <span className="text-xs" style={{ display: 'block' }}>{session.startTime}</span> : null}
+                      </td>
+                      <td data-label="Session" className="cell-primary">
+                        <div className="stack-1" style={{ alignItems: 'inherit' }}>
+                          <span className="responsive-td-primary">{activityLabel(session.activityType)}</span>
+                          <span className="text-xs text-secondary">
+                            {[toSentenceCase(category), session.intensity ? `${toSentenceCase(session.intensity)} intensity` : null].filter(Boolean).join(' · ')}
+                          </span>
+                          {session.notes && <span className="text-xs text-secondary">{session.notes}</span>}
+                        </div>
+                      </td>
+                      <td data-label="Duration" className="num">{session.durationMinutes} min</td>
+                      <td data-label="RPE" className="num">
+                        {session.rpe != null ? `${session.rpe}/10` : <span className="muted">Not rated</span>}
+                      </td>
+                      <td data-label="Load" className="num">
+                        {load != null ? <strong>{load} AU</strong> : <span className="muted" title="Load needs an RPE rating">—</span>}
+                      </td>
+                      <td data-label="Actions" className="num cell-actions">
+                        <Link
+                          href={domainFilter !== 'all' ? withReturnTo(`/training/${session.id}/edit`, currentListHref) : `/training/${session.id}/edit`}
+                          aria-label={`Edit ${session.activityType.replace(/_/g, ' ')} session on ${session.date}`}
+                          className="btn btn-ghost btn-sm"
+                        >
+                          <EditIcon size={13} /> Edit
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
           {visible.length > displayLimit && (
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 'var(--space-2)' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', padding: 'var(--space-3)', borderTop: '1px solid var(--border-subtle)' }}>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={() => setDisplayLimit(prev => prev + PAGE_SIZE)}
               >
-                Show More Sessions ({visible.length - displayLimit} remaining)
+                Show more sessions ({visible.length - displayLimit} remaining)
               </button>
             </div>
           )}

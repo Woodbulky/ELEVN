@@ -3,6 +3,9 @@ import { TrainingListClient, type TrainingSessionView } from '@/components/train
 import { ReturnActionLink } from '@/components/navigation/ReturnActionLink';
 import { PlusIcon, TrainingIcon } from '@/components/ui/Icons';
 import { PageErrorCard } from '@/components/ui/PageErrorCard';
+import { PageHeader, SectionHeader } from '@/components/ui/PageHeader';
+import { calculateTrainingLoad } from '@/engines/training-load';
+import { describeWorkloadRatio } from '@/lib/format';
 import {
   pickFirstSearchParam,
   type QueryParamValue,
@@ -11,7 +14,7 @@ import Link from 'next/link';
 
 export const metadata = {
   title: 'Training — ELEVN',
-  description: 'Training workload sessions, duration, RPE, and domain logs',
+  description: 'Your training sessions, duration, RPE and training load',
 };
 
 const VALID_DOMAINS = new Set(['all', 'cricket', 'physical', 'recovery', 'other']);
@@ -33,7 +36,7 @@ export default async function TrainingPage({
         message={result.error || 'Failed to load training sessions.'}
         category={result.category}
         backHref="/"
-        backLabel="Return to Dashboard"
+        backLabel="Back to overview"
       />
     );
   }
@@ -49,30 +52,72 @@ export default async function TrainingPage({
     notes: s.notes ?? null,
   }));
 
+  const load = calculateTrainingLoad(result.data);
+  const ratio = describeWorkloadRatio(load.acwr);
+
   return (
     <div className="animate-fade-in">
-      <div className="page-header">
-        <div>
-          <div className="page-header-eyebrow">Workload Tracker</div>
-          <h1 className="page-title">Training</h1>
-          <p className="page-subtitle mono-num">{sessions.length} session{sessions.length !== 1 ? 's' : ''} recorded</p>
-        </div>
-        <div className="page-actions">
+      <PageHeader
+        title="Training"
+        description="Your sessions and training load. Load is duration × RPE, so sessions without an RPE count toward time but not load."
+        actions={
           <ReturnActionLink href="/training/new" className="btn btn-primary">
-            <PlusIcon size={15} /> Log Session
+            <PlusIcon size={15} /> Log session
           </ReturnActionLink>
-        </div>
-      </div>
+        }
+      />
 
       {sessions.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state-icon"><TrainingIcon size={24} /></div>
           <div className="empty-state-title">No training sessions yet</div>
-          <div className="empty-state-description">Log your training sessions to track workload and identify patterns.</div>
-          <Link href="/training/new" className="btn btn-primary">Log First Session</Link>
+          <div className="empty-state-description">Log a session with its duration and how hard it felt (RPE) to start tracking your training load.</div>
+          <Link href="/training/new" className="btn btn-primary">Log your first session</Link>
         </div>
       ) : (
-        <TrainingListClient sessions={sessions} initialDomain={initialDomain} />
+        <div className="stack-6">
+          <section aria-labelledby="week-heading">
+            <SectionHeader id="week-heading" title="Last 7 days" />
+            <div className="metric-strip">
+              <div className="metric">
+                <div className="metric-label">Sessions</div>
+                <div className="metric-value">{load.totalSessions7d}</div>
+                <div className="metric-meta">
+                  {load.unratedSessions7d > 0 ? `${load.unratedSessions7d} without RPE` : 'All rated'}
+                </div>
+              </div>
+              <div className="metric">
+                <div className="metric-label">Time trained</div>
+                <div className="metric-value">{load.totalDuration7d}<span className="metric-unit"> min</span></div>
+                <div className="metric-meta">Includes unrated sessions</div>
+              </div>
+              <div className="metric">
+                <div className="metric-label">Training load</div>
+                <div className="metric-value">
+                  {load.ratedSessions7d > 0 ? load.load7d : '—'}
+                  {load.ratedSessions7d > 0 && <span className="metric-unit"> AU</span>}
+                </div>
+                <div className="metric-meta">
+                  Cricket {load.cricketLoad7d} · Physical {load.physicalLoad7d}
+                </div>
+              </div>
+              <div className="metric">
+                <div className="metric-label">Average RPE</div>
+                <div className="metric-value">
+                  {load.avgRPE7d ?? '—'}
+                  {load.avgRPE7d != null && <span className="metric-unit"> /10</span>}
+                </div>
+                <div className="metric-meta">{load.ratedSessions7d} rated session{load.ratedSessions7d === 1 ? '' : 's'}</div>
+              </div>
+            </div>
+            <div className="surface-muted text-sm" style={{ marginTop: 'var(--space-3)' }}>
+              <strong>Workload ratio {ratio.value}</strong> <span className="text-secondary">· {ratio.band}</span>
+              <p className="text-xs text-secondary" style={{ margin: '4px 0 0' }}>{ratio.note}</p>
+            </div>
+          </section>
+
+          <TrainingListClient sessions={sessions} initialDomain={initialDomain} />
+        </div>
       )}
     </div>
   );

@@ -9,6 +9,7 @@ import {
 } from '@/actions/intelligence';
 import { getSafeUiErrorMessage } from '@/lib/errors/client-fetch';
 import { RECOMMENDATION_STATUS_CONFIG, type RecommendationStatus } from '@/types';
+import { formatDate, toSentenceCase } from '@/lib/format';
 
 type RecAnalysisInput = Parameters<typeof generateStructuredRecommendation>[0];
 type RecInsightInput = {
@@ -97,19 +98,19 @@ export function RecommendationPanel({ analysis, insight }: RecommendationPanelPr
 
   if (!recommendation && !loading && !error) {
     return (
-      <div className="card" style={{ marginBottom: 'var(--space-6)', borderLeft: '2px solid var(--text-tertiary)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-          <div>
-            <div className="card-title" style={{ marginBottom: 'var(--space-1)' }}>ELEVN Intelligence</div>
-            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
-              Generate an evidence-based immediate recommendation for this match.
-            </div>
+      <section className="card" aria-labelledby="match-rec-heading">
+        <div className="cluster" style={{ justifyContent: 'space-between', gap: 'var(--space-3)' }}>
+          <div className="stack-1">
+            <h2 id="match-rec-heading" className="card-title" style={{ margin: 0 }}>Next step after this match</h2>
+            <p className="text-sm text-secondary" style={{ margin: 0 }}>
+              ELEVN can suggest one practical next step, based only on this match and your own records.
+            </p>
           </div>
           <button type="button" className="btn btn-primary btn-sm" onClick={handleGenerate} disabled={loading}>
-            Generate
+            Suggest a next step
           </button>
         </div>
-      </div>
+      </section>
     );
   }
 
@@ -117,26 +118,21 @@ export function RecommendationPanel({ analysis, insight }: RecommendationPanelPr
   const statusCfg = RECOMMENDATION_STATUS_CONFIG[currentStatus] ?? RECOMMENDATION_STATUS_CONFIG.new;
 
   return (
-    <div className="card" style={{ marginBottom: 'var(--space-6)', borderLeft: '2px solid var(--brand-primary)', background: 'var(--surface-raised)' }}>
-      <div className="card-header" style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: 'var(--space-4)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-        <div className="card-title text-brand">ELEVN Intelligence</div>
-        {loading && <div className="badge badge-gray">Analyzing...</div>}
+    <section className="card stack-4" aria-labelledby="match-rec-heading" aria-busy={loading}>
+      <div className="cluster" style={{ justifyContent: 'space-between' }}>
+        <h2 id="match-rec-heading" className="card-title" style={{ margin: 0 }}>Next step after this match</h2>
+        {loading && <span className="status" role="status">Working it out…</span>}
         {recommendation && !loading && (
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <span className="badge badge-white">Immediate</span>
-            <span className={`badge ${statusCfg.badgeClass}`}>{statusCfg.label}</span>
-            {recommendation.confidence && (
-              <span className="badge badge-gray">Confidence: {recommendation.confidence}</span>
-            )}
-            {recommendation.creationDate && (
-              <span className="badge badge-gray">{recommendation.creationDate}</span>
-            )}
+          <div className="cluster text-xs text-secondary">
+            <span className="status status-brand">{statusCfg.label}</span>
+            {recommendation.confidence && <span>{toSentenceCase(recommendation.confidence)} confidence</span>}
+            {recommendation.creationDate && <span>· {formatDate(recommendation.creationDate)}</span>}
           </div>
         )}
       </div>
 
       {loading && (
-        <div style={{ paddingTop: 'var(--space-4)' }}>
+        <div>
           <div className="skeleton skeleton-heading" style={{ width: '40%' }}></div>
           <div className="skeleton skeleton-text"></div>
           <div className="skeleton skeleton-text" style={{ width: '80%' }}></div>
@@ -144,83 +140,60 @@ export function RecommendationPanel({ analysis, insight }: RecommendationPanelPr
       )}
 
       {error && (
-        <div
-          role="alert"
-          style={{
-            paddingTop: 'var(--space-4)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 'var(--space-3)',
-            flexWrap: 'wrap',
-          }}
-        >
-          <span style={{ color: 'var(--color-danger)', fontSize: 'var(--text-sm)' }}>{error}</span>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={handleGenerate}
-            disabled={loading}
-          >
-            Retry
+        <div role="alert" className="cluster" style={{ justifyContent: 'space-between' }}>
+          <span className="text-sm text-danger">{error}</span>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={handleGenerate} disabled={loading}>
+            Try again
           </button>
         </div>
       )}
 
       {recommendation && !loading && (
-        <div style={{ paddingTop: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }} className="animate-fade-in">
-          <div>
-            <div style={{ fontSize: 'var(--text-xl)', fontWeight: 800, color: 'var(--text-primary)', marginBottom: 'var(--space-2)' }}>
-              {recommendation.headline}
-            </div>
+        <div className="stack-4 animate-fade-in">
+          <div className="rec-layer">
+            <div className="rec-layer-title">What to do</div>
+            <p className="rec-action" style={{ margin: 0 }}>{recommendation.recommendation}</p>
+            <dl className="kv-grid" style={{ marginTop: 'var(--space-3)' }}>
+              <div>
+                <dt>Track</dt>
+                <dd>{recommendation.monitor || '—'}</dd>
+              </div>
+              <div>
+                <dt>Related goal</dt>
+                <dd>{recommendation.relevantGoalTitle || 'No matching active goal'}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="rec-layer">
+            <div className="rec-layer-title">Why ELEVN suggests it</div>
+            <p style={{ margin: 0, fontWeight: 600 }}>{recommendation.headline}</p>
             {recommendation.observation && (
-              <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-primary)', lineHeight: 1.6, marginBottom: 'var(--space-2)' }}>
-                <strong>Observation: </strong>{humanizeCodes(recommendation.observation)}
-              </div>
+              <p className="text-sm" style={{ margin: 'var(--space-2) 0 0', lineHeight: 1.6 }}>
+                {humanizeCodes(recommendation.observation)}
+              </p>
             )}
-            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-              <strong>Reasoning: </strong>{humanizeCodes(recommendation.summary)}
-            </div>
+            <p className="text-sm text-secondary" style={{ margin: 'var(--space-2) 0 0', lineHeight: 1.6 }}>
+              {humanizeCodes(recommendation.summary)}
+            </p>
           </div>
 
-          <div className="grid-2">
-            <div>
-              <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-tertiary)', marginBottom: 'var(--space-3)' }}>
-                Supporting Evidence
+          {recommendation.evidence && recommendation.evidence.length > 0 && (
+            <details className="disclosure">
+              <summary>Supporting evidence ({recommendation.evidence.length})</summary>
+              <div className="disclosure-body">
+                <ul className="text-sm text-secondary stack-2" style={{ margin: 0, paddingLeft: 'var(--space-5)' }}>
+                  {recommendation.evidence.map((item: string, i: number) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
               </div>
-              <ul style={{ paddingLeft: 'var(--space-4)', margin: 0, fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                {recommendation.evidence?.map((item: string, i: number) => (
-                  <li key={i}>{item}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div style={{ background: 'var(--surface-overlay)', padding: 'var(--space-4)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-primary)', marginBottom: 'var(--space-2)' }}>
-                Suggested Action
-              </div>
-              <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-primary)', fontWeight: 600, marginBottom: 'var(--space-3)' }}>
-                {recommendation.recommendation}
-              </div>
-
-              <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-tertiary)', marginBottom: 'var(--space-1)' }}>
-                Monitoring Metric
-              </div>
-              <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginBottom: 'var(--space-3)' }}>
-                {recommendation.monitor}
-              </div>
-
-              <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-tertiary)', marginBottom: 'var(--space-1)' }}>
-                Relevant Athlete Goal
-              </div>
-              <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
-                {recommendation.relevantGoalTitle || 'No matching active goal'}
-              </div>
-            </div>
-          </div>
+            </details>
+          )}
 
           {recommendation.recommendationDto?.id && (
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', borderTop: '1px solid var(--border-subtle)', paddingTop: 'var(--space-3)' }}>
+            <div className="cluster" style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 'var(--space-3)' }}>
+              <span className="text-xs text-secondary">Mark as:</span>
               {currentStatus !== 'accepted' && (
                 <button type="button" disabled={statusBusy} className="btn btn-secondary btn-sm" onClick={() => handleStatusUpdate('accepted')}>
                   Accept
@@ -228,17 +201,17 @@ export function RecommendationPanel({ analysis, insight }: RecommendationPanelPr
               )}
               {currentStatus !== 'in_progress' && (
                 <button type="button" disabled={statusBusy} className="btn btn-secondary btn-sm" onClick={() => handleStatusUpdate('in_progress')}>
-                  In Progress
+                  In progress
                 </button>
               )}
               {currentStatus !== 'completed' && (
-                <button type="button" disabled={statusBusy} className="btn btn-primary btn-sm" onClick={() => handleStatusUpdate('completed')}>
+                <button type="button" disabled={statusBusy} className="btn btn-secondary btn-sm" onClick={() => handleStatusUpdate('completed')}>
                   Completed
                 </button>
               )}
               {currentStatus !== 'deferred' && (
                 <button type="button" disabled={statusBusy} className="btn btn-ghost btn-sm" onClick={() => handleStatusUpdate('deferred')}>
-                  Defer
+                  Later
                 </button>
               )}
               {currentStatus !== 'dismissed' && (
@@ -248,7 +221,7 @@ export function RecommendationPanel({ analysis, insight }: RecommendationPanelPr
               )}
               <Link
                 href={`/insights?rec=${encodeURIComponent(recommendation.recommendationDto.id)}`}
-                className="btn btn-ghost btn-sm"
+                className="section-link"
                 style={{ marginLeft: 'auto' }}
               >
                 Open in Intelligence →
@@ -257,6 +230,6 @@ export function RecommendationPanel({ analysis, insight }: RecommendationPanelPr
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

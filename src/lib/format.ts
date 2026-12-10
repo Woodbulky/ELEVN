@@ -8,26 +8,14 @@
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
-const dayMonthYear = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+// Fixed month/weekday names (not Intl) so server and browser render identical text
+// regardless of ICU version — avoids hydration mismatches such as "Sep" vs "Sept".
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-const dayMonth = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
-
-const weekdayDayMonthYear = new Intl.DateTimeFormat('en-GB', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const dayMonthYear = { format: (d: Date) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` };
+const dayMonth = { format: (d: Date) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}` };
+const weekdayDayMonthYear = { format: (d: Date) => `${WEEKDAYS[d.getUTCDay()]}, ${dayMonthYear.format(d)}` };
 
 function toDate(value: string | Date | null | undefined): Date | null {
   if (!value) return null;
@@ -114,11 +102,17 @@ export function describeWorkloadRatio(acwr: number | null | undefined): {
   return { value: acwr.toFixed(2), band, note };
 }
 
-/** "WON" → "Won", "high" → "High", "batting" → "Batting"; mixed-case strings are left alone. */
+/**
+ * Sentence case for labels and codes: "WON" → "Won", "high" → "High",
+ * "Sleep Duration" → "Sleep duration". Words with two or more capitals
+ * (ACWR, RPE, T20) are kept as written.
+ */
 export function toSentenceCase(value: string | null | undefined): string {
   if (!value) return '';
   const raw = value.replace(/_+/g, ' ').trim();
   if (!raw) return '';
-  const lower = raw === raw.toUpperCase() || raw === raw.toLowerCase() ? raw.toLowerCase() : raw;
-  return lower.charAt(0).toUpperCase() + lower.slice(1);
+  const base = raw === raw.toUpperCase() ? raw.toLowerCase() : raw;
+  const words = base.split(' ').map((word, i) => (i > 0 && /^[A-Z][a-z]+$/.test(word) ? word.toLowerCase() : word));
+  const joined = words.join(' ');
+  return joined.charAt(0).toUpperCase() + joined.slice(1);
 }

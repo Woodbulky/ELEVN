@@ -200,7 +200,7 @@ describe('Prompt 27 Navigation Architecture, Safe Return Paths & Workflows', () 
     );
     assert.ok(trainingHtml.includes('Net drill'));
     assert.ok(!trainingHtml.includes('Lower body'));
-    assert.ok(trainingHtml.includes('mi-chip-active'));
+    assert.ok(trainingHtml.includes('aria-pressed="true"'));
     assert.ok(trainingHtml.includes('/training/t-bat/edit?returnTo=%2Ftraining%3Fdomain%3Dcricket'));
 
     const timelineHtml = renderToStaticMarkup(

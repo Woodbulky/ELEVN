@@ -110,7 +110,7 @@ describe('Prompt 30 Performance Optimization & Equivalence Audit', () => {
       contextLabel: 'Leather • T20 • Ground',
     }));
     const smallHtml = renderToStaticMarkup(React.createElement(MatchListClient, { matches: smallMatches }));
-    assert.ok(!smallHtml.includes('Show More'), 'Small list does not render Show More pagination control');
+    assert.ok(!smallHtml.includes('Show more'), 'Small list does not render Show More pagination control');
 
     const largeMatches = Array.from({ length: 55 }, (_, i) => ({
       ...smallMatches[0],
@@ -120,7 +120,7 @@ describe('Prompt 30 Performance Optimization & Equivalence Audit', () => {
     const largeMatchHtml = stripHtmlComments(
       renderToStaticMarkup(React.createElement(MatchListClient, { matches: largeMatches }))
     );
-    assert.ok(largeMatchHtml.includes('Show More Matches (15 remaining)'), 'Match list slices to 40 initially');
+    assert.ok(largeMatchHtml.includes('Show more matches (15 remaining)'), 'Match list slices to 40 initially');
 
     const largeTraining = Array.from({ length: 52 }, (_, i) => ({
       id: `ts-${i}`,
@@ -135,7 +135,7 @@ describe('Prompt 30 Performance Optimization & Equivalence Audit', () => {
     const largeTrainHtml = stripHtmlComments(
       renderToStaticMarkup(React.createElement(TrainingListClient, { sessions: largeTraining }))
     );
-    assert.ok(largeTrainHtml.includes('Show More Sessions (12 remaining)'), 'Training list slices to 40 initially');
+    assert.ok(largeTrainHtml.includes('Show more sessions (12 remaining)'), 'Training list slices to 40 initially');
 
     const largeTimeline = Array.from({ length: 75 }, (_, i) => ({
       key: `tl-${i}`,
@@ -150,7 +150,7 @@ describe('Prompt 30 Performance Optimization & Equivalence Audit', () => {
     const largeTimelineHtml = stripHtmlComments(
       renderToStaticMarkup(React.createElement(TimelineClient, { items: largeTimeline }))
     );
-    assert.ok(largeTimelineHtml.includes('Show Earlier Entries (15 remaining)'), 'Timeline slices to 60 initially');
+    assert.ok(largeTimelineHtml.includes('Show earlier activity (15 more)'), 'Timeline slices to 60 initially');
   });
 
   it('uses compact JSON prompts, memory-backed SQLite pragmas, and removes unused recharts without altering schema', () => {

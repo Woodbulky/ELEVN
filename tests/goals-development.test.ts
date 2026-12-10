@@ -747,6 +747,6 @@ describe('Prompt 36 — Athlete Goals and Development Management', () => {
         returnPath: '/matches/m-ssr',
       })
     );
-    assert.ok(matchBarHtml.includes('Connected Development Goals'));
+    assert.ok(matchBarHtml.includes('Linked goals'));
   });
 });

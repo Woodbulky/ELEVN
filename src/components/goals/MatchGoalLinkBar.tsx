@@ -58,9 +58,9 @@ export function MatchGoalLinkBar({
   return (
     <div className="card" style={{ marginBottom: 'var(--space-6)' }}>
       <div className="card-header">
-        <h2 className="card-title">Connected Development Goals</h2>
-        <Link href="/goals" className="btn btn-ghost btn-sm">
-          Open Goals Hub →
+        <h2 className="card-title">Linked goals</h2>
+        <Link href="/goals" className="section-link">
+          All goals →
         </Link>
       </div>
 
@@ -102,11 +102,11 @@ export function MatchGoalLinkBar({
 
       {contextMatchedGoals.length > 0 && (
         <div className="text-xs text-tertiary" style={{ marginBottom: '10px' }}>
-          Auto-monitored in context:{' '}
+          Tracked automatically because the conditions match:{' '}
           {contextMatchedGoals.map((g, idx) => (
             <span key={g.id}>
               {idx > 0 ? ', ' : ''}
-              <Link href={withReturnTo(`/goals/${g.id}`, returnPath)} style={{ color: 'var(--accent-primary)' }}>
+              <Link href={withReturnTo(`/goals/${g.id}`, returnPath)} className="section-link">
                 {g.title}
               </Link>
             </span>
@@ -123,10 +123,10 @@ export function MatchGoalLinkBar({
             value={selectedGoalId}
             onChange={e => setSelectedGoalId(e.target.value)}
           >
-            <option value="">Link this match to an active goal...</option>
+            <option value="">Choose an active goal to link…</option>
             {selectableGoals.map(g => (
               <option key={g.id} value={g.id}>
-                [{g.categoryLabel}] {g.title}
+                {g.title} ({g.categoryLabel})
               </option>
             ))}
           </select>
@@ -136,7 +136,7 @@ export function MatchGoalLinkBar({
             className="btn btn-secondary btn-sm"
             onClick={() => handleLink(selectedGoalId, 'link')}
           >
-            Link to Goal
+            Link goal
           </button>
         </div>
       )}

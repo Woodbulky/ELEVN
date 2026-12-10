@@ -4,6 +4,7 @@ import { MatchListClient } from '@/components/matches/MatchListClient';
 import { ReturnActionLink } from '@/components/navigation/ReturnActionLink';
 import { MatchIcon, PlusIcon } from '@/components/ui/Icons';
 import { PageErrorCard } from '@/components/ui/PageErrorCard';
+import { PageHeader } from '@/components/ui/PageHeader';
 import {
   pickFirstSearchParam,
   type QueryParamValue,
@@ -12,7 +13,7 @@ import Link from 'next/link';
 
 export const metadata = {
   title: 'Matches — ELEVN',
-  description: 'Contextual match archive with format, venue, and performance telemetry',
+  description: 'Your match history with batting and bowling figures by match conditions',
 };
 
 export default async function MatchesPage({
@@ -36,7 +37,7 @@ export default async function MatchesPage({
         message={result.error || 'Failed to load match history.'}
         category={result.category}
         backHref="/"
-        backLabel="Return to Dashboard"
+        backLabel="Back to overview"
       />
     );
   }
@@ -64,25 +65,22 @@ export default async function MatchesPage({
 
   return (
     <div className="animate-fade-in">
-      <div className="page-header">
-        <div>
-          <div className="page-header-eyebrow">Match Archive</div>
-          <h1 className="page-title">Matches</h1>
-          <p className="page-subtitle mono-num">{matches.length} match{matches.length !== 1 ? 'es' : ''} recorded</p>
-        </div>
-        <div className="page-actions">
+      <PageHeader
+        title="Matches"
+        description="Every match you have recorded. Filter by ball, venue and format to compare like with like."
+        actions={
           <ReturnActionLink href="/matches/new" className="btn btn-primary">
-            <PlusIcon size={15} /> Log Match
+            <PlusIcon size={15} /> Log match
           </ReturnActionLink>
-        </div>
-      </div>
+        }
+      />
 
       {matches.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state-icon"><MatchIcon size={24} /></div>
           <div className="empty-state-title">No matches yet</div>
-          <div className="empty-state-description">Record your first match to start building your performance profile.</div>
-          <Link href="/matches/new" className="btn btn-primary">Log Your First Match</Link>
+          <div className="empty-state-description">Log your first match to start building your batting and bowling history.</div>
+          <Link href="/matches/new" className="btn btn-primary">Log your first match</Link>
         </div>
       ) : (
         <MatchListClient matches={matches} initialFilters={initialFilters} />

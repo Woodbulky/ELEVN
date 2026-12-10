@@ -134,7 +134,7 @@ export function Sparkline({
               x2="100"
               y2={geometry.baselineYPct}
               stroke="var(--accent-gold)"
-              strokeDasharray="3 3"
+              strokeDasharray="2 2"
               strokeWidth={1}
               vectorEffect="non-scaling-stroke"
             />

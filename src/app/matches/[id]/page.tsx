@@ -8,6 +8,8 @@ import { RecommendationPanel } from '@/components/intelligence/RecommendationPan
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { AlertIcon, EditIcon } from '@/components/ui/Icons';
 import { PageErrorCard } from '@/components/ui/PageErrorCard';
+import { PageHeader, SectionHeader } from '@/components/ui/PageHeader';
+import { formatDate, formatLongDate, formatNumber, formatSigned, toSentenceCase } from '@/lib/format';
 import { StatusAlertBanner } from '@/components/ui/StateBanners';
 import { buildContextLabel, extractMatchContext } from '@/engines/contextual-baseline';
 import { oversToBalls } from '@/engines/cricket-metrics';
@@ -42,7 +44,7 @@ export default async function MatchDetailPage({
     }
     return (
       <PageErrorCard
-        title="Match Detail"
+        title="Match"
         message={result.error || 'Failed to load match.'}
         category={result.category}
         backHref={safeReturnTo}
@@ -72,309 +74,289 @@ export default async function MatchDetailPage({
   const contextLabel = buildContextLabel(matchCtx);
   const contextParts = [
     match.ballType ? ({ LEATHER: 'Leather', TENNIS: 'Tennis', OTHER: match.customBallType || 'Other' } as Record<string,string>)[match.ballType] ?? match.ballType : null,
-    match.matchEnvironment ? ({ GROUND: 'Ground', BOX_TURF: 'Box/Turf' } as Record<string,string>)[match.matchEnvironment] ?? match.matchEnvironment : null,
+    match.matchEnvironment ? ({ GROUND: 'Ground', BOX_TURF: 'Box / turf' } as Record<string,string>)[match.matchEnvironment] ?? match.matchEnvironment : null,
     match.pitchType ? getPitchTypeLabel(match.pitchType) : null,
     match.matchOvers ? `${match.matchOvers} ov` : null,
   ].filter(Boolean) as string[];
 
+  const resultCode = match.result ? (match.result.toUpperCase() as MatchResult) : null;
+  const resultText = resultCode ? toSentenceCase(RESULT_STATUS_CONFIG[resultCode]?.label || match.result) : null;
+  const resultClass = resultCode === 'WON' ? 'status-good' : resultCode === 'LOST' ? 'status-bad' : 'status-info';
+  const battedThisMatch = !!batting && batting.dismissal !== 'Did Not Bat';
+  const bowledThisMatch = !!bowling && bowling.overs > 0;
+  // The composite recovery score (AUD-01) is not shown in the UI; the individual
+  // self-reported ratings it is built from are shown on the wellness pages instead.
+  const shownFactors = analysis ? analysis.factors.filter((f) => f.name !== 'recovery_score') : [];
+  const missingFactors = shownFactors.filter((f) => !f.dataAvailable);
+  const availableFactors = shownFactors.filter((f) => f.dataAvailable);
+  const factorValue = (v: number | null) => (v == null ? '—' : Math.abs(v) >= 100 ? formatNumber(v, 0) : v.toFixed(1));
+  const hasComparison = !!analysis && !!(analysis.contextualBatting || analysis.contextualBowling);
+
   return (
     <div className="animate-fade-in">
-      <div className="page-header">
-        <div style={{ flex: 1 }}>
-          <Breadcrumbs
-            items={[
-              { label: returnLabel, href: safeReturnTo },
-              { label: `vs ${match.opponent || 'Match'}` },
-            ]}
-          />
-          <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', marginBottom: 'var(--space-3)' }}>
-            <span className="badge badge-purple">{labelForCode(match.format)}</span>
-            {match.matchType && <span className="badge badge-gray">{match.matchType}</span>}
-            {match.result && (() => {
-              const canonicalResult = match.result.toUpperCase() as MatchResult;
-              const config = RESULT_STATUS_CONFIG[canonicalResult];
-              return (
-                <span className={`badge ${config?.badgeClass || 'badge-gray'}`}>
-                  {config?.label || match.result}
-                </span>
-              );
-            })()}
-          </div>
-
-          <h1 className="page-title">vs {match.opponent || 'Unknown'}</h1>
-          <p className="page-subtitle mono-num">{match.date} · {match.venue || 'Venue not recorded'}</p>
-
-          {/* Context label row */}
-          <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', marginTop: 'var(--space-3)' }}>
-            {contextLabel && <span className="badge badge-purple" style={{ fontSize: '11px' }}>{contextLabel}</span>}
-            {contextParts.map((p, i) => (
-              <span key={i} className="badge badge-gray" style={{ fontSize: '11px' }}>{p}</span>
-            ))}
-            {match.ownTeamName && (
-              <span className="badge badge-gray" style={{ fontSize: '11px' }}>{match.ownTeamName}</span>
-            )}
-          </div>
-        </div>
-
-        <div className="page-actions">
-          <Link href={withReturnTo(`/matches/${match.id}/edit`, detailSelfHref)} className="btn btn-secondary btn-sm">
-            <EditIcon size={14} /> Edit Match
+      <Breadcrumbs
+        items={[
+          { label: returnLabel, href: safeReturnTo },
+          { label: `vs ${match.opponent || 'Match'}` },
+        ]}
+      />
+      <PageHeader
+        context={[formatLongDate(match.date), match.venue || 'Venue not recorded'].join(' · ')}
+        title={`vs ${match.opponent || 'Unknown'}`}
+        description={
+          <span className="cluster" style={{ gap: 'var(--space-2) var(--space-3)' }}>
+            {resultText && <span className={`status ${resultClass}`}>{resultText}</span>}
+            <span>{[labelForCode(match.format), match.matchType, match.ownTeamName].filter(Boolean).join(' · ')}</span>
+          </span>
+        }
+        actions={
+          <Link href={withReturnTo(`/matches/${match.id}/edit`, detailSelfHref)} className="btn btn-secondary">
+            <EditIcon size={14} /> Edit match
           </Link>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="stagger-children">
-        {/* Performance Cards */}
-        <div className="stat-grid" style={{ marginBottom: 'var(--space-6)' }}>
-          {batting && batting.dismissal !== 'Did Not Bat' && (
-            <div className="card stat-card">
-              <h2 className="card-title">Batting</h2>
-              <div className="card-value mono-num" aria-label={`${batting.runs} runs off ${batting.balls} balls`}>
-                {batting.runs}<span style={{ fontSize: 'var(--text-base)', color: 'var(--text-secondary)', fontWeight: 400 }}> ({batting.balls})</span>
-              </div>
-              <div className="card-subtitle mono-num">SR {strikeRate} · {batting.dismissal}</div>
-              <div className="mono-num" style={{ marginTop: 'var(--space-3)', fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
-                4s {batting.fours || 0} · 6s {batting.sixes || 0}
-                {batting.battingPosition ? ` · Pos #${batting.battingPosition}` : ''}
-              </div>
-            </div>
-          )}
+      <div className="stack-6">
+        {/* Conditions */}
+        {(contextLabel || contextParts.length > 0) && (
+          <p className="text-sm text-secondary" style={{ margin: 0 }}>
+            <span className="text-primary" style={{ fontWeight: 550 }}>Conditions:</span>{' '}
+            {contextParts.length > 0 ? contextParts.join(' · ') : contextLabel}
+            <span className="text-xs"> — ELEVN compares this match only with matches played in the same conditions.</span>
+          </p>
+        )}
 
-          {bowling && bowling.overs > 0 && (
-            <div className="card stat-card">
-              <h2 className="card-title">Bowling</h2>
-              <div className="card-value mono-num" aria-label={`${bowling.wickets || 0} wickets for ${bowling.runsConceded} runs`}>
-                {bowling.wickets || 0}/{bowling.runsConceded}
-              </div>
-              <div className="card-subtitle mono-num">Econ {economy} · {bowling.overs} ov</div>
-              <div className="mono-num" style={{ marginTop: 'var(--space-3)', fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
-                Maidens {bowling.maidens || 0} · Wd {bowling.wides || 0} · Nb {bowling.noBalls || 0}
-              </div>
-            </div>
-          )}
-
-          {fielding && (
-            <div className="card stat-card">
-              <h2 className="card-title">Fielding</h2>
-              <div className="card-value mono-num">{(fielding.catches || 0) + (fielding.runOuts || 0) + (fielding.stumpings || 0)}</div>
-              <div className="card-subtitle">Dismissals</div>
-              <div className="mono-num" style={{ marginTop: 'var(--space-3)', fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
-                Catches {fielding.catches || 0} · RO {fielding.runOuts || 0} · St {fielding.stumpings || 0}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* ── ELEVN Contextual Analysis ── */}
-        {analysis && (analysis.contextualBatting || analysis.contextualBowling || analysis.battingAnalysis || analysis.bowlingAnalysis) && (
-          <div className="evidence-panel" style={{ marginBottom: 'var(--space-6)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-5)' }}>
-              <h2 style={{ fontSize: 'var(--text-lg)', fontWeight: 700 }}>ELEVN Analysis</h2>
-              {analysis.confidence && (
-                <span className={`badge badge-confidence-${analysis.confidence.level}`}>
-                  Confidence: {analysis.confidence.level}
-                </span>
-              )}
-            </div>
-
-            {/* Overall Assessment */}
-            <div className="card-glass" style={{ padding: 'var(--space-4)', marginBottom: 'var(--space-5)', textAlign: 'center' }}>
-              <div className="metric-label">Overall Assessment</div>
-              <div style={{ fontSize: 'var(--text-lg)', fontWeight: 700, color: 'var(--text-primary)', marginTop: 'var(--space-1)' }}>
-                {analysis.overallAssessment}
-              </div>
-            </div>
-
-            {/* Batting — Contextual Comparison (Section 9) */}
-            {analysis.contextualBatting && (
-              <div className="evidence-section">
-                <h3 className="evidence-section-title">Batting Performance</h3>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-6)', flexWrap: 'wrap', marginBottom: 'var(--space-4)' }}>
-                  <div>
-                    <div className="metric-label">Current SR</div>
-                    <div className="metric-value mono-num" style={{ fontSize: 'var(--text-2xl)' }}>
-                      {analysis.contextualBatting.currentSR?.toFixed(1) ?? '—'}
+        {/* Scorecard */}
+        <section aria-labelledby="scorecard-heading">
+          <SectionHeader id="scorecard-heading" title="Your scorecard" />
+          {!battedThisMatch && !bowledThisMatch && !fielding ? (
+            <div className="surface-muted text-sm text-secondary">No batting, bowling or fielding figures were recorded for this match.</div>
+          ) : (
+            <div className="metric-strip">
+              <div className="metric">
+                <div className="metric-label">Batting</div>
+                {battedThisMatch && batting ? (
+                  <>
+                    <div className="metric-value" aria-label={`${batting.runs} runs off ${batting.balls} balls`}>
+                      {batting.runs}
+                      <span className="metric-unit"> ({batting.balls})</span>
                     </div>
-                  </div>
-                  <div style={{ fontSize: 'var(--text-xl)', color: 'var(--text-tertiary)' }}>vs</div>
-                  <div>
-                    <div className="metric-label">Contextual Baseline SR</div>
-                    <div className="metric-value mono-num" style={{ fontSize: 'var(--text-2xl)', color: 'var(--text-secondary)' }}>
-                      {analysis.contextualBatting.baseline.sampleCount > 0
-                        ? analysis.contextualBatting.baseline.mean.toFixed(1)
-                        : '—'}
+                    <div className="metric-meta">
+                      Strike rate {strikeRate ?? '—'} · {batting.dismissal}
                     </div>
-                  </div>
-                  {analysis.contextualBatting.deviation && (
-                    <>
-                      <div style={{ fontSize: 'var(--text-xl)', color: 'var(--text-tertiary)' }}>|</div>
-                      <div>
-                        <div className="metric-label">Deviation</div>
-                        <div className={`deviation mono-num ${analysis.contextualBatting.deviation.percentDeviation >= 0 ? 'deviation-up' : 'deviation-down'}`}>
-                          {analysis.contextualBatting.deviation.percentDeviation >= 0 ? '↑ +' : '↓ '}
-                          {analysis.contextualBatting.deviation.percentDeviation.toFixed(1)}%
-                          <span className="sr-only">
-                            ({analysis.contextualBatting.deviation.percentDeviation >= 0 ? 'above' : 'below'} baseline)
-                          </span>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-                {/* Context info */}
-                <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'center' }}>
-                  <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>Comparison:</span>
-                  <span className="badge badge-purple" style={{ fontSize: '11px' }}>
-                    {analysis.contextualBatting.contextDescription}
-                  </span>
-                  <span className={`badge ${
-                    analysis.contextualBatting.sufficiency === 'none' ? 'badge-red' : 'badge-gray'
-                  }`} style={{ fontSize: '11px' }}>
-                    {analysis.contextualBatting.sufficiencyLabel}
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Bowling — Contextual Comparison (Section 9) */}
-            {analysis.contextualBowling && (
-              <div className="evidence-section">
-                <h3 className="evidence-section-title">Bowling Performance</h3>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-6)', flexWrap: 'wrap', marginBottom: 'var(--space-4)' }}>
-                  <div>
-                    <div className="metric-label">Current Economy</div>
-                    <div className="metric-value mono-num" style={{ fontSize: 'var(--text-2xl)' }}>
-                      {analysis.contextualBowling.currentEcon?.toFixed(2) ?? '—'}
+                    <div className="metric-meta">
+                      4s {batting.fours || 0} · 6s {batting.sixes || 0}
+                      {batting.battingPosition ? ` · Batted at ${batting.battingPosition}` : ''}
                     </div>
-                  </div>
-                  <div style={{ fontSize: 'var(--text-xl)', color: 'var(--text-tertiary)' }}>vs</div>
-                  <div>
-                    <div className="metric-label">Contextual Baseline Economy</div>
-                    <div className="metric-value mono-num" style={{ fontSize: 'var(--text-2xl)', color: 'var(--text-secondary)' }}>
-                      {analysis.contextualBowling.baseline.sampleCount > 0
-                        ? analysis.contextualBowling.baseline.mean.toFixed(2)
-                        : '—'}
-                    </div>
-                  </div>
-                  {analysis.contextualBowling.deviation && (
-                    <>
-                      <div style={{ fontSize: 'var(--text-xl)', color: 'var(--text-tertiary)' }}>|</div>
-                      <div>
-                        <div className="metric-label">Deviation</div>
-                        <div className={`deviation mono-num ${analysis.contextualBowling.deviation.percentDeviation <= 0 ? 'deviation-up' : 'deviation-down'}`}>
-                          {analysis.contextualBowling.deviation.percentDeviation >= 0 ? '+' : ''}{analysis.contextualBowling.deviation.percentDeviation.toFixed(1)}%
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-                <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'center' }}>
-                  <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>Comparison:</span>
-                  <span className="badge badge-purple" style={{ fontSize: '11px' }}>
-                    {analysis.contextualBowling.contextDescription}
-                  </span>
-                  <span className={`badge ${
-                    analysis.contextualBowling.sufficiency === 'none' ? 'badge-red' : 'badge-gray'
-                  }`} style={{ fontSize: '11px' }}>
-                    {analysis.contextualBowling.sufficiencyLabel}
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Contributing Factors */}
-            {analysis.factors.length > 0 && (
-              <div className="evidence-section">
-                <div className="evidence-section-title">Potential Contributing Factors</div>
-                <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginBottom: 'var(--space-3)', fontStyle: 'italic' }}>
-                  These factors showed deviations from your personal baseline. ELEVN does not claim causation.
-                </div>
-                {analysis.factors.filter(f => f.dataAvailable).map(factor => (
-                  <div key={factor.name} className="evidence-factor">
-                    <div className="evidence-factor-name">{factor.label}</div>
-                    <div className="evidence-factor-values mono-num">
-                      <span className="evidence-factor-current">{factor.current != null ? factor.current.toFixed(1) : '—'}</span>
-                      <span className="evidence-factor-baseline">vs {factor.baselineMean != null ? factor.baselineMean.toFixed(1) : '—'} baseline</span>
-                      {factor.deviationPercent != null && (
-                        <span className={`deviation ${factor.deviationPercent >= 0 ? 'deviation-up' : 'deviation-down'}`}>
-                          {factor.deviationPercent >= 0 ? '↑ +' : '↓ '}{factor.deviationPercent.toFixed(1)}%
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-                {analysis.factors.filter(f => !f.dataAvailable).length > 0 && (
-                  <div style={{ marginTop: 'var(--space-3)', fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}>
-                    <AlertIcon size={13} />
-                    <span>Missing data for: {analysis.factors.filter(f => !f.dataAvailable).map(f => f.label).join(', ')}</span>
-                  </div>
+                  </>
+                ) : (
+                  <div className="metric-meta">Did not bat</div>
                 )}
               </div>
-            )}
-
-            {/* Confidence */}
-            {analysis.confidence && (
-              <div className="evidence-section" style={{ borderBottom: 'none', paddingBottom: 0, marginBottom: 0 }}>
-                <div className="evidence-section-title">Confidence Assessment</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                  {analysis.confidence.reasons.map((reason, i) => (
-                    <div key={i} style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
-                      • {reason}
+              <div className="metric">
+                <div className="metric-label">Bowling</div>
+                {bowledThisMatch && bowling ? (
+                  <>
+                    <div className="metric-value" aria-label={`${bowling.wickets || 0} wickets for ${bowling.runsConceded} runs`}>
+                      {bowling.wickets || 0}/{bowling.runsConceded}
+                      <span className="metric-unit"> {bowling.overs} ov</span>
                     </div>
-                  ))}
-                </div>
-                <div style={{ marginTop: 'var(--space-3)' }}>
-                  <span className="badge badge-gray">{analysis.confidence.sampleSizeLabel}</span>
-                </div>
+                    <div className="metric-meta">Economy {economy ?? '—'}</div>
+                    <div className="metric-meta">
+                      Maidens {bowling.maidens || 0} · Wides {bowling.wides || 0} · No-balls {bowling.noBalls || 0}
+                    </div>
+                  </>
+                ) : (
+                  <div className="metric-meta">Did not bowl</div>
+                )}
               </div>
-            )}
-          </div>
+              <div className="metric">
+                <div className="metric-label">Fielding</div>
+                {fielding ? (
+                  <>
+                    <div className="metric-value">{(fielding.catches || 0) + (fielding.runOuts || 0) + (fielding.stumpings || 0)}</div>
+                    <div className="metric-meta">Dismissals involved in</div>
+                    <div className="metric-meta">
+                      Catches {fielding.catches || 0} · Run-outs {fielding.runOuts || 0} · Stumpings {fielding.stumpings || 0}
+                    </div>
+                  </>
+                ) : (
+                  <div className="metric-meta">Not recorded</div>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Comparison with your usual */}
+        {analysis && (hasComparison || analysis.battingAnalysis || analysis.bowlingAnalysis) && (
+          <section aria-labelledby="compare-heading">
+            <SectionHeader
+              id="compare-heading"
+              title="Compared with your usual"
+              description="Your figures in this match against your own average in the same conditions."
+              action={
+                analysis.confidence ? (
+                  <span className={`status ${analysis.confidence.level === 'high' ? 'status-good' : analysis.confidence.level === 'moderate' ? 'status-warn' : ''}`}>
+                    {toSentenceCase(analysis.confidence.level)} confidence
+                  </span>
+                ) : undefined
+              }
+            />
+            <div className="card stack-4">
+              <p style={{ margin: 0, fontWeight: 550 }}>{analysis.overallAssessment}</p>
+
+              {hasComparison && (
+                <div className="table-scroll">
+                  <table className="data-table data-table-responsive">
+                    <thead>
+                      <tr>
+                        <th scope="col">Measure</th>
+                        <th scope="col" className="num">This match</th>
+                        <th scope="col" className="num">Your usual</th>
+                        <th scope="col" className="num">Difference</th>
+                        <th scope="col">Compared against</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {analysis.contextualBatting && (
+                        <tr>
+                          <td data-label="Measure" className="responsive-td-primary">Strike rate</td>
+                          <td data-label="This match" className="num">{analysis.contextualBatting.currentSR?.toFixed(1) ?? '—'}</td>
+                          <td data-label="Your usual" className="num">
+                            {analysis.contextualBatting.baseline.sampleCount > 0 ? analysis.contextualBatting.baseline.mean.toFixed(1) : '—'}
+                          </td>
+                          <td data-label="Difference" className="num">
+                            {analysis.contextualBatting.deviation ? (
+                              <span className={analysis.contextualBatting.deviation.percentDeviation >= 0 ? 'text-success' : 'text-danger'}>
+                                {formatSigned(analysis.contextualBatting.deviation.percentDeviation, 1)}%
+                                <span className="sr-only">
+                                  ({analysis.contextualBatting.deviation.percentDeviation >= 0 ? 'above' : 'below'} baseline)
+                                </span>
+                              </span>
+                            ) : (
+                              <span className="muted">—</span>
+                            )}
+                          </td>
+                          <td data-label="Compared against" className="muted text-sm">
+                            {analysis.contextualBatting.contextDescription} · {analysis.contextualBatting.sufficiencyLabel}
+                          </td>
+                        </tr>
+                      )}
+                      {analysis.contextualBowling && (
+                        <tr>
+                          <td data-label="Measure" className="responsive-td-primary">Economy <span className="text-xs text-secondary">(lower is better)</span></td>
+                          <td data-label="This match" className="num">{analysis.contextualBowling.currentEcon?.toFixed(2) ?? '—'}</td>
+                          <td data-label="Your usual" className="num">
+                            {analysis.contextualBowling.baseline.sampleCount > 0 ? analysis.contextualBowling.baseline.mean.toFixed(2) : '—'}
+                          </td>
+                          <td data-label="Difference" className="num">
+                            {analysis.contextualBowling.deviation ? (
+                              <span className={analysis.contextualBowling.deviation.percentDeviation <= 0 ? 'text-success' : 'text-danger'}>
+                                {formatSigned(analysis.contextualBowling.deviation.percentDeviation, 1)}%
+                              </span>
+                            ) : (
+                              <span className="muted">—</span>
+                            )}
+                          </td>
+                          <td data-label="Compared against" className="muted text-sm">
+                            {analysis.contextualBowling.contextDescription} · {analysis.contextualBowling.sufficiencyLabel}
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {availableFactors.length > 0 && (
+                <div className="stack-2">
+                  <h3 className="text-sm" style={{ margin: 0, fontWeight: 600 }}>Other things that were different</h3>
+                  <p className="text-xs text-secondary" style={{ margin: 0 }}>
+                    These measures differed from your personal baseline around this match. They are listed for context — ELEVN does not claim they caused the result.
+                  </p>
+                  <div className="row-list">
+                    {availableFactors.map((factor) => (
+                      <div key={factor.name} className="row-item">
+                        <div className="row-main">
+                          <div className="row-title">{toSentenceCase(factor.label)}</div>
+                          <div className="row-meta tabular-nums">
+                            {factorValue(factor.current)} vs {factorValue(factor.baselineMean)} usual
+                          </div>
+                        </div>
+                        {factor.deviationPercent != null && (
+                          <div className="row-figure tabular-nums">{formatSigned(factor.deviationPercent, 1)}%</div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {missingFactors.length > 0 && (
+                <p className="text-xs text-secondary cluster" style={{ margin: 0, gap: 'var(--space-1)' }}>
+                  <AlertIcon size={13} />
+                  <span>Not recorded around this match: {missingFactors.map((f) => toSentenceCase(f.label)).join(', ')}</span>
+                </p>
+              )}
+
+              {analysis.confidence && (
+                <details className="disclosure">
+                  <summary>Why this confidence level</summary>
+                  <div className="disclosure-body stack-2">
+                    <ul className="text-sm text-secondary" style={{ margin: 0, paddingLeft: 'var(--space-5)' }}>
+                      {analysis.confidence.reasons.map((reason, i) => (
+                        <li key={i}>{reason}</li>
+                      ))}
+                    </ul>
+                    <span className="text-xs text-secondary">{analysis.confidence.sampleSizeLabel}</span>
+                  </div>
+                </details>
+              )}
+            </div>
+          </section>
         )}
 
         {!analysisResult.success && (
-          <div style={{ marginBottom: 'var(--space-6)' }}>
-            <StatusAlertBanner
-              tone="warning"
-              message={`Match performance analysis could not be evaluated right now: ${analysisResult.error}`}
-            />
-          </div>
+          <StatusAlertBanner
+            tone="warning"
+            message={`This match could not be compared with your usual right now: ${analysisResult.error}`}
+          />
         )}
 
         {/* Recommendation Panel */}
-        {analysis && (
-          <RecommendationPanel analysis={analysis} insight={savedInsight} />
-        )}
+        {analysis && <RecommendationPanel analysis={analysis} insight={savedInsight} />}
 
-        {/* Saved ELEVN Insight */}
+        {/* Saved observation */}
         {savedInsight && (
-          <div className="card" style={{ marginBottom: 'var(--space-6)' }}>
-            <div className="card-header">
-              <h2 className="card-title">Saved ELEVN Insight</h2>
-              <span className={`badge badge-confidence-${savedInsight.confidence}`}>
-                Confidence: {savedInsight.confidence}
+          <section aria-labelledby="insight-heading">
+            <SectionHeader
+              id="insight-heading"
+              title="What ELEVN noticed"
+              action={
+                <Link
+                  href={withReturnTo(`/insights?insight=${encodeURIComponent(savedInsight.id)}`, detailSelfHref)}
+                  className="section-link"
+                >
+                  See the evidence →
+                </Link>
+              }
+            />
+            <div className="card stack-2">
+              <div className="cluster" style={{ justifyContent: 'space-between' }}>
+                <strong>{savedInsight.title}</strong>
+                <span className="status">{toSentenceCase(savedInsight.confidence)} confidence</span>
+              </div>
+              {savedInsight.explanation && (
+                <p className="text-sm text-secondary" style={{ margin: 0, lineHeight: 1.65 }}>
+                  {savedInsight.explanation}
+                </p>
+              )}
+              <span className="text-xs text-secondary">
+                {toSentenceCase(labelForCode(savedInsight.category))} · {formatDate(savedInsight.date)}
               </span>
             </div>
-            <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 'var(--space-3)' }}>
-              {savedInsight.title}
-            </div>
-            {savedInsight.explanation && (
-              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 1.7, margin: '0 0 var(--space-3)' }}>
-                {savedInsight.explanation}
-              </p>
-            )}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-              <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-                <span className="badge badge-gray" style={{ fontSize: '10px' }}>{savedInsight.category}</span>
-                <span className="badge badge-gray" style={{ fontSize: '10px' }}>{savedInsight.date}</span>
-              </div>
-              <Link
-                href={withReturnTo(`/insights?insight=${encodeURIComponent(savedInsight.id)}`, detailSelfHref)}
-                className="btn btn-ghost btn-sm"
-              >
-                Inspect in Intelligence →
-              </Link>
-            </div>
-          </div>
+          </section>
         )}
 
         {/* Connected Development Goals */}
@@ -382,10 +364,10 @@ export default async function MatchDetailPage({
 
         {/* Notes */}
         {match.notes && (
-          <div className="card">
-            <h2 className="card-title" style={{ marginBottom: 'var(--space-3)' }}>Notes</h2>
-            <p className="text-secondary">{match.notes}</p>
-          </div>
+          <section aria-labelledby="notes-heading">
+            <SectionHeader id="notes-heading" title="Your notes" />
+            <div className="surface-muted text-secondary" style={{ whiteSpace: 'pre-wrap' }}>{match.notes}</div>
+          </section>
         )}
       </div>
     </div>
