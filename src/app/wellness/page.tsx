@@ -5,10 +5,12 @@ import { EditIcon, PlusIcon, WellnessIcon } from '@/components/ui/Icons';
 import { PageErrorCard } from '@/components/ui/PageErrorCard';
 import { StatusAlertBanner } from '@/components/ui/StateBanners';
 import { withReturnTo } from '@/lib/navigation/safe-return';
+import { PageHeader, SectionHeader } from '@/components/ui/PageHeader';
+import { formatDate, toSentenceCase } from '@/lib/format';
 
 export const metadata = {
   title: 'Wellness — ELEVN',
-  description: 'Sleep, recovery, and nutrition tracking logs',
+  description: 'Your sleep, check-ins and nutrition records',
 };
 
 export default async function WellnessPage() {
@@ -22,7 +24,7 @@ export default async function WellnessPage() {
         message={sleepRes.error || recoveryRes.error || nutritionRes.error || 'Failed to load wellness records.'}
         category={sleepRes.category ?? recoveryRes.category ?? nutritionRes.category}
         backHref="/"
-        backLabel="Return to Dashboard"
+        backLabel="Back to overview"
       />
     );
   }
@@ -35,23 +37,22 @@ export default async function WellnessPage() {
   const recovery = recoveryRes.success ? recoveryRes.data : [];
   const nutrition = nutritionRes.success ? nutritionRes.data : [];
 
+  const latestSleep = sleep[0] ?? null;
+  const latestCheckIn = recovery[0] ?? null;
+  const latestNutrition = nutrition[0] ?? null;
+  const rating = (v: number | null | undefined) => (v == null ? '—' : `${v}/10`);
+
   return (
     <div className="animate-fade-in">
-      <div className="page-header">
-        <div>
-          <div className="page-header-eyebrow">Recovery &amp; Fuel</div>
-          <h1 className="page-title">Wellness</h1>
-          <p className="page-subtitle">Sleep, recovery, and nutrition records</p>
-        </div>
-        <div className="page-actions">
-          <Link href="/timeline?type=sleep" className="btn btn-secondary btn-sm">
-            View Full Timeline
-          </Link>
+      <PageHeader
+        title="Wellness"
+        description="Your sleep, how your body feels and what you ate — all self-reported. Ratings are shown as you entered them, never combined into a single score."
+        actions={
           <Link href={withReturnTo('/wellness/new', '/wellness')} className="btn btn-primary">
-            <PlusIcon size={15} /> Log Wellness
+            <PlusIcon size={15} /> Log wellness
           </Link>
-        </div>
-      </div>
+        }
+      />
 
       {partialErrors.length > 0 && (
         <div style={{ marginBottom: 'var(--space-5)' }}>
@@ -62,159 +63,237 @@ export default async function WellnessPage() {
         </div>
       )}
 
-      <div className="grid-3" style={{ marginBottom: 'var(--space-6)' }}>
-        <div className="card">
-          <h2 className="card-title" style={{ marginBottom: 'var(--space-2)' }}>Sleep Records</h2>
-          <div className="card-value mono-num">{sleep.length}</div>
-        </div>
-        <div className="card">
-          <h2 className="card-title" style={{ marginBottom: 'var(--space-2)' }}>Recovery Records</h2>
-          <div className="card-value mono-num">{recovery.length}</div>
-        </div>
-        <div className="card">
-          <h2 className="card-title" style={{ marginBottom: 'var(--space-2)' }}>Nutrition Records</h2>
-          <div className="card-value mono-num">{nutrition.length}</div>
-        </div>
-      </div>
-
-      {/* Recent Sleep */}
-      <RecordBars title="Sleep duration" unit="Hours" records={sleep.map(s => ({ date: s.date, value: s.durationHours }))} />
-      {sleep.length > 0 && (
-        <section className="card" aria-labelledby="recent-sleep-heading" style={{ marginBottom: 'var(--space-5)' }}>
-          <div className="card-header">
-            <h2 id="recent-sleep-heading" className="card-title">Recent Sleep</h2>
-            <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
-              {sleep.length > 7 && (
-                <Link href="/timeline?type=sleep" className="btn btn-ghost btn-sm">
-                  View all {sleep.length} →
-                </Link>
-              )}
-              <Link href={withReturnTo('/wellness/new?tab=sleep', '/wellness')} className="btn btn-ghost btn-sm">
-                <PlusIcon size={13} /> Log Sleep
-              </Link>
-            </div>
-          </div>
-          {sleep.slice(0, 7).map(s => (
-            <div key={s.id} className="evidence-factor">
-              <div>
-                <span className="font-semibold mono-num">{s.date}</span>
-                {s.bedtime && <span className="text-xs text-tertiary mono-num"> · {s.bedtime} – {s.wakeTime}</span>}
-              </div>
-              <div className="evidence-factor-values">
-                <span className="evidence-factor-current mono-num">{s.durationHours.toFixed(1)}h</span>
-                {s.quality && (
-                  <span className="badge badge-gray mono-num" aria-label={`Sleep quality ${s.quality} out of 5`}>
-                    Q{s.quality}/5
-                  </span>
-                )}
-                <Link
-                  href={withReturnTo(`/wellness/sleep/${s.id}/edit`, '/wellness')}
-                  aria-label={`Edit sleep record for ${s.date}`}
-                  className="btn btn-ghost btn-sm"
-                >
-                  <EditIcon size={13} /> Edit
-                </Link>
-              </div>
-            </div>
-          ))}
-        </section>
-      )}
-
-      {/* Recent Recovery */}
-      {recovery.length > 0 && (
-        <section className="card" aria-labelledby="recent-recovery-heading" style={{ marginBottom: 'var(--space-5)' }}>
-          <div className="card-header">
-            <h2 id="recent-recovery-heading" className="card-title">Recent Recovery</h2>
-            <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
-              {recovery.length > 7 && (
-                <Link href="/timeline?type=recovery" className="btn btn-ghost btn-sm">
-                  View all {recovery.length} →
-                </Link>
-              )}
-              <Link href={withReturnTo('/wellness/new?tab=recovery', '/wellness')} className="btn btn-ghost btn-sm">
-                <PlusIcon size={13} /> Log Recovery
-              </Link>
-            </div>
-          </div>
-          {recovery.slice(0, 7).map(r => {
-            const parts: number[] = [];
-            if (r.energy != null) parts.push(r.energy * 10);
-            if (r.fatigue != null) parts.push((10 - r.fatigue) * 10);
-            if (r.soreness != null) parts.push((10 - r.soreness) * 10);
-            if (r.stress != null) parts.push((10 - r.stress) * 10);
-            const score = parts.length > 0 ? parts.reduce((a, b) => a + b, 0) / parts.length : null;
-            return (
-              <div key={r.id} className="evidence-factor">
-                <div><span className="font-semibold mono-num">{r.date}</span></div>
-                <div className="evidence-factor-values">
-                  {score !== null ? (
-                    <span className="mono-num" style={{ color: score >= 70 ? 'var(--color-success)' : score >= 40 ? 'var(--color-warning)' : 'var(--color-danger)', fontWeight: 700 }}>
-                      {Math.round(score)}%
-                    </span>
-                  ) : (
-                    <span className="text-xs text-tertiary">—</span>
-                  )}
-                  <span
-                    className="text-xs text-tertiary mono-num"
-                    aria-label={`Energy ${r.energy ?? 'not recorded'}, Fatigue ${r.fatigue ?? 'not recorded'}, Soreness ${r.soreness ?? 'not recorded'}, Stress ${r.stress ?? 'not recorded'} out of 10`}
-                  >
-                    <span aria-hidden="true">E{r.energy ?? '—'} F{r.fatigue ?? '—'} S{r.soreness ?? '—'} St{r.stress ?? '—'}</span>
-                  </span>
-                  <Link
-                    href={withReturnTo(`/wellness/recovery/${r.id}/edit`, '/wellness')}
-                    aria-label={`Edit recovery record for ${r.date}`}
-                    className="btn btn-ghost btn-sm"
-                  >
-                    <EditIcon size={13} /> Edit
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </section>
-      )}
-
-      {/* Recent Nutrition */}
-      {nutrition.length > 0 && (
-        <section className="card" aria-labelledby="recent-nutrition-heading" style={{ marginBottom: 'var(--space-5)' }}>
-          <div className="card-header">
-            <h2 id="recent-nutrition-heading" className="card-title">Recent Nutrition</h2>
-            <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
-              {nutrition.length > 7 && (
-                <Link href="/timeline?type=nutrition" className="btn btn-ghost btn-sm">
-                  View all {nutrition.length} →
-                </Link>
-              )}
-              <Link href={withReturnTo('/wellness/new?tab=nutrition', '/wellness')} className="btn btn-ghost btn-sm">
-                <PlusIcon size={13} /> Log Nutrition
-              </Link>
-            </div>
-          </div>
-          {nutrition.slice(0, 7).map(n => (
-            <div key={n.id} className="evidence-factor">
-              <div><span className="font-semibold mono-num">{n.date}</span></div>
-              <div className="evidence-factor-values">
-                {n.calories != null && <span className="evidence-factor-current mono-num">{n.calories} kcal</span>}
-                {n.proteinG != null && <span className="badge badge-gray mono-num">{n.proteinG}g protein</span>}
-                <Link
-                  href={withReturnTo(`/wellness/nutrition/${n.id}/edit`, '/wellness')}
-                  aria-label={`Edit nutrition record for ${n.date}`}
-                  className="btn btn-ghost btn-sm"
-                >
-                  <EditIcon size={13} /> Edit
-                </Link>
-              </div>
-            </div>
-          ))}
-        </section>
-      )}
-
-      {sleep.length === 0 && recovery.length === 0 && nutrition.length === 0 && (
+      {sleep.length === 0 && recovery.length === 0 && nutrition.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state-icon"><WellnessIcon size={24} /></div>
-          <div className="empty-state-title">No wellness data yet</div>
-          <div className="empty-state-description">Track your sleep, recovery, and nutrition to help ELEVN understand your performance patterns.</div>
-          <Link href={withReturnTo('/wellness/new', '/wellness')} className="btn btn-primary">Log Wellness</Link>
+          <div className="empty-state-title">No wellness records yet</div>
+          <div className="empty-state-description">Log your sleep, a quick check-in on how you feel, or your nutrition. ELEVN uses these to put your match and training figures in context.</div>
+          <Link href={withReturnTo('/wellness/new', '/wellness')} className="btn btn-primary">Log wellness</Link>
+        </div>
+      ) : (
+        <div className="stack-6">
+          {/* Latest condition */}
+          <section aria-labelledby="latest-heading">
+            <SectionHeader id="latest-heading" title="Latest" description="Your most recent entry of each kind." />
+            <div className="metric-strip">
+              <div className="metric">
+                <div className="metric-label">Sleep</div>
+                {latestSleep ? (
+                  <>
+                    <div className="metric-value">{latestSleep.durationHours.toFixed(1)}<span className="metric-unit"> h</span></div>
+                    <div className="metric-meta">
+                      {formatDate(latestSleep.date)}{latestSleep.quality ? ` · quality ${latestSleep.quality}/5` : ''}
+                    </div>
+                  </>
+                ) : (
+                  <div className="metric-meta">Not logged yet</div>
+                )}
+              </div>
+              <div className="metric" style={{ gridColumn: 'span 2' }}>
+                <div className="metric-label">How you felt{latestCheckIn ? ` · ${formatDate(latestCheckIn.date)}` : ''}</div>
+                {latestCheckIn ? (
+                  <dl className="kv-grid" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', marginTop: 'var(--space-2)' }}>
+                    <div><dt>Energy</dt><dd>{rating(latestCheckIn.energy)}</dd></div>
+                    <div><dt>Fatigue</dt><dd>{rating(latestCheckIn.fatigue)}</dd></div>
+                    <div><dt>Soreness</dt><dd>{rating(latestCheckIn.soreness)}</dd></div>
+                    <div><dt>Stress</dt><dd>{rating(latestCheckIn.stress)}</dd></div>
+                  </dl>
+                ) : (
+                  <div className="metric-meta">No check-in logged yet</div>
+                )}
+              </div>
+              <div className="metric">
+                <div className="metric-label">Nutrition</div>
+                {latestNutrition ? (
+                  <>
+                    <div className="metric-value">
+                      {latestNutrition.calories != null ? latestNutrition.calories : '—'}
+                      {latestNutrition.calories != null && <span className="metric-unit"> kcal</span>}
+                    </div>
+                    <div className="metric-meta">
+                      {formatDate(latestNutrition.date)}{latestNutrition.proteinG != null ? ` · ${latestNutrition.proteinG} g protein` : ''}
+                    </div>
+                  </>
+                ) : (
+                  <div className="metric-meta">Not logged yet</div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* Sleep */}
+          <section aria-labelledby="recent-sleep-heading" className="stack-3">
+            <SectionHeader
+              id="recent-sleep-heading"
+              title="Sleep"
+              description={`${sleep.length} night${sleep.length === 1 ? '' : 's'} recorded`}
+              action={
+                <div className="cluster">
+                  {sleep.length > 7 && <Link href="/timeline?type=sleep" className="section-link">All {sleep.length} in timeline →</Link>}
+                  <Link href={withReturnTo('/wellness/new?tab=sleep', '/wellness')} className="btn btn-secondary btn-sm">
+                    <PlusIcon size={13} /> Log sleep
+                  </Link>
+                </div>
+              }
+            />
+            {sleep.length === 0 ? (
+              <div className="surface-muted text-sm text-secondary">No sleep logged yet.</div>
+            ) : (
+              <>
+                <RecordBars title="Sleep duration" unit="Hours" records={sleep.map(s => ({ date: s.date, value: s.durationHours }))} />
+                <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                  <table className="data-table data-table-responsive data-table-compact">
+                    <caption className="sr-only">Recent sleep, newest first</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Night of</th>
+                        <th scope="col">Bed – wake</th>
+                        <th scope="col" className="num">Duration</th>
+                        <th scope="col" className="num">Quality</th>
+                        <th scope="col"><span className="sr-only">Actions</span></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sleep.slice(0, 7).map(s => (
+                        <tr key={s.id}>
+                          <td data-label="Night of" className="cell-primary responsive-td-primary">{formatDate(s.date)}</td>
+                          <td data-label="Bed – wake" className="muted">{s.bedtime ? `${s.bedtime} – ${s.wakeTime ?? '—'}` : '—'}</td>
+                          <td data-label="Duration" className="num"><strong>{s.durationHours.toFixed(1)} h</strong></td>
+                          <td data-label="Quality" className="num">
+                            {s.quality ? <span aria-label={`Sleep quality ${s.quality} out of 5`}>{s.quality}/5</span> : <span className="muted">Not rated</span>}
+                          </td>
+                          <td data-label="Actions" className="num cell-actions">
+                            <Link
+                              href={withReturnTo(`/wellness/sleep/${s.id}/edit`, '/wellness')}
+                              aria-label={`Edit sleep record for ${s.date}`}
+                              className="btn btn-ghost btn-sm"
+                            >
+                              <EditIcon size={13} /> Edit
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </section>
+
+          {/* Check-ins */}
+          <section aria-labelledby="recent-recovery-heading" className="stack-3">
+            <SectionHeader
+              id="recent-recovery-heading"
+              title="How you felt"
+              description="Self-reported on a 1–10 scale. Higher energy is better; lower fatigue, soreness and stress are better."
+              action={
+                <div className="cluster">
+                  {recovery.length > 7 && <Link href="/timeline?type=recovery" className="section-link">All {recovery.length} in timeline →</Link>}
+                  <Link href={withReturnTo('/wellness/new?tab=recovery', '/wellness')} className="btn btn-secondary btn-sm">
+                    <PlusIcon size={13} /> Log check-in
+                  </Link>
+                </div>
+              }
+            />
+            {recovery.length === 0 ? (
+              <div className="surface-muted text-sm text-secondary">No check-ins logged yet.</div>
+            ) : (
+              <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                <table className="data-table data-table-responsive data-table-compact">
+                  <caption className="sr-only">Recent check-ins, newest first</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Date</th>
+                      <th scope="col" className="num">Energy</th>
+                      <th scope="col" className="num">Fatigue</th>
+                      <th scope="col" className="num">Soreness</th>
+                      <th scope="col" className="num">Stress</th>
+                      <th scope="col"><span className="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recovery.slice(0, 7).map(r => (
+                      <tr
+                        key={r.id}
+                        aria-label={`Energy ${r.energy ?? 'not recorded'}, Fatigue ${r.fatigue ?? 'not recorded'}, Soreness ${r.soreness ?? 'not recorded'}, Stress ${r.stress ?? 'not recorded'} out of 10`}
+                      >
+                        <td data-label="Date" className="cell-primary responsive-td-primary">{formatDate(r.date)}</td>
+                        <td data-label="Energy" className="num">{rating(r.energy)}</td>
+                        <td data-label="Fatigue" className="num">{rating(r.fatigue)}</td>
+                        <td data-label="Soreness" className="num">{rating(r.soreness)}</td>
+                        <td data-label="Stress" className="num">{rating(r.stress)}</td>
+                        <td data-label="Actions" className="num cell-actions">
+                          <Link
+                            href={withReturnTo(`/wellness/recovery/${r.id}/edit`, '/wellness')}
+                            aria-label={`Edit recovery record for ${r.date}`}
+                            className="btn btn-ghost btn-sm"
+                          >
+                            <EditIcon size={13} /> Edit
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          {/* Nutrition */}
+          <section aria-labelledby="recent-nutrition-heading" className="stack-3">
+            <SectionHeader
+              id="recent-nutrition-heading"
+              title="Nutrition"
+              description={`${nutrition.length} entr${nutrition.length === 1 ? 'y' : 'ies'} recorded`}
+              action={
+                <div className="cluster">
+                  {nutrition.length > 7 && <Link href="/timeline?type=nutrition" className="section-link">All {nutrition.length} in timeline →</Link>}
+                  <Link href={withReturnTo('/wellness/new?tab=nutrition', '/wellness')} className="btn btn-secondary btn-sm">
+                    <PlusIcon size={13} /> Log nutrition
+                  </Link>
+                </div>
+              }
+            />
+            {nutrition.length === 0 ? (
+              <div className="surface-muted text-sm text-secondary">No nutrition logged yet.</div>
+            ) : (
+              <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                <table className="data-table data-table-responsive data-table-compact">
+                  <caption className="sr-only">Recent nutrition, newest first</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Date</th>
+                      <th scope="col">Meal</th>
+                      <th scope="col" className="num">Calories</th>
+                      <th scope="col" className="num">Protein</th>
+                      <th scope="col" className="num">Carbs</th>
+                      <th scope="col"><span className="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {nutrition.slice(0, 7).map(n => (
+                      <tr key={n.id}>
+                        <td data-label="Date" className="cell-primary responsive-td-primary">{formatDate(n.date)}</td>
+                        <td data-label="Meal" className="muted">{n.mealType ? toSentenceCase(n.mealType) : '—'}</td>
+                        <td data-label="Calories" className="num">{n.calories != null ? `${n.calories} kcal` : '—'}</td>
+                        <td data-label="Protein" className="num">{n.proteinG != null ? `${n.proteinG} g` : '—'}</td>
+                        <td data-label="Carbs" className="num">{n.carbohydratesG != null ? `${n.carbohydratesG} g` : '—'}</td>
+                        <td data-label="Actions" className="num cell-actions">
+                          <Link
+                            href={withReturnTo(`/wellness/nutrition/${n.id}/edit`, '/wellness')}
+                            aria-label={`Edit nutrition record for ${n.date}`}
+                            className="btn btn-ghost btn-sm"
+                          >
+                            <EditIcon size={13} /> Edit
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         </div>
       )}
     </div>

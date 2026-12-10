@@ -1427,9 +1427,14 @@ a.row-item:hover, .row-item-link:hover { background: var(--surface-card-hover); 
 .record-bars figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .record-bars h2 { font-size: var(--text-md); font-weight: 600; letter-spacing: -0.01em; }
 .record-bars figcaption span, .record-bars time { color: var(--text-secondary); font-size: var(--text-xs); }
-.record-bars ol { list-style: none; display: flex; gap: 0; margin-top: 12px; max-width: 520px; }
+.record-bars ol { list-style: none; display: flex; gap: 0; margin: 12px 0 0; padding: 0; max-width: 720px; }
 .record-bars li { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; flex: 1; min-width: 0; }
 .record-bars strong { font-variant-numeric: tabular-nums; font-size: var(--text-sm); font-weight: 600; margin-bottom: 4px; }
 .record-bars i { width: min(60%, 36px); min-height: 1px; background: var(--chart-muted); border-radius: 3px 3px 0 0; }
 .record-bars li:last-child i { background: var(--brand-primary); }
 .record-bars time { width: 100%; text-align: center; padding-top: 6px; border-top: 1px solid var(--border-strong); }
+@media (min-width: 900px) {
+  .record-bars { display: grid; grid-template-columns: minmax(160px, 220px) minmax(0, 1fr); gap: var(--space-6); align-items: end; }
+  .record-bars figcaption { flex-direction: column; align-items: flex-start; gap: 4px; align-self: start; }
+  .record-bars ol { margin-top: 0; }
+}

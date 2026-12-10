@@ -63,7 +63,6 @@ export default function EditRecoveryForm({
     message: 'You have unsaved recovery record edits. Leaving now will discard them.',
   });
 
-  const recoveryScore = ((energy * 10) + ((10 - fatigue) * 10) + ((10 - soreness) * 10) + ((10 - stress) * 10)) / 4;
 
   async function handleSubmit() {
     if (inFlightRef.current) return;
@@ -133,10 +132,9 @@ export default function EditRecoveryForm({
           <StatusAlertBanner tone="success" message="Recovery record changes saved." />
         </div>
       )}
-      <div className="card-glass" style={{ padding: 'var(--space-5)', marginBottom: 'var(--space-6)', textAlign: 'center' }}>
-        <div className="metric-label">Recovery Score</div>
-        <div className="metric-value mono-num">{recoveryScore.toFixed(0)}%</div>
-      </div>
+      <p className="form-hint" style={{ marginTop: 0, marginBottom: 'var(--space-4)' }}>
+        Self-reported ratings on a 1–10 scale, kept separate rather than combined into one score.
+      </p>
       <div className="form-section">
         <div className="form-group">
           <label htmlFor="edit-rec-date" className="form-label form-label-required">Date</label>

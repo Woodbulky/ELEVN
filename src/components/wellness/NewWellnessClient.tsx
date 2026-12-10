@@ -91,7 +91,6 @@ export function NewWellnessClient({
     message: 'You have unsaved wellness entries on this page. Leaving now will discard them.',
   });
 
-  const recoveryScore = ((energy * 10) + ((10 - fatigue) * 10) + ((10 - soreness) * 10) + ((10 - stress) * 10)) / 4;
 
   function showSuccessToast(msg: string) {
     setSuccess(msg);
@@ -372,13 +371,10 @@ export function NewWellnessClient({
       {/* Recovery */}
       {activeTab === 'recovery' && (
         <div id="panel-recovery" role="tabpanel" aria-labelledby="tab-recovery" className="form-section animate-fade-in">
-          <h2 className="form-section-title">Recovery Check-in</h2>
-          <div className="card-glass" style={{ padding: 'var(--space-4)', marginBottom: 'var(--space-5)', textAlign: 'center' }}>
-            <div className="metric-label">Recovery Score</div>
-            <div className="metric-value mono-num" style={{ color: recoveryScore >= 70 ? 'var(--color-success)' : recoveryScore >= 40 ? 'var(--color-warning)' : 'var(--color-danger)' }}>
-              {Math.round(recoveryScore)}%
-            </div>
-          </div>
+          <h2 className="form-section-title">How do you feel today?</h2>
+          <p className="form-hint" style={{ marginTop: 0, marginBottom: 'var(--space-4)' }}>
+            Rate each on a 1–10 scale. ELEVN keeps these four ratings separate rather than combining them into one score.
+          </p>
           <div className="form-group">
             <label htmlFor="recovery-date" className="form-label form-label-required">Date</label>
             <input id="recovery-date" type="date" required aria-required="true" className="form-input" value={recDate} onChange={e => setRecDate(e.target.value)} />
