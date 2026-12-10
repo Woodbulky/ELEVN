@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { Suspense } from "react";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { SectionNav } from "@/components/layout/SectionNav";
 import { UnsavedChangesProvider } from "@/components/navigation/UnsavedChangesContext";
 import { PwaProvider } from "@/components/pwa/PwaProvider";
 import { getEnvironmentState } from "@/actions/environment";
 
 export const metadata: Metadata = {
   applicationName: "ELEVN",
-  title: "ELEVN — Athlete Intelligence",
+  title: "ELEVN — Athlete performance intelligence",
   description: "Personal cricket performance intelligence system. Connect performance, training, sleep, recovery, and nutrition for evidence-backed insights.",
   manifest: "/manifest.webmanifest",
   icons: {
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "ELEVN",
   },
   formatDetection: {
@@ -32,7 +34,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f8f7ef",
+  themeColor: "#ffffff",
 };
 
 export const dynamic = "force-dynamic";
@@ -54,16 +56,9 @@ export default async function RootLayout({
           <div
             role="alert"
             className="alert alert-danger"
-            style={{
-              marginBottom: 0,
-              borderRadius: 0,
-              borderLeft: 'none',
-              borderRight: 'none',
-              borderTop: 'none',
-              justifyContent: 'center',
-            }}
+            style={{ marginBottom: 0, borderRadius: 0, borderWidth: '0 0 1px', justifyContent: 'center' }}
           >
-            ELEVN storage is temporarily busy or unavailable. Retry shortly — existing athlete data remains safe.
+            ELEVN storage is busy or unavailable right now. Try again shortly — your existing data is safe.
           </div>
         )}
         {!envState.authenticated ? (
@@ -82,15 +77,13 @@ export default async function RootLayout({
                 <main id="main-content" tabIndex={-1} className="app-main">
                   <div className="app-content">
                     {envState.mode === "demo" && (
-                      <div className="demo-env-banner" role="status">
-                        <div>
-                          <span className="badge badge-yellow" style={{ marginRight: "8px" }}>DEMO SANDBOX</span>
-                          <span>
-                            Viewing isolated <strong>DEMO</strong> dataset ({envState.athleteName}). Real athlete data and TEST/UNKNOWN records remain strictly separated.
-                          </span>
-                        </div>
-                      </div>
+                      <p className="sr-only" role="status">
+                        Viewing demo data for {envState.athleteName}. Demo records are kept separate from real athlete records.
+                      </p>
                     )}
+                    <Suspense fallback={null}>
+                      <SectionNav />
+                    </Suspense>
                     {children}
                   </div>
                 </main>

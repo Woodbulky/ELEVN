@@ -40,7 +40,7 @@ export default function MatchForm({ existing, returnTo }: Props) {
   const f = existing?.fielding;
 
   const cancelHref = sanitizeReturnPath(returnTo, isEdit && m?.id ? `/matches/${m.id}` : '/matches');
-  const returnLabel = getReturnLabel(cancelHref, isEdit ? 'Match Detail' : 'Matches');
+  const returnLabel = getReturnLabel(cancelHref, isEdit ? 'Match' : 'Matches');
 
   const [defaultDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [loading, setLoading] = useState(false);

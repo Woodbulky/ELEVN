@@ -176,7 +176,7 @@ function RelationshipScatterSvg({ evidence }: { evidence: PerformanceRelationshi
             r={4.2}
             fill="var(--brand-primary)"
             fillOpacity={0.82}
-            stroke="#f8f7ef"
+            stroke="#ffffff"
             strokeWidth={1.2}
           >
             <title>

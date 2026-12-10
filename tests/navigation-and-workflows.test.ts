@@ -53,11 +53,11 @@ describe('Prompt 27 Navigation Architecture, Safe Return Paths & Workflows', () 
     assert.equal(withReturnTo('/matches/m-1', 'https://bad.site'), '/matches/m-1');
 
     assert.equal(getReturnLabel('/matches?ball=LEATHER'), 'Matches');
-    assert.equal(getReturnLabel('/matches/abc-123'), 'Match Detail');
+    assert.equal(getReturnLabel('/matches/abc-123'), 'Match');
     assert.equal(getReturnLabel('/timeline?type=training'), 'Timeline');
-    assert.equal(getReturnLabel('/report'), 'Weekly Report');
-    assert.equal(getReturnLabel('/insights?rec=123'), 'Intelligence Workspace');
-    assert.equal(getReturnLabel('/profile#goals-section'), 'Profile & Goals');
+    assert.equal(getReturnLabel('/report'), 'Weekly report');
+    assert.equal(getReturnLabel('/insights?rec=123'), 'Intelligence');
+    assert.equal(getReturnLabel('/profile#goals-section'), 'Profile');
     assert.equal(pickFirstSearchParam(['cricket', 'physical']), 'cricket');
     assert.equal(pickFirstSearchParam(undefined), '');
   });
@@ -70,13 +70,13 @@ describe('Prompt 27 Navigation Architecture, Safe Return Paths & Workflows', () 
     assert.equal(isSidebarRouteActive('/matches/123/edit', '/matches'), true);
     assert.equal(isSidebarRouteActive('/matches-archive', '/matches'), false);
 
-    assert.equal(getRouteSectionLabel('/'), 'Dashboard');
-    assert.equal(getRouteSectionLabel('/matches/new'), 'Log Match');
-    assert.equal(getRouteSectionLabel('/matches/m-1/edit'), 'Edit Match');
-    assert.equal(getRouteSectionLabel('/matches/m-1'), 'Match Detail');
-    assert.equal(getRouteSectionLabel('/training/t-1/edit'), 'Edit Session');
-    assert.equal(getRouteSectionLabel('/wellness/sleep/s-1/edit'), 'Edit Wellness');
-    assert.equal(getRouteSectionLabel('/profile'), 'Profile & Goals');
+    assert.equal(getRouteSectionLabel('/'), 'Overview');
+    assert.equal(getRouteSectionLabel('/matches/new'), 'Log match');
+    assert.equal(getRouteSectionLabel('/matches/m-1/edit'), 'Edit match');
+    assert.equal(getRouteSectionLabel('/matches/m-1'), 'Match');
+    assert.equal(getRouteSectionLabel('/training/t-1/edit'), 'Edit session');
+    assert.equal(getRouteSectionLabel('/wellness/sleep/s-1/edit'), 'Edit wellness');
+    assert.equal(getRouteSectionLabel('/profile'), 'Profile');
   });
 
   it('renders accessible Breadcrumbs and ConfirmDialog primitives cleanly', () => {

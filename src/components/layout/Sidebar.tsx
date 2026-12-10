@@ -5,59 +5,54 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { switchEnvironment, type EnvironmentStateSummary } from '@/actions/environment';
 import { SafeLink } from '@/components/navigation/SafeLink';
 import { useOptionalUnsavedChanges } from '@/components/navigation/UnsavedChangesContext';
+import { getRouteSectionLabel } from '@/lib/navigation/safe-return';
 import {
-  getRouteSectionLabel,
-  isSidebarRouteActive,
-} from '@/lib/navigation/safe-return';
-import {
-  CloseIcon,
-  DashboardIcon,
-  IntelligenceIcon,
-  MatchIcon,
-  MenuIcon,
-  ProfileIcon,
-  ReportIcon,
-  TargetIcon,
-  TimelineIcon,
-  TrainingIcon,
-  WellnessIcon,
-} from '@/components/ui/Icons';
+  ACCOUNT_LINKS,
+  LOG_ACTIONS,
+  NAV_SECTIONS,
+  getActiveSection,
+} from '@/lib/navigation/sections';
+import { CloseIcon, MenuIcon, PlusIcon } from '@/components/ui/Icons';
 import { getSafeUiErrorMessage, safeFetchJson } from '@/lib/errors/client-fetch';
 import { checkBrowserOfflineNow, notifyServiceWorkerLogout } from '@/components/pwa/PwaProvider';
+import { initialsFor } from '@/lib/format';
 import type { EnvironmentMode } from '@/types';
 
-const navSections = [
-  {
-    section: 'Overview',
-    items: [
-      { href: '/', label: 'Dashboard', icon: DashboardIcon },
-      { href: '/goals', label: 'Goals', icon: TargetIcon },
-      { href: '/timeline', label: 'Timeline', icon: TimelineIcon },
-    ],
-  },
-  {
-    section: 'Tracker & Match Play',
-    items: [
-      { href: '/matches', label: 'Matches', icon: MatchIcon },
-      { href: '/training', label: 'Training', icon: TrainingIcon },
-      { href: '/wellness', label: 'Wellness', icon: WellnessIcon },
-    ],
-  },
-  {
-    section: 'Intelligence',
-    items: [
-      { href: '/insights', label: 'Workspace', icon: IntelligenceIcon },
-      { href: '/performance', label: 'Performance', icon: ReportIcon },
-    ],
-  },
-  {
-    section: 'Account',
-    items: [
-      { href: '/profile', label: 'Profile & Goals', icon: ProfileIcon },
-    ],
-  },
-];
+/** Closes an open <details> popover on outside click, Escape, or route change. */
+function useDismissableMenu(pathname: string | null) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const onPointer = (e: PointerEvent) => {
+      if (el.open && !el.contains(e.target as Node)) el.open = false;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && el.open) {
+        el.open = false;
+        el.querySelector('summary')?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, []);
+  useEffect(() => {
+    if (ref.current) ref.current.open = false;
+  }, [pathname]);
+  return ref;
+}
 
+/**
+ * Application shell: header with five primary sections, a global "Log" menu,
+ * a data-scope indicator, an account menu (profile, Real/Demo switch, sign out)
+ * and an accessible drawer for tablet and mobile widths.
+ *
+ * File and export name are kept for backward compatibility.
+ */
 export function Sidebar({ envState }: { envState: EnvironmentStateSummary }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -69,8 +64,14 @@ export function Sidebar({ envState }: { envState: EnvironmentStateSummary }) {
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
+  const logMenuRef = useDismissableMenu(pathname);
+  const accountMenuRef = useDismissableMenu(pathname);
+  const scopeMenuRef = useDismissableMenu(pathname);
 
+  const activeSection = getActiveSection(pathname);
   const currentSectionLabel = getRouteSectionLabel(pathname);
+  const isDemo = envState.mode === 'demo';
+  const displayName = envState.userName || envState.athleteName || 'Athlete';
 
   useEffect(() => {
     if (isOpen) {
@@ -121,11 +122,16 @@ export function Sidebar({ envState }: { envState: EnvironmentStateSummary }) {
     return undefined;
   }, [isOpen]);
 
-  const isActive = (href: string) => isSidebarRouteActive(pathname, href);
+  function closeMenus() {
+    setIsOpen(false);
+    for (const ref of [logMenuRef, accountMenuRef, scopeMenuRef]) {
+      if (ref.current) ref.current.open = false;
+    }
+  }
 
   function executeSwitch(target: EnvironmentMode) {
     if (checkBrowserOfflineNow()) {
-      setNavError('Offline: reconnect before switching dataset scope.');
+      setNavError('You are offline. Reconnect before switching between real and demo data.');
       return;
     }
     setNavError('');
@@ -133,13 +139,13 @@ export function Sidebar({ envState }: { envState: EnvironmentStateSummary }) {
       try {
         const res = await switchEnvironment(target);
         if (res.success) {
-          setIsOpen(false);
+          closeMenus();
           router.refresh();
         } else {
-          setNavError(getSafeUiErrorMessage(res.error, 'Could not switch environment.'));
+          setNavError(getSafeUiErrorMessage(res.error, 'Could not switch data set.'));
         }
       } catch (err) {
-        setNavError(getSafeUiErrorMessage(err, 'Unable to switch environment right now.'));
+        setNavError(getSafeUiErrorMessage(err, 'Unable to switch data set right now.'));
       }
     });
   }
@@ -149,7 +155,7 @@ export function Sidebar({ envState }: { envState: EnvironmentStateSummary }) {
     if (unsaved) {
       unsaved.confirmIfDirty(
         () => executeSwitch(target),
-        'Switching dataset scope will reload the active view and discard unsaved form edits.'
+        'Switching between real and demo data reloads this page and discards unsaved form edits.'
       );
       return;
     }
@@ -165,7 +171,7 @@ export function Sidebar({ envState }: { envState: EnvironmentStateSummary }) {
         return;
       }
       notifyServiceWorkerLogout();
-      setIsOpen(false);
+      closeMenus();
       router.push('/login');
       router.refresh();
     });
@@ -183,50 +189,162 @@ export function Sidebar({ envState }: { envState: EnvironmentStateSummary }) {
     executeSignOut();
   }
 
+  const envSwitcher = (
+    <div className="env-switcher">
+      <div className="env-switcher-label">
+        <span>Data set</span>
+        <span className={`badge ${isDemo ? 'badge-gold' : 'badge-green'}`}>{isDemo ? 'Demo' : 'Real'}</span>
+      </div>
+      <div className="env-switcher-buttons" role="group" aria-label="Switch between real and demo data">
+        <button
+          type="button"
+          disabled={isPending}
+          aria-pressed={envState.mode === 'real'}
+          onClick={() => handleSwitch('real')}
+          className={`env-btn ${envState.mode === 'real' ? 'env-btn-active' : ''}`}
+        >
+          Real
+        </button>
+        {envState.demoModeEnabled && (
+          <button
+            type="button"
+            disabled={isPending}
+            aria-pressed={isDemo}
+            onClick={() => handleSwitch('demo')}
+            className={`env-btn ${isDemo ? 'env-btn-active' : ''}`}
+          >
+            Demo
+          </button>
+        )}
+      </div>
+      <div className="env-switcher-meta" title={envState.athleteName}>
+        {envState.athleteName}
+      </div>
+      {(envState.matchCountsByClass.TEST > 0 || envState.matchCountsByClass.UNKNOWN > 0) && (
+        <div className="env-switcher-isolated">
+          Kept out of analysis: {envState.matchCountsByClass.TEST} test · {envState.matchCountsByClass.UNKNOWN} unclassified
+        </div>
+      )}
+      {navError && (
+        <div role="alert" className="text-xs text-danger">
+          {navError}
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <>
-      {/* Compact Sticky Mobile & Tablet Header */}
       <header className="mobile-topbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minWidth: 0, flex: 1 }}>
-          <SafeLink href="/" className="mobile-topbar-brand" onBeforeNavigate={() => setIsOpen(false)}>
-            ELEVN
-          </SafeLink>
-          <span style={{ color: 'var(--border-strong)', fontSize: 'var(--text-xs)' }} aria-hidden="true">/</span>
-          <span className="mobile-topbar-section">{currentSectionLabel}</span>
-          <span className={`badge ${envState.mode === 'demo' ? 'badge-yellow' : 'badge-green'}`}>
-            {envState.dataClass}
-          </span>
-        </div>
-        <nav className="fieldbook-nav" aria-label="Fieldbook sections">
-          {navSections.flatMap(group => group.items).map(({ href, label }) => (
-            <SafeLink key={href} href={href} aria-current={isActive(href) ? "page" : undefined}>
-              {href === "/profile" ? "Profile" : href === "/" ? "Overview" : label}
+        <SafeLink href="/" className="mobile-topbar-brand" aria-label="ELEVN overview" onBeforeNavigate={closeMenus}>
+          ELEVN
+        </SafeLink>
+        <span className="mobile-topbar-section">{currentSectionLabel}</span>
+
+        <nav className="topnav" aria-label="Primary">
+          {NAV_SECTIONS.map((section) => (
+            <SafeLink
+              key={section.key}
+              href={section.href}
+              aria-current={activeSection?.key === section.key ? 'page' : undefined}
+            >
+              {section.label}
             </SafeLink>
           ))}
         </nav>
-        <button
-          ref={toggleBtnRef}
-          type="button"
-          className="mobile-nav-toggle"
-          onClick={() => setIsOpen(!isOpen)}
-          aria-label={isOpen ? 'Close navigation' : 'Open navigation'}
-          aria-expanded={isOpen}
-          aria-controls="elevn-sidebar"
-        >
-          {isOpen ? <CloseIcon size={18} /> : <MenuIcon size={18} />}
-        </button>
+
+        <div className="header-actions">
+          <details className="menu" ref={scopeMenuRef}>
+            <summary
+              className={`scope-indicator ${isDemo ? 'scope-indicator-demo' : ''}`}
+              aria-label={isDemo ? 'Viewing demo data. Show details' : 'Viewing real data. Show details'}
+            >
+              {isDemo ? 'Demo data' : 'Real data'}
+            </summary>
+            <div className="menu-panel" style={{ width: 300 }}>
+              <div className="menu-label">{isDemo ? 'You are viewing demo data' : 'You are viewing your own data'}</div>
+              <p className="menu-hint">
+                {isDemo
+                  ? `Every page shows the separate demo athlete (${envState.athleteName}). Demo records never mix with your real records, and test or unclassified records are always left out of analysis.`
+                  : 'Every page shows only your real records. Demo, test and unclassified records are kept separate and never enter your analysis.'}
+              </p>
+              <div className="menu-divider" />
+              {envSwitcher}
+            </div>
+          </details>
+
+          <details className="menu" ref={logMenuRef}>
+            <summary className="btn btn-primary btn-sm" aria-label="Log activity">
+              <PlusIcon size={14} />
+              <span className="log-menu-label">Log</span>
+            </summary>
+            <div className="menu-panel">
+              {LOG_ACTIONS.map((action) => (
+                <SafeLink key={action.href} href={action.href} onBeforeNavigate={closeMenus}>
+                  <span>
+                    <span style={{ display: 'block' }}>{action.label}</span>
+                    <span className="text-xs text-secondary" style={{ fontWeight: 400 }}>{action.description}</span>
+                  </span>
+                </SafeLink>
+              ))}
+            </div>
+          </details>
+
+          <details className="menu menu-account" ref={accountMenuRef}>
+            <summary className="avatar-button" aria-label={`Account menu for ${displayName}`}>
+              {initialsFor(displayName)}
+            </summary>
+            <div className="menu-panel" style={{ width: 280 }}>
+              <div className="menu-label" style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: 'var(--text-base)' }}>
+                {displayName}
+              </div>
+              {envState.userEmail && <div className="menu-hint" style={{ paddingTop: 0 }}>{envState.userEmail}</div>}
+              <div className="menu-divider" />
+              {ACCOUNT_LINKS.map((link) => (
+                <SafeLink
+                  key={link.href}
+                  href={link.href}
+                  onBeforeNavigate={closeMenus}
+                  aria-current={pathname === '/profile' && link.href === '/profile' ? 'page' : undefined}
+                >
+                  {link.label}
+                </SafeLink>
+              ))}
+              <div className="menu-divider" />
+              {envSwitcher}
+              <div className="menu-divider" />
+              {envState.userEmail && (
+                <button type="button" className="menu-item" disabled={isPending} onClick={handleSignOut}>
+                  Sign out
+                </button>
+              )}
+            </div>
+          </details>
+
+          <button
+            ref={toggleBtnRef}
+            type="button"
+            className="mobile-nav-toggle"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={isOpen}
+            aria-controls="elevn-sidebar"
+          >
+            {isOpen ? <CloseIcon size={18} /> : <MenuIcon size={18} />}
+          </button>
+        </div>
       </header>
 
       <aside
         ref={sidebarRef}
         id="elevn-sidebar"
         className={`sidebar ${isOpen ? 'sidebar-open' : ''}`}
-        aria-label="Application navigation drawer"
+        aria-label="Navigation menu"
       >
         <div className="sidebar-brand">
           <div>
             <div className="sidebar-logo">ELEVN</div>
-            <div className="sidebar-tagline">Athlete fieldbook</div>
+            <div className="sidebar-tagline">{displayName}</div>
           </div>
           <button
             ref={closeBtnRef}
@@ -240,96 +358,68 @@ export function Sidebar({ envState }: { envState: EnvironmentStateSummary }) {
         </div>
 
         <nav className="sidebar-nav" aria-label="Primary navigation">
-          {navSections.map((group) => (
-            <div key={group.section} className="nav-section">
-              <div className="nav-section-title">{group.section}</div>
-              {group.items.map((item) => {
-                const active = isActive(item.href);
-                const Icon = item.icon;
-                return (
-                  <SafeLink
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? 'page' : undefined}
-                    className={`nav-link ${active ? 'nav-link-active' : ''}`}
-                    onBeforeNavigate={() => setIsOpen(false)}
-                  >
-                    <Icon size={15} />
-                    <span>{item.label}</span>
-                  </SafeLink>
-                );
-              })}
-            </div>
-          ))}
+          {NAV_SECTIONS.map((section) => {
+            const links = section.children ?? [{ href: section.href, label: section.label }];
+            return (
+              <div key={section.key} className="nav-section">
+                {section.children && <div className="nav-section-title">{section.label}</div>}
+                {links.map((item) => {
+                  const itemPath = item.href.split('?')[0];
+                  const active =
+                    item.href.includes('?')
+                      ? false
+                      : itemPath === '/'
+                        ? pathname === '/'
+                        : pathname === itemPath || (pathname?.startsWith(`${itemPath}/`) ?? false);
+                  return (
+                    <SafeLink
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? 'page' : undefined}
+                      className={`nav-link ${active ? 'nav-link-active' : ''}`}
+                      onBeforeNavigate={() => setIsOpen(false)}
+                    >
+                      <span>{item.label}</span>
+                    </SafeLink>
+                  );
+                })}
+              </div>
+            );
+          })}
+          <div className="nav-section">
+            <div className="nav-section-title">Log</div>
+            {LOG_ACTIONS.map((action) => (
+              <SafeLink key={action.href} href={action.href} className="nav-link" onBeforeNavigate={() => setIsOpen(false)}>
+                <PlusIcon size={14} />
+                <span>{action.label}</span>
+              </SafeLink>
+            ))}
+          </div>
+          <div className="nav-section">
+            <div className="nav-section-title">Account</div>
+            {ACCOUNT_LINKS.map((link) => (
+              <SafeLink key={link.href} href={link.href} className="nav-link" onBeforeNavigate={() => setIsOpen(false)}>
+                <span>{link.label}</span>
+              </SafeLink>
+            ))}
+          </div>
         </nav>
 
-        <div className="env-switcher">
-          <div className="env-switcher-label">
-            <span>Dataset Scope</span>
-            <span className={`badge ${envState.mode === 'demo' ? 'badge-yellow' : 'badge-green'}`}>
-              {envState.dataClass}
-            </span>
-          </div>
-          <div className="env-switcher-buttons" role="group" aria-label="Dataset environment switcher">
-            <button
-              type="button"
-              disabled={isPending}
-              aria-pressed={envState.mode === 'real'}
-              onClick={() => handleSwitch('real')}
-              className={`env-btn ${envState.mode === 'real' ? 'env-btn-active' : ''}`}
-            >
-              Real
-            </button>
-            {envState.demoModeEnabled && (
-              <button
-                type="button"
-                disabled={isPending}
-                aria-pressed={envState.mode === 'demo'}
-                onClick={() => handleSwitch('demo')}
-                className={`env-btn ${envState.mode === 'demo' ? 'env-btn-active' : ''}`}
-              >
-                Demo
-              </button>
-            )}
-          </div>
-          <div className="env-switcher-meta" title={envState.athleteName}>
-            {envState.athleteName}
-          </div>
-          {(envState.matchCountsByClass.TEST > 0 || envState.matchCountsByClass.UNKNOWN > 0) && (
-            <div className="env-switcher-isolated">
-              Isolated: {envState.matchCountsByClass.TEST} TEST · {envState.matchCountsByClass.UNKNOWN} UNKNOWN
-            </div>
-          )}
-          {navError && (
-            <div role="alert" className="text-xs text-danger" style={{ marginTop: 'var(--space-1)' }}>
-              {navError}
-            </div>
-          )}
-        </div>
-
-        <div style={{ padding: 'var(--space-4) var(--space-5)', borderTop: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+        <div style={{ borderTop: '1px solid var(--border-subtle)', padding: 'var(--space-2) 0' }}>
+          {envSwitcher}
           {envState.userEmail && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-2)' }}>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-2)', padding: 'var(--space-2) var(--space-3)' }}>
+              <span className="text-xs text-secondary" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {envState.userEmail}
               </span>
-              <button
-                type="button"
-                disabled={isPending}
-                onClick={handleSignOut}
-                className="btn btn-secondary btn-sm"
-              >
+              <button type="button" disabled={isPending} onClick={handleSignOut} className="btn btn-secondary btn-sm">
                 Sign out
               </button>
             </div>
           )}
-          <div style={{ fontSize: '10px', color: 'var(--text-tertiary)', letterSpacing: '0.04em' }}>
-            ELEVN Performance System
-          </div>
         </div>
       </aside>
 
-      {/* Mobile overlay */}
       <div
         className={`sidebar-overlay ${isOpen ? 'sidebar-open' : ''}`}
         aria-hidden={!isOpen}

@@ -9,7 +9,7 @@ export function drawGround(canvas) {
   canvas.height = height * pixel;
   const scale = Math.max(width / 640, height / 295);
   ctx.setTransform(scale * pixel, 0, 0, scale * pixel, (width - 640 * scale) * pixel / 2, (height - 295 * scale) * pixel / 2);
-  const ink = '#38523c', paper = '#ecd890', mid = '#a1a572';
+  const ink = '#163f32', paper = '#f8f3e9', mid = '#b7cabc';
   let seed = 112;
   function random() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }
   function shape(points, fill, stroke = ink, weight = 1) {
@@ -23,14 +23,14 @@ export function drawGround(canvas) {
     ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,2*Math.PI);
     if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
   }
-  oval(463,89,53,53,'#f7e6aa');
-  for(let i=0;i<125;i++){const x=random()*680,y=42+random()*138;line(x,y,x+random()*13,y,'#baae79',.55);}
+  oval(463,89,53,53,'#efe0bd');
+  for(let i=0;i<125;i++){const x=random()*680,y=42+random()*138;line(x,y,x+random()*13,y,'#e3d7ba',.55);}
   // The tree line sits behind the long members' stand.
   for(let i=0;i<100;i++){
     const x=i*7-20,y=153-9*Math.sin(i/7)-random()*12,r=8+random()*11;
     oval(x,y,r,r,mid);for(let j=0;j<10;j++){const u=x+(random()-.5)*r*1.5,v=y+(random()-.5)*r;line(u,v,u-3,v+4,ink,.6);}
   }
-  shape([[-15,164],[658,145],[660,300],[-15,300]],'#bbc293');
+  shape([[-15,164],[658,145],[660,300],[-15,300]],'#d7e3d9');
   function stand(x,y,w,h){
     shape([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],paper);
     shape([[x-8,y],[x+14,y-17],[x+w-16,y-17],[x+w+8,y]],ink);
@@ -48,10 +48,10 @@ export function drawGround(canvas) {
   line(-10,168,660,168);line(-10,172,660,172);
   // Curved mowing stripes follow the boundary of the oval.
   ctx.save();ctx.beginPath();ctx.rect(-1,175,650,122);ctx.clip();
-  for(let i=0;i<8;i++){ctx.beginPath();ctx.ellipse(335,153,150+i*86,28+i*18,0,0,Math.PI);ctx.strokeStyle=i%2?'#aeb986':'#99a673';ctx.lineWidth=9;ctx.stroke();}
-  for(let i=0;i<800;i++){const x=random()*660,y=175+random()*130;line(x,y,x+2+random()*9,y-.8,'#77865d',.65);}
+  for(let i=0;i<8;i++){ctx.beginPath();ctx.ellipse(335,153,150+i*86,28+i*18,0,0,Math.PI);ctx.strokeStyle=i%2?'#cad9ce':'#bacdbf';ctx.lineWidth=9;ctx.stroke();}
+  for(let i=0;i<800;i++){const x=random()*660,y=175+random()*130;line(x,y,x+2+random()*9,y-.8,'#93ad9b',.65);}
   ctx.restore();
-  shape([[267,208],[324,201],[377,211],[309,221]],'#d6c68b',ink,.65);
+  shape([[267,208],[324,201],[377,211],[309,221]],'#ebdfc2',ink,.65);
   line(280,208,314,217,paper,1.8);line(318,203,360,212,paper,1.8);
   function player(x,y,s,bat){
     ctx.save();ctx.translate(x,y);ctx.scale(s,s);
@@ -61,6 +61,6 @@ export function drawGround(canvas) {
   }
   [[278,208,.84,true],[358,210,.88],[449,202,.7],[197,229,1.05],[515,247,1.2],[120,188,.6],[355,179,.55]].forEach(p=>player(...p));
   // Soften the open end of the plate where it meets the typeset score.
-  const fade=ctx.createLinearGradient(0,0,102,0);fade.addColorStop(0,paper);fade.addColorStop(1,'#ecd89000');ctx.fillStyle=fade;ctx.fillRect(0,0,104,300);
+  const fade=ctx.createLinearGradient(0,0,102,0);fade.addColorStop(0,'#ffffff');fade.addColorStop(1,'#ffffff00');ctx.fillStyle=fade;ctx.fillRect(0,0,104,300);
 }
 

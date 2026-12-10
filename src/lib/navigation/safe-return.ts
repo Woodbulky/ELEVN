@@ -78,19 +78,19 @@ export function withReturnTo(targetHref: string, returnTo: string | null | undef
 export function getReturnLabel(returnPath: string, defaultLabel = 'Back'): string {
   const clean = sanitizeReturnPath(returnPath, '/');
   const pathname = clean.split(/[?#]/)[0] || '/';
-  if (pathname === '/') return 'Dashboard';
+  if (pathname === '/') return 'Overview';
   if (pathname === '/timeline') return 'Timeline';
   if (pathname === '/matches') return 'Matches';
-  if (pathname.startsWith('/matches/')) return 'Match Detail';
+  if (pathname.startsWith('/matches/')) return 'Match';
   if (pathname === '/training') return 'Training';
   if (pathname === '/wellness') return 'Wellness';
-  if (pathname === '/insights') return 'Intelligence Workspace';
+  if (pathname === '/insights') return 'Intelligence';
   if (pathname === '/goals') return 'Goals';
-  if (pathname.startsWith('/goals/')) return 'Goal Detail';
+  if (pathname.startsWith('/goals/')) return 'Goal';
   if (pathname === '/performance') return 'Performance';
-  if (pathname === '/report') return 'Weekly Report';
-  if (pathname === '/profile') return 'Profile & Goals';
-  if (pathname === '/onboarding') return 'Athlete Setup';
+  if (pathname === '/report') return 'Weekly report';
+  if (pathname === '/profile') return 'Profile';
+  if (pathname === '/onboarding') return 'Athlete setup';
   return defaultLabel;
 }
 
@@ -107,24 +107,24 @@ export function isSidebarRouteActive(pathname: string | null | undefined, href: 
  * Maps any ELEVN route pathname to a human-readable section label for mobile/compact headers.
  */
 export function getRouteSectionLabel(pathname: string | null | undefined): string {
-  if (!pathname || pathname === '/') return 'Dashboard';
+  if (!pathname || pathname === '/') return 'Overview';
   if (pathname === '/timeline' || pathname.startsWith('/timeline/')) return 'Timeline';
-  if (pathname === '/matches/new') return 'Log Match';
-  if (/^\/matches\/[^/]+\/edit(?:\/|$)/.test(pathname)) return 'Edit Match';
-  if (pathname.startsWith('/matches/')) return 'Match Detail';
+  if (pathname === '/matches/new') return 'Log match';
+  if (/^\/matches\/[^/]+\/edit(?:\/|$)/.test(pathname)) return 'Edit match';
+  if (pathname.startsWith('/matches/')) return 'Match';
   if (pathname === '/matches') return 'Matches';
-  if (pathname === '/training/new') return 'Log Training';
-  if (/^\/training\/[^/]+\/edit(?:\/|$)/.test(pathname)) return 'Edit Session';
+  if (pathname === '/training/new') return 'Log training';
+  if (/^\/training\/[^/]+\/edit(?:\/|$)/.test(pathname)) return 'Edit session';
   if (pathname.startsWith('/training')) return 'Training';
-  if (pathname === '/wellness/new') return 'Log Wellness';
-  if (/^\/wellness\/[^/]+\/[^/]+\/edit(?:\/|$)/.test(pathname)) return 'Edit Wellness';
+  if (pathname === '/wellness/new') return 'Log wellness';
+  if (/^\/wellness\/[^/]+\/[^/]+\/edit(?:\/|$)/.test(pathname)) return 'Edit wellness';
   if (pathname.startsWith('/wellness')) return 'Wellness';
-  if (pathname.startsWith('/insights')) return 'Workspace';
-  if (pathname.startsWith('/goals/')) return 'Goal Detail';
+  if (pathname.startsWith('/insights')) return 'Intelligence';
+  if (pathname.startsWith('/goals/')) return 'Goal';
   if (pathname.startsWith('/goals')) return 'Goals';
   if (pathname.startsWith('/performance')) return 'Performance';
-  if (pathname.startsWith('/report')) return 'Weekly Report';
-  if (pathname.startsWith('/profile')) return 'Profile & Goals';
-  if (pathname.startsWith('/onboarding')) return 'Athlete Setup';
+  if (pathname.startsWith('/report')) return 'Weekly report';
+  if (pathname.startsWith('/profile')) return 'Profile';
+  if (pathname.startsWith('/onboarding')) return 'Athlete setup';
   return 'ELEVN';
 }

@@ -1,4 +1,4 @@
-const SW_VERSION = '2026-12-09-v2';
+const SW_VERSION = '2026-12-10-v3';
 const STATIC_CACHE = `elevn-static-${SW_VERSION}`;
 const PUBLIC_CACHE = `elevn-public-${SW_VERSION}`;
 
@@ -21,23 +21,23 @@ const OFFLINE_EMERGENCY_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>ELEVN — Offline</title>
   <style>
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f8f7ef; color: #193e32; display: grid; place-items: center; min-height: 100dvh; padding: 24px; }
-    .card { max-width: 460px; width: 100%; background: #fffef8; border: 1px solid #d9dbce; border-radius: 12px; padding: 28px; }
-    .eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #596451; margin-bottom: 8px; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #ffffff; color: #17251f; display: grid; place-items: center; min-height: 100dvh; padding: 24px; }
+    .card { max-width: 460px; width: 100%; background: #ffffff; border: 1px solid #e0e6e2; border-radius: 12px; padding: 28px; }
+    .eyebrow { font-size: 13px; color: #5f6d65; margin-bottom: 6px; }
     h1 { font-size: 22px; margin: 0 0 10px; }
-    p { font-size: 14px; line-height: 1.6; color: #47594a; margin: 0 0 18px; }
-    a, button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    button { background: #193e32; color: #f8f7ef; border: none; margin-right: 10px; }
-    a { background: transparent; color: #193e32; border: 1px solid #afb7a4; }
+    p { font-size: 14px; line-height: 1.6; color: #52615a; margin: 0 0 18px; }
+    a, button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 550; cursor: pointer; text-decoration: none; }
+    button { background: #163f32; color: #ffffff; border: none; margin-right: 10px; }
+    a { background: transparent; color: #163f32; border: 1px solid #cbd5ce; }
   </style>
 </head>
 <body>
   <main class="card">
-    <div class="eyebrow">ELEVN Connectivity</div>
+    <div class="eyebrow">ELEVN</div>
     <h1>You are currently offline</h1>
     <p>ELEVN could not reach the server. No athlete data was fabricated or queued while disconnected.</p>
-    <button type="button" onclick="window.location.reload()">Try Reconnecting</button>
-    <a href="/">Dashboard</a>
+    <button type="button" onclick="window.location.reload()">Try again</button>
+    <a href="/">Overview</a>
   </main>
 </body>
 </html>`;

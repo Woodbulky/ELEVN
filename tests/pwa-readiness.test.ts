@@ -23,8 +23,8 @@ describe('Prompt 29 Progressive Web App (PWA) Readiness Audit', () => {
     assert.equal(m.short_name, 'ELEVN');
     assert.equal(m.start_url, '/');
     assert.equal(m.display, 'standalone');
-    assert.equal(m.background_color, '#f8f7ef');
-    assert.equal(m.theme_color, '#f8f7ef');
+    assert.equal(m.background_color, '#ffffff');
+    assert.equal(m.theme_color, '#ffffff');
     assert.ok(Array.isArray(m.icons) && m.icons.length >= 3);
 
     const has192 = m.icons.some(i => i.sizes === '192x192' && i.purpose === 'any');

@@ -24,8 +24,8 @@ export default function RootGlobalError({
           alignItems: 'center',
           justifyContent: 'center',
           padding: '24px',
-          background: '#f8f7ef',
-          color: '#193e32',
+          background: '#ffffff',
+          color: '#17251f',
           fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
         }}
       >
@@ -36,18 +36,18 @@ export default function RootGlobalError({
             width: '100%',
             padding: '24px',
             borderRadius: '8px',
-            border: '1px solid rgba(239, 68, 68, 0.5)',
-            background: '#fffef8',
+            border: '1px solid #e0e6e2',
+            background: '#ffffff',
           }}
         >
-          <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#993f31', marginBottom: '8px' }}>
-            Service Interruption
+          <div style={{ fontSize: '13px', fontWeight: 550, color: '#a63f3f', marginBottom: '6px' }}>
+            Something went wrong
           </div>
-          <h1 style={{ fontSize: '20px', fontWeight: 800, margin: '0 0 8px' }}>
-            Application Service Interrupted
+          <h1 style={{ fontSize: '22px', fontWeight: 650, margin: '0 0 8px', letterSpacing: '-0.01em' }}>
+            ELEVN couldn’t load
           </h1>
-          <p style={{ fontSize: '14px', color: '#47594a', margin: '0 0 20px', lineHeight: 1.6 }}>
-            ELEVN encountered an unexpected error loading the application shell
+          <p style={{ fontSize: '14px', color: '#52615a', margin: '0 0 20px', lineHeight: 1.6 }}>
+            An unexpected error stopped the app from loading
             {error?.digest ? ` (Reference: ${error.digest})` : ''}. Your stored data remains safe.
           </p>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -56,14 +56,12 @@ export default function RootGlobalError({
               onClick={() => reset()}
               style={{
                 padding: '10px 16px',
-                borderRadius: '4px',
+                borderRadius: '8px',
                 border: 'none',
-                background: '#193e32',
-                color: '#f8f7ef',
-                fontSize: '12px',
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
+                background: '#163f32',
+                color: '#ffffff',
+                fontSize: '14px',
+                fontWeight: 550,
                 cursor: 'pointer',
               }}
             >
@@ -73,9 +71,9 @@ export default function RootGlobalError({
               href="/"
               style={{
                 padding: '10px 16px',
-                borderRadius: '4px',
+                borderRadius: '8px',
                 border: '1px solid #afb7a4',
-                color: '#193e32',
+                color: '#163f32',
                 textDecoration: 'none',
                 fontSize: '12px',
                 fontWeight: 700,
@@ -89,9 +87,9 @@ export default function RootGlobalError({
               href="/login"
               style={{
                 padding: '10px 16px',
-                borderRadius: '4px',
+                borderRadius: '8px',
                 border: '1px solid #afb7a4',
-                color: '#193e32',
+                color: '#163f32',
                 textDecoration: 'none',
                 fontSize: '12px',
                 fontWeight: 700,
